@@ -86,6 +86,8 @@
 
 .listen-link .links-icon { width: 1.75rem; height: 1.75rem; }
 
+.listen-socials .hero-socials { margin-left: 0; }
+
 .listen-platform {
     font-family: var(--font-display);
     font-size: 1.5rem;

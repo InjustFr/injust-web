@@ -120,10 +120,10 @@ final class ListenPageTest extends WebTestCase
         $crawler = $client->request('GET', '/fr/listen/draft');
 
         self::assertSame('Bientôt sur toutes les plateformes', $crawler->filter('.listen-soon')->text());
-        self::assertCount(0, $crawler->filter('.listen-links, .listen-presave, [data-island="Countdown"], .listen-follow'));
+        self::assertCount(0, $crawler->filter('.listen-links, .listen-presave, [data-island="Countdown"], .listen-socials'));
     }
 
-    public function testTheSocialLinksFollowThePlatformsNamedByTheirLabelOrTheirNetwork(): void
+    public function testTheSocialLinksFollowThePlatformsAsARowOfIconsNamedByTheirLabelOrTheirNetwork(): void
     {
         $client = self::createClient();
         self::release('Draft', upc: FakePlatforms::EVERYWHERE);
@@ -133,10 +133,11 @@ final class ListenPageTest extends WebTestCase
 
         $crawler = $client->request('GET', '/fr/listen/draft');
 
-        $follow = $crawler->filter('.listen-follow');
-        self::assertSame('Suivre', $follow->filter('h2')->text());
-        $socials = $follow->filter('.links-socials a');
-        self::assertSame(['Instagram', 'Press kit'], $socials->each(static fn (Crawler $a): string => $a->text()));
+        $row = $crawler->filter('.listen-socials ul.hero-socials');
+        self::assertSame('Réseaux sociaux', $row->attr('aria-label'));
+        $socials = $row->filter('a');
+        self::assertSame(['', ''], $socials->each(static fn (Crawler $a): string => $a->text()));
+        self::assertSame(['Instagram', 'Press kit'], $socials->each(static fn (Crawler $a): string => (string) $a->attr('aria-label')));
         self::assertSame(['https://instagram.com/injust', 'https://injust.example/press'], $socials->each(static fn (Crawler $a): string => (string) $a->attr('href')));
         self::assertSame(['me noopener', 'me noopener'], $socials->each(static fn (Crawler $a): string => (string) $a->attr('rel')));
         self::assertCount(2, $socials->filter('svg[aria-hidden="true"]'));

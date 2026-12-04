@@ -50,19 +50,9 @@
                 <p class="listen-soon">{{ 'site.listen.soon'|trans }}</p>
             {% endif %}
             {% if socials is not empty %}
-                <section class="listen-platforms listen-follow" aria-labelledby="listen-follow">
-                    <h2 class="listen-on" id="listen-follow">{{ 'site.links.follow'|trans }}</h2>
-                    <ul class="links-socials">
-                        {% for social in socials %}
-                            <li>
-                                <a class="links-button" href="{{ social.url }}" rel="me noopener">
-                                    {%- include 'site/_links_icon.html.twig' with {network: social.network} only -%}
-                                    <span class="links-label">{{ social.label ?: ('site.networks.' ~ social.network)|trans }}</span>
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
+                <div class="listen-socials">
+                    {% include 'site/_socials.html.twig' %}
+                </div>
             {% endif %}
             <a class="listen-more" href="{{ path('home') }}">{{ 'site.listen.more'|trans }}</a>
         </div>

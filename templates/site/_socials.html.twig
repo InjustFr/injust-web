@@ -1,0 +1,9 @@
+<ul class="hero-socials" aria-label="{{ 'site.links.socials'|trans }}">
+    {% for social in socials %}
+        <li>
+            <a class="hero-social" href="{{ social.url }}" rel="me noopener" aria-label="{{ social.label ?: ('site.networks.' ~ social.network)|trans }}">
+                {%- include 'site/_links_icon.html.twig' with {network: social.network} only -%}
+            </a>
+        </li>
+    {% endfor %}
+</ul>
