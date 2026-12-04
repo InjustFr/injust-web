@@ -1,6 +1,7 @@
 parameters:
     env(ASSETS_DIR): build
     brand: 'Injust'
+    youtube_topic_channel: 'UCj5fKoTHdoNT544nrTv665w'
 
 services:
     _defaults:

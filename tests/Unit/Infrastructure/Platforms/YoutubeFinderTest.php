@@ -25,6 +25,7 @@ final class YoutubeFinderTest extends TestCase
     private const string VIDEOS = 'GET https://www.googleapis.com/youtube/v3/videos';
     private const string ID = '7Q5mn7mihG8';
     private const string OTHER_ID = 'kAnotherTrk';
+    private const string CHANNEL = 'UCInjustTopic';
 
     private static function lookup(string $title = 'White Men are the Issue', string $upc = '701518909440'): ReleaseLookup
     {
@@ -45,8 +46,8 @@ final class YoutubeFinderTest extends TestCase
 
     public function testItIsConfiguredByTheApiKey(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([]), 'fake-key', 'Injust'), Platform::YoutubeMusic);
-        $unset = new YoutubeFinder(new YoutubeTracks($this->api([]), '', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([]), 'fake-key', 'Injust', self::CHANNEL), Platform::YoutubeMusic);
+        $unset = new YoutubeFinder(new YoutubeTracks($this->api([]), '', 'Injust', self::CHANNEL), Platform::Youtube);
 
         self::assertSame([Platform::YoutubeMusic, true], [$finder->platform(), $finder->configured()]);
         self::assertSame([Platform::Youtube, false], [$unset->platform(), $unset->configured()]);
@@ -54,7 +55,7 @@ final class YoutubeFinderTest extends TestCase
 
     public function testOneSearchAnswersYoutubeMusicAndYoutube(): void
     {
-        $tracks = new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item()])]), 'fake-key', 'Injust');
+        $tracks = new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item()])]), 'fake-key', 'Injust', self::CHANNEL);
         $music = new YoutubeFinder($tracks, Platform::YoutubeMusic);
         $video = new YoutubeFinder($tracks, Platform::Youtube);
         $refresh = self::lookup();
@@ -69,14 +70,14 @@ final class YoutubeFinderTest extends TestCase
 
     public function testEachRefreshSearchesAgain(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
         $refresh = self::lookup();
 
         $finder->find($refresh);
         $finder->find($refresh);
         $finder->find(self::lookup());
 
-        self::assertCount(2, $this->requests);
+        self::assertCount(4, $this->requests);
     }
 
     /** @return iterable<string, array{list<mixed>, ?string}> */
@@ -103,14 +104,14 @@ final class YoutubeFinderTest extends TestCase
     #[DataProvider('searchAnswers')]
     public function testOnlyTheTrackOfTheBandTopicChannelWithTheSameTitleMatches(array $items, ?string $id): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer($items), self::VIDEOS => self::videos([])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer($items), self::VIDEOS => self::videos([])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         self::assertEquals(null === $id ? FinderResult::notFound() : FinderResult::found('https://www.youtube.com/watch?v='.$id, LinkSource::Search), $finder->find(self::lookup()));
     }
 
     public function testTheReleaseTitleIsNormalisedToo(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('White Men are the Issue')])]), 'fake-key', 'Injust'), Platform::YoutubeMusic);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('White Men are the Issue')])]), 'fake-key', 'Injust', self::CHANNEL), Platform::YoutubeMusic);
 
         self::assertSame(LinkSource::Search, $finder->find(self::lookup('white men are the issue.'))->source);
     }
@@ -131,7 +132,7 @@ final class YoutubeFinderTest extends TestCase
         $finder = new YoutubeFinder(new YoutubeTracks($this->api([
             self::SEARCH => self::answer([self::item('Riot Song', 'Some Fan', 'fAnVideo001'), self::item('Opening Track', id: 'tRackOne001'), self::item('Second Track', id: 'tRackTwo001')]),
             self::VIDEOS => self::videos(['tRackOne001' => self::description('Opening Track', 'Other Record'), 'tRackTwo001' => self::description('Second Track', 'We are F***ed')]),
-        ]), 'fake-key', 'Injust'), Platform::YoutubeMusic);
+        ]), 'fake-key', 'Injust', self::CHANNEL), Platform::YoutubeMusic);
 
         self::assertEquals(FinderResult::found('https://music.youtube.com/watch?v=tRackTwo001', LinkSource::Search), $finder->find(new ReleaseLookup('701518909440', 'We are f***ed', ReleaseType::Album)));
         self::assertCount(2, $this->requests);
@@ -142,19 +143,34 @@ final class YoutubeFinderTest extends TestCase
 
     public function testATrackWithTheReleaseTitleNeedsNoSecondCall(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item()])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item()])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         $finder->find(self::lookup());
 
         self::assertCount(1, $this->requests);
     }
 
-    public function testWithoutATopicTrackThereIsNoSecondCall(): void
+    public function testWithoutATopicTrackNoDescriptionIsRead(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item(channel: 'Injust')])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item(channel: 'Injust')])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         self::assertEquals(FinderResult::notFound(), $finder->find(self::lookup('Another Record')));
-        self::assertCount(1, $this->requests);
+        self::assertSame([self::SEARCH, self::SEARCH], array_map(static fn (string $request): string => strstr($request, '?', true) ?: $request, $this->requests));
+    }
+
+    public function testATitleTheSearchFiltersOutIsFoundAmongTheNewestTracksOfTheTopicChannel(): void
+    {
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([
+            self::SEARCH.'?part=snippet&type=video&maxResults=10' => self::answer([]),
+            self::SEARCH.'?part=snippet&type=video&maxResults=50' => self::answer([self::item('Mr Greedy', id: 'mRGreedy001'), self::item('White Men are the Issue')]),
+            self::VIDEOS => self::videos([self::ID => self::description('White Men are the Issue', 'White Men are the Issue'), 'mRGreedy001' => self::description('Mr Greedy', 'We are fucked')]),
+        ]), 'fake-key', 'Injust', self::CHANNEL), Platform::YoutubeMusic);
+
+        self::assertEquals(FinderResult::found('https://music.youtube.com/watch?v=mRGreedy001', LinkSource::Search), $finder->find(new ReleaseLookup('700245941112', 'We are fucked', ReleaseType::Album)));
+        self::assertCount(3, $this->requests);
+        parse_str((string) parse_url($this->requests[1], \PHP_URL_QUERY), $query);
+        self::assertSame(['part' => 'snippet', 'type' => 'video', 'maxResults' => '50', 'safeSearch' => 'none', 'channelId' => self::CHANNEL, 'order' => 'date'], $query);
+        self::assertSame('X-Goog-Api-Key: fake-key', $this->apiKeys[1]);
     }
 
     /** @return iterable<string, array{mixed}> */
@@ -173,28 +189,28 @@ final class YoutubeFinderTest extends TestCase
         $finder = new YoutubeFinder(new YoutubeTracks($this->api([
             self::SEARCH => self::answer([self::item('Opening Track', id: 'tRackOne001')]),
             self::VIDEOS => self::json(['items' => [['id' => 'tRackOne001', 'snippet' => ['description' => $description]]]]),
-        ]), 'fake-key', 'Injust'), Platform::Youtube);
+        ]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         self::assertEquals(FinderResult::notFound(), $finder->find(new ReleaseLookup('701518909440', 'Another Record', ReleaseType::Album)));
     }
 
     public function testHtmlEntitiesInTheAnswerAreDecoded(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Don&#39;t tell me &quot;who&quot; to be &amp; why')])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Don&#39;t tell me &quot;who&quot; to be &amp; why')])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         self::assertSame(LookupOutcome::Found, $finder->find(self::lookup('Don\'t tell me "who" to be & why'))->outcome);
     }
 
     public function testCaseIsFoldedBeyondAscii(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Été', 'ÉMEUTE - TOPIC')])]), 'fake-key', 'Émeute'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Été', 'ÉMEUTE - TOPIC')])]), 'fake-key', 'Émeute', self::CHANNEL), Platform::Youtube);
 
         self::assertSame(LookupOutcome::Found, $finder->find(self::lookup('ÉTÉ'))->outcome);
     }
 
     public function testAQuotaErrorIsAFailureForBothPlatformsWithASingleCall(): void
     {
-        $tracks = new YoutubeTracks($this->api([self::SEARCH => self::json(['error' => ['code' => 403, 'errors' => [['reason' => 'quotaExceeded']]]], 403)]), 'fake-key', 'Injust');
+        $tracks = new YoutubeTracks($this->api([self::SEARCH => self::json(['error' => ['code' => 403, 'errors' => [['reason' => 'quotaExceeded']]]], 403)]), 'fake-key', 'Injust', self::CHANNEL);
         $refresh = self::lookup();
 
         foreach ([Platform::YoutubeMusic, Platform::Youtube] as $platform) {
@@ -210,7 +226,7 @@ final class YoutubeFinderTest extends TestCase
 
     public function testAnAnswerWithoutItemsIsAFailure(): void
     {
-        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::json(['kind' => 'youtube#searchListResponse'])]), 'fake-key', 'Injust'), Platform::Youtube);
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::json(['kind' => 'youtube#searchListResponse'])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
 
         $this->expectException(\UnexpectedValueException::class);
 

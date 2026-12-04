@@ -23,6 +23,8 @@ final class YoutubeTracks
         private readonly string $key,
         #[Autowire(param: 'brand')]
         private readonly string $brand,
+        #[Autowire(param: 'youtube_topic_channel')]
+        private readonly string $channel,
     ) {
     }
 
@@ -47,12 +49,20 @@ final class YoutubeTracks
 
     private function search(ReleaseLookup $release): ?string
     {
-        $answer = $this->api->json('GET', self::SEARCH, ['query' => ['part' => 'snippet', 'type' => 'video', 'maxResults' => 10, 'safeSearch' => 'none', 'q' => $this->brand.' '.$release->title], 'headers' => ['X-Goog-Api-Key' => $this->key]]);
+        $title = self::normalized($release->title);
+
+        return $this->matching(['q' => $this->brand.' '.$release->title], $title)
+            ?? $this->matching(['maxResults' => 50, 'channelId' => $this->channel, 'order' => 'date'], $title);
+    }
+
+    /** @param array<string, int|string> $query */
+    private function matching(array $query, ?string $title): ?string
+    {
+        $answer = $this->api->json('GET', self::SEARCH, ['query' => array_replace(['part' => 'snippet', 'type' => 'video', 'maxResults' => 10, 'safeSearch' => 'none'], $query), 'headers' => ['X-Goog-Api-Key' => $this->key]]);
         $items = $answer['items'] ?? null;
         if (!\is_array($items)) {
             throw new \UnexpectedValueException('YouTube answered without items.');
         }
-        $title = self::normalized($release->title);
         $tracks = [];
         foreach (array_keys($items) as $index) {
             $id = PlatformApi::at($items, $index.'.id.videoId');
