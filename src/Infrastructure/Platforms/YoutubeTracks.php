@@ -12,6 +12,8 @@ final class YoutubeTracks
     private const string SEARCH = 'https://www.googleapis.com/youtube/v3/search';
     private const string VIDEOS = 'https://www.googleapis.com/youtube/v3/videos';
     private const string VIDEO_ID = '/^[A-Za-z0-9_-]{11}$/D';
+    private const string PAGE = 'https://www.youtube.com/watch?v=';
+    private const string ALBUM_PLAYLIST = '/OLAK5uy_[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])/';
 
     private ?ReleaseLookup $asked = null;
 
@@ -45,6 +47,14 @@ final class YoutubeTracks
         }
 
         return $this->answer instanceof \Throwable ? throw $this->answer : $this->answer;
+    }
+
+    public function albumOf(string $track): ?string
+    {
+        preg_match_all(self::ALBUM_PLAYLIST, $this->api->text(self::PAGE.$track), $found);
+        $playlists = array_unique($found[0]);
+
+        return 1 === \count($playlists) ? reset($playlists) : null;
     }
 
     private function search(ReleaseLookup $release): ?string

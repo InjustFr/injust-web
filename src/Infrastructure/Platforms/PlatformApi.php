@@ -34,6 +34,11 @@ final readonly class PlatformApi
         return $this->client->request($method, $url, $options)->toArray();
     }
 
+    public function text(string $url): string
+    {
+        return $this->client->request('GET', $url)->getContent();
+    }
+
     public function token(string $platform, string $url, string $clientId, string $secret): string
     {
         return $this->tokens->get($platform.'.'.hash('xxh128', $clientId), function (ItemInterface $item) use ($url, $clientId, $secret): string {

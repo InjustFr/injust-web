@@ -9,11 +9,13 @@ use App\Application\Music\PlatformFinder;
 use App\Application\Music\ReleaseLookup;
 use App\Domain\Music\LinkSource;
 use App\Domain\Music\Platform;
+use App\Domain\Music\ReleaseType;
 
 final readonly class YoutubeFinder implements PlatformFinder
 {
     private const string MUSIC = 'https://music.youtube.com/watch?v=';
     private const string VIDEO = 'https://www.youtube.com/watch?v=';
+    private const string PLAYLIST = 'https://www.youtube.com/playlist?list=';
 
     public function __construct(private YoutubeTracks $tracks, private Platform $platform)
     {
@@ -36,6 +38,11 @@ final readonly class YoutubeFinder implements PlatformFinder
             return FinderResult::notFound();
         }
 
-        return FinderResult::found((Platform::YoutubeMusic === $this->platform ? self::MUSIC : self::VIDEO).$id, LinkSource::Search);
+        if (Platform::YoutubeMusic === $this->platform) {
+            return FinderResult::found(self::MUSIC.$id, LinkSource::Search);
+        }
+        $album = ReleaseType::Single === $release->type ? null : $this->tracks->albumOf($id);
+
+        return FinderResult::found(null === $album ? self::VIDEO.$id : self::PLAYLIST.$album, LinkSource::Search);
     }
 }

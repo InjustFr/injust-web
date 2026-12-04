@@ -26,6 +26,8 @@ final class YoutubeFinderTest extends TestCase
     private const string ID = '7Q5mn7mihG8';
     private const string OTHER_ID = 'kAnotherTrk';
     private const string CHANNEL = 'UCInjustTopic';
+    private const string PAGE = 'GET https://www.youtube.com/watch?v=';
+    private const string ALBUM = 'OLAK5uy_mpUA7dL2roI47Ska6OBKDiMrtqn3I15i8';
 
     private static function lookup(string $title = 'White Men are the Issue', string $upc = '701518909440'): ReleaseLookup
     {
@@ -231,5 +233,44 @@ final class YoutubeFinderTest extends TestCase
         $this->expectException(\UnexpectedValueException::class);
 
         $finder->find(self::lookup());
+    }
+
+    private static function page(string ...$playlists): MockResponse
+    {
+        return new MockResponse('<html><script>var ytInitialData = {'.implode(',', array_map(static fn (string $playlist): string => '"playlistId":"'.$playlist.'"', $playlists)).'};</script></html>');
+    }
+
+    public function testTheYoutubeLinkOfAnAlbumOpensItsPlaylist(): void
+    {
+        $tracks = new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Riot Album')]), self::PAGE.self::ID => self::page(self::ALBUM, self::ALBUM)]), 'fake-key', 'Injust', self::CHANNEL);
+        $refresh = new ReleaseLookup('701518909440', 'Riot Album', ReleaseType::Album);
+
+        self::assertEquals(FinderResult::found('https://www.youtube.com/playlist?list='.self::ALBUM, LinkSource::Search), new YoutubeFinder($tracks, Platform::Youtube)->find($refresh));
+        self::assertEquals(FinderResult::found('https://music.youtube.com/watch?v='.self::ID, LinkSource::Search), new YoutubeFinder($tracks, Platform::YoutubeMusic)->find($refresh));
+        self::assertSame(['GET https://www.googleapis.com/youtube/v3/search', self::PAGE.self::ID], array_map(static fn (string $request): string => str_starts_with($request, self::SEARCH) ? self::SEARCH : $request, $this->requests));
+    }
+
+    /** @return iterable<string, array{MockResponse}> */
+    public static function pagesWithoutOneAlbum(): iterable
+    {
+        yield 'no playlist' => [self::page()];
+        yield 'two playlists' => [self::page(self::ALBUM, 'OLAK5uy_kz_EwlY_6NStMYVggZAyocCNam-20BVHg')];
+        yield 'a malformed id' => [self::page('OLAK5uy_short')];
+    }
+
+    #[DataProvider('pagesWithoutOneAlbum')]
+    public function testAnEpWithoutOneAlbumPlaylistKeepsItsTrackLink(MockResponse $page): void
+    {
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item('Riot EP')]), self::PAGE => $page]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
+
+        self::assertEquals(FinderResult::found('https://www.youtube.com/watch?v='.self::ID, LinkSource::Search), $finder->find(new ReleaseLookup('701518909440', 'Riot EP', ReleaseType::Ep)));
+    }
+
+    public function testASingleKeepsItsTrackLinkWithoutReadingThePage(): void
+    {
+        $finder = new YoutubeFinder(new YoutubeTracks($this->api([self::SEARCH => self::answer([self::item()])]), 'fake-key', 'Injust', self::CHANNEL), Platform::Youtube);
+
+        self::assertEquals(FinderResult::found('https://www.youtube.com/watch?v='.self::ID, LinkSource::Search), $finder->find(self::lookup()));
+        self::assertCount(1, $this->requests);
     }
 }
