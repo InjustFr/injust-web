@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Web\Listen;
 
+use App\Application\Music\AddSocialLink\AddSocialLink;
+use App\Application\Music\AddSocialLink\AddSocialLinkHandler;
 use App\Application\Music\MusicQueries;
 use App\Application\Music\UploadReleaseCover\UploadReleaseCover;
 use App\Application\Music\UploadReleaseCover\UploadReleaseCoverHandler;
 use App\Domain\Music\Platform;
 use App\Domain\Music\PlatformLink;
 use App\Domain\Music\ReleaseType;
+use App\Domain\Music\SocialNetwork;
 use App\Domain\Shared\Exception\NotFound;
 use App\Tests\Functional\Web\ConfiguresSite;
 use App\Tests\Support\FakePlatforms;
@@ -117,7 +120,26 @@ final class ListenPageTest extends WebTestCase
         $crawler = $client->request('GET', '/fr/listen/draft');
 
         self::assertSame('Bientôt sur toutes les plateformes', $crawler->filter('.listen-soon')->text());
-        self::assertCount(0, $crawler->filter('.listen-links, .listen-presave, [data-island="Countdown"]'));
+        self::assertCount(0, $crawler->filter('.listen-links, .listen-presave, [data-island="Countdown"], .listen-follow'));
+    }
+
+    public function testTheSocialLinksFollowThePlatformsNamedByTheirLabelOrTheirNetwork(): void
+    {
+        $client = self::createClient();
+        self::release('Draft', upc: FakePlatforms::EVERYWHERE);
+        $add = self::getContainer()->get(AddSocialLinkHandler::class);
+        $add(new AddSocialLink(SocialNetwork::Instagram, 'https://instagram.com/injust', null));
+        $add(new AddSocialLink(SocialNetwork::Other, 'https://injust.example/press', 'Press kit'));
+
+        $crawler = $client->request('GET', '/fr/listen/draft');
+
+        $follow = $crawler->filter('.listen-follow');
+        self::assertSame('Suivre', $follow->filter('h2')->text());
+        $socials = $follow->filter('.links-socials a');
+        self::assertSame(['Instagram', 'Press kit'], $socials->each(static fn (Crawler $a): string => $a->text()));
+        self::assertSame(['https://instagram.com/injust', 'https://injust.example/press'], $socials->each(static fn (Crawler $a): string => (string) $a->attr('href')));
+        self::assertSame(['me noopener', 'me noopener'], $socials->each(static fn (Crawler $a): string => (string) $a->attr('rel')));
+        self::assertCount(2, $socials->filter('svg[aria-hidden="true"]'));
     }
 
     public function testTheListenPageDataHoldsTheReleaseAndItsOrderedLinks(): void

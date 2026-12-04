@@ -35,9 +35,9 @@ final readonly class ListenController
         }
 
         return $this->page->render('site/listen.html.twig', [
-            'listen' => $listen,
             'release' => $listen->release,
             'links' => $listen->links,
+            'socials' => $this->music->socialLinks(),
             'page_title' => $listen->release->title,
             'og_image' => $listen->release->cover,
             'og_type' => 'single' === $listen->release->type ? 'music.song' : 'music.album',
