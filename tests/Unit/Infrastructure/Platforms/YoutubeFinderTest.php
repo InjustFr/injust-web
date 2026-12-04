@@ -63,7 +63,7 @@ final class YoutubeFinderTest extends TestCase
         self::assertEquals(FinderResult::found('https://www.youtube.com/watch?v='.self::ID, LinkSource::Search), $video->find($refresh));
         self::assertCount(1, $this->requests);
         parse_str((string) parse_url($this->requests[0], \PHP_URL_QUERY), $query);
-        self::assertSame(['part' => 'snippet', 'type' => 'video', 'maxResults' => '10', 'q' => 'Injust White Men are the Issue'], $query);
+        self::assertSame(['part' => 'snippet', 'type' => 'video', 'maxResults' => '10', 'safeSearch' => 'none', 'q' => 'Injust White Men are the Issue'], $query);
         self::assertSame(['X-Goog-Api-Key: fake-key'], $this->apiKeys);
     }
 

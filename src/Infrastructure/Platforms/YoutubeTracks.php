@@ -47,7 +47,7 @@ final class YoutubeTracks
 
     private function search(ReleaseLookup $release): ?string
     {
-        $answer = $this->api->json('GET', self::SEARCH, ['query' => ['part' => 'snippet', 'type' => 'video', 'maxResults' => 10, 'q' => $this->brand.' '.$release->title], 'headers' => ['X-Goog-Api-Key' => $this->key]]);
+        $answer = $this->api->json('GET', self::SEARCH, ['query' => ['part' => 'snippet', 'type' => 'video', 'maxResults' => 10, 'safeSearch' => 'none', 'q' => $this->brand.' '.$release->title], 'headers' => ['X-Goog-Api-Key' => $this->key]]);
         $items = $answer['items'] ?? null;
         if (!\is_array($items)) {
             throw new \UnexpectedValueException('YouTube answered without items.');
