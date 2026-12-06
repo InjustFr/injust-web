@@ -1,8 +1,11 @@
 name: CI
 
+# main only takes pull requests: the `main` ruleset requires the `gate` job. A push to main (a merged PR) runs the
+# suite again; a pushed v* tag (make release) runs it and publishes IMAGE:<tag> for make deploy.
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -100,17 +103,15 @@ jobs:
       - if: always()
         run: docker compose --profile e2e down --volumes
 
+  # On main it only builds, so a tag's build reads a warm cache (a tag run cannot read another tag's).
   publish:
     needs: [checks, e2e]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
-
-      - id: tag
-        run: echo "sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -124,11 +125,23 @@ jobs:
           context: .
           target: prod
           platforms: linux/amd64
-          push: true
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
           tags: |
-            ${{ env.IMAGE }}:${{ steps.tag.outputs.sha }}
+            ${{ env.IMAGE }}:${{ github.ref_name }}
             ${{ env.IMAGE }}:latest
           cache-from: |
             type=gha,scope=prod
             type=gha,scope=dev
           cache-to: type=gha,scope=prod,mode=max
+
+  # The one required check: jobs skipped on purpose pass, a failed or cancelled one fails.
+  gate:
+    if: always()
+    needs: [build, checks, e2e, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          [[ " $RESULTS " != *" failure "* && " $RESULTS " != *" cancelled "* ]]

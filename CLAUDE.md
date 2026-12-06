@@ -32,7 +32,7 @@ make gate            # cs phpstan deptrac depcruise + coverage, CRAP <= 10 and m
 make e2e             # Playwright against php-e2e (APP_ENV=test)
 make qa              # gate audit e2e (the pre-commit hook runs make gate; make up sets core.hooksPath)
 make ci              # full suite from a fresh checkout, as GitHub Actions runs it
-make deploy          # run the image CI published to Docker Hub for HEAD on DEPLOY_HOST (.deploy.env)
+make deploy          # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
 ```
 
 ## Backend (Onion) — `src/`
@@ -168,4 +168,4 @@ One commit per feature on `main`, conventional messages. No co-author lines.
 
 ## Done
 
-A task is done when `make gate` (pre-commit hook) is green → commit on `main` → `git push origin main` → CI green on that commit → `make deploy`.
+A task is done when `make gate` (pre-commit hook) is green → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.

@@ -15,7 +15,7 @@ Fill `.env`:
 
 | Variable | Value |
 |---|---|
-| `IMAGE` / `TAG` | Image to run; `make deploy` sets `TAG` to the commit it deploys |
+| `IMAGE` / `TAG` | Image to run; `make deploy` sets `TAG` to the release tag on HEAD (else the short commit) |
 | `DEFAULT_URI` | Public address of the site (`https://injustmusic.com`), used for absolute links |
 | `PROXY_NETWORK` | External Docker network of the reverse proxy (`web` on duprat.cloud) |
 | `APP_SECRET` | `openssl rand -hex 16` |
@@ -117,7 +117,7 @@ Caddy streams the upload to the app (no copy on the proxy's disk) and has no rea
 
 ## Updating
 
-From a dev machine, with `DEPLOY_HOST` (`user@server`), `DEPLOY_DIR` and optionally `REMOTE_DOCKER` (default `docker`) set in a gitignored `.deploy.env` at the repository root, push to `main`: GitHub Actions runs the full test suite, then publishes `docker.io/injust/injust-web` tagged with the short commit and `latest`. Once it is green, `make deploy` points the server `.env` at that tag, pulls it and restarts. `make push` builds and pushes by hand (after `make qa` and `docker login`).
+From a dev machine, with `DEPLOY_HOST` (`user@server`), `DEPLOY_DIR` and optionally `REMOTE_DOCKER` (default `docker`) set in a gitignored `.deploy.env` at the repository root, merge a pull request into `main` (the ruleset takes only squash merges, with the CI `gate` job green; the push to `main` runs the suite again but publishes nothing), then `make release` tags origin/main `vYYYY.MM.DD.HHMM`. The tag's GitHub Actions run runs the full test suite, then publishes `docker.io/injust/injust-web` tagged with the tag and `latest`. Once it is green, `make deploy` (`TAG=<tag>` to override) points the server `.env` at that tag, pulls it and restarts. `make push` builds and pushes by hand (after `make qa` and `docker login`).
 
 ## Backups
 
