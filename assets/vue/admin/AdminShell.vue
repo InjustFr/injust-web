@@ -72,7 +72,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
 .admin__bar {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: var(--z-header);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -90,7 +90,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
     text-decoration: none;
 }
 
-.admin__nav { display: flex; gap: var(--space-1); }
+.admin__nav { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 .admin__tab {
     display: inline-flex;

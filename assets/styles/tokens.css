@@ -72,4 +72,12 @@
     --shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 50%);
     --transition: 180ms ease;
     --focus-ring: 0 0 0 0.1875rem var(--color-accent-soft);
+
+    --z-header: 20;
+    --z-modal: 50;
+    --z-menu: 60;
+    --z-tooltip: 70;
+    --z-toast: 100;
+
+    --color-focus-mark: #fff;
 }

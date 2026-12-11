@@ -64,8 +64,8 @@ function key(event) {
 .focus__image { position: relative; display: inline-block; max-width: 100%; line-height: 0; cursor: crosshair; touch-action: none; user-select: none; border-radius: var(--radius); }
 .focus__image:focus-visible { outline: 0.125rem solid var(--color-accent); outline-offset: 0.125rem; }
 .focus__image img { max-width: min(100%, 28rem); max-height: 50vh; border-radius: var(--radius); }
-.focus__mark { position: absolute; width: 1.5rem; height: 1.5rem; border: 0.125rem solid #fff; border-radius: 50%; box-shadow: 0 0 0 0.125rem rgb(0 0 0 / 0.6); transform: translate(-50%, -50%); pointer-events: none; }
-.focus__mark::before, .focus__mark::after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 0 0.0625rem rgb(0 0 0 / 0.6); }
+.focus__mark { position: absolute; width: 1.5rem; height: 1.5rem; border: 0.125rem solid var(--color-focus-mark); border-radius: 50%; box-shadow: 0 0 0 0.125rem rgb(0 0 0 / 0.6); transform: translate(-50%, -50%); pointer-events: none; }
+.focus__mark::before, .focus__mark::after { content: ''; position: absolute; background: var(--color-focus-mark); box-shadow: 0 0 0 0.0625rem rgb(0 0 0 / 0.6); }
 .focus__mark::before { left: 50%; top: -0.5rem; bottom: -0.5rem; width: 0.125rem; transform: translateX(-50%); }
 .focus__mark::after { top: 50%; left: -0.5rem; right: -0.5rem; height: 0.125rem; transform: translateY(-50%); }
 .focus__frames { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }

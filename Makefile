@@ -42,7 +42,7 @@ INFECTION = $(EXEC) -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=diff.renames -e GI
 VITEST_COVERAGE = npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=var/coverage-js --coverage.include='assets/vue/**/*.js' --coverage.exclude='**/*.test.js' --coverage.exclude='assets/vue/composables/**' --coverage.exclude='assets/vue/i18n/**' --coverage.exclude='**/router.js'
 BUILD = docker buildx build --platform $(PLATFORM) --target prod -t $(IMAGE):$(TAG) -t $(IMAGE):latest
 
-.PHONY: up down build install assets assets-e2e db db-test db-test-threads fixtures migration test test-unit test-functional test-js deptrac depcruise phpstan cs cs-fix audit audit-php audit-js gate gate-base coverage-php coverage-js crap mutation crap-js mutation-js e2e e2e-run qa ci ci-up ci-build ci-bundle ci-unbundle ci-warmup ci-checks ci-e2e image push release deploy deploy-files
+.PHONY: rules up down build install assets assets-e2e db db-test db-test-threads fixtures migration test test-unit test-functional test-js deptrac depcruise phpstan cs cs-fix audit audit-php audit-js gate gate-base coverage-php coverage-js crap mutation crap-js mutation-js e2e e2e-run qa ci ci-up ci-build ci-bundle ci-unbundle ci-warmup ci-checks ci-e2e image push release deploy deploy-files
 
 up: ## Start the stack (site on http://localhost:8098, admin on /admin, Vite on :5178, mock mossyleaf accounts on :8099, Mailpit on :8028)
 	mkdir -p var/share/tmp
@@ -95,6 +95,9 @@ test-functional: db-test
 test-js: ## Vitest (pure JS modules)
 	$(RUN) --no-deps node npx vitest run
 
+rules: ## House rules (rules.json holds the exceptions)
+	python3 bin/rules.py
+
 deptrac: ## Check onion layer dependencies
 	$(PHP) vendor/bin/deptrac analyse --no-progress
 
@@ -133,7 +136,7 @@ e2e-run: ## Playwright against already built assets (E2E_ASSETS_DIR, default bui
 	$(EXEC) php-e2e php bin/console cache:pool:clear cache.contact_limiter --env=test
 	$(DC) --profile e2e run $(NO_TTY) --rm playwright sh -c "npm ci --no-audit --no-fund && ./node_modules/.bin/playwright test $(PLAYWRIGHT_ARGS)"
 
-gate: cs phpstan deptrac depcruise coverage-php coverage-js crap mutation crap-js mutation-js ## Everything a commit must pass: style, layers, tests with coverage, CRAP and mutation on the changed code (GATE_BASE=<ref> to compare against)
+gate: rules cs phpstan deptrac depcruise coverage-php coverage-js crap mutation crap-js mutation-js ## Everything a commit must pass: style, layers, tests with coverage, CRAP and mutation on the changed code (GATE_BASE=<ref> to compare against)
 
 gate-base:
 	@git rev-parse --verify -q $(GATE_SHA)^{tree} >/dev/null || { echo "GATE_BASE $(GATE_REF) is unknown to git (shallow clone? fetch it)"; exit 1; }
