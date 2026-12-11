@@ -167,3 +167,10 @@ One PR per feature, squash-merged into `main`; its title is a conventional commi
 ## Done
 
 A task is done when `make qa` is green (the pre-commit hook runs only its `make gate` part) → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
+
+## Verification
+
+The `verify-injust-web` skill ([SKILL.md](.claude/skills/verify-injust-web/SKILL.md)) drives the app the way a user does and captures proof.
+
+- **Use**: before saying a change works, drive the feature it touches with the matching file in `.claude/skills/verify-injust-web/features/`.
+- **Update**: `features/` lists every feature and every way to reach it. A change that adds, removes, renames or moves anything the user sees or clicks updates it in the same commit.
