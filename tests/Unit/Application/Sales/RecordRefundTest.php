@@ -68,7 +68,7 @@ final class RecordRefundTest extends TestCase
     {
         $this->record([new StripeRefund('re_1', 1500, 'succeeded', 'Late cancellation')]);
 
-        self::assertSame(['begin', 'lock order '.$this->paymentIntent, 'lock sequence 2026', 'end', 'begin', 'lock order '.$this->paymentIntent, 'mail credit note 2026-0002', 'commit', 'end'], $this->journal->entries);
+        self::assertSame(['begin', 'lock order '.$this->paymentIntent, 'lock sequence 2026', 'commit', 'end', 'begin', 'lock order '.$this->paymentIntent, 'mail credit note 2026-0002', 'commit', 'end'], $this->journal->entries);
         self::assertSame([OrderStatus::Paid, 1500], [$this->order->status(), $this->order->refundedCents()]);
         self::assertCount(1, $this->creditNotes->creditNotes);
         $note = $this->creditNotes->creditNotes[0];
@@ -135,7 +135,7 @@ final class RecordRefundTest extends TestCase
 
         $this->record([]);
 
-        self::assertSame(['begin', 'lock order '.$this->paymentIntent, 'refunds '.$this->paymentIntent, 'lock sequence 2026', 'end'], array_slice($this->journal->entries, 0, 5));
+        self::assertSame(['begin', 'lock order '.$this->paymentIntent, 'refunds '.$this->paymentIntent, 'lock sequence 2026', 'commit'], array_slice($this->journal->entries, 0, 5));
         self::assertSame(['re_9'], array_map(static fn ($note): string => $note->stripeRefundId(), $this->creditNotes->creditNotes));
     }
 

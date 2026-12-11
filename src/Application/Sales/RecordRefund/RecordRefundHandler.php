@@ -66,6 +66,7 @@ final readonly class RecordRefundHandler
         $now = $this->clock->now();
         $number = $this->sequences->lock(FiscalYear::of($now))->next();
         $this->creditNotes->add(CreditNote::issue($number, $invoice, $refund->amountCents, $refund->id, $refund->reason, $now));
+        $this->transaction->commit();
     }
 
     private function mail(string $paymentIntentId): void
