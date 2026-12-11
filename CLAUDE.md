@@ -2,7 +2,7 @@
 
 Website of Louis's music project **Injust** (protest punk / hard rock, English lyrics): the music home, then guitar lessons, production services and a beats store, each switchable in the admin. Public site in **English and French** (EN at `/…`, FR at `/fr/…`, no automatic redirect); admin UI in **English and French**. URLs, code, commits: **English**.
 
-Architecture and conventions mirror `~/Sites/mossyleaf-studio/website` (read its `CLAUDE.md` when in doubt). The full product plan lives in `~/.claude/plans/i-want-to-build-dapper-quokka.md`.
+Architecture and conventions mirror `~/Sites/mossyleaf-studio/website` (read its `CLAUDE.md` when in doubt).
 
 ## Code style
 
@@ -157,15 +157,15 @@ Layer-first: `src/{Domain,Application,Infrastructure,Presentation}/<Context>/`, 
 ## Frontend — `assets/`
 
 - `site.js` → public styles and islands (`vue/site/`).
-- `admin.js` → `vue/admin/AdminShell.vue` + `router.js` → `vue/admin/pages/*` (Dashboard placeholder for now).
+- `admin.js` → `vue/admin/AdminShell.vue` + `router.js` → `vue/admin/pages/*`.
 - `auth.js` → `vue/pages/auth/LoginPage.vue`.
 - Shared UI in `vue/components/ui/` (thin Reka UI wrappers, Lucide icons); `composables/` hold the API and state (`useApi`, `useSession`, `useToast`); admin tokens and base styles in `styles/`.
 - Never hardcode a user-visible string: `vue/i18n/<locale>/*.json`; `vue/i18n/locales.test.js` checks every key exists in both `en` and `fr`.
 
 ## Git
 
-One commit per feature on `main`, conventional messages. No co-author lines.
+One PR per feature, squash-merged into `main`; its title is a conventional commit message. No co-author lines.
 
 ## Done
 
-A task is done when `make gate` (pre-commit hook) is green → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
+A task is done when `make qa` is green (the pre-commit hook runs only its `make gate` part) → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
