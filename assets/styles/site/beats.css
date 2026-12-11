@@ -164,7 +164,7 @@
 }
 
 .beat-play:hover { background: var(--bone); color: var(--ink); }
-.beat-play[aria-pressed='true'] { border-color: var(--signal); background: var(--signal); color: #fff; }
+.beat-play[aria-pressed='true'] { border-color: var(--signal); background: var(--signal); color: var(--on-signal); }
 
 .beat-play-icon {
     width: 0.85rem;

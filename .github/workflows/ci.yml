@@ -1,7 +1,7 @@
 name: CI
 
-# main only takes pull requests: the `main` ruleset requires the `gate` job. A push to main (a merged PR) runs the
-# suite again; a pushed v* tag (make release) runs it and publishes IMAGE:<tag> for make deploy.
+# main only takes pull requests: the `main` ruleset requires the `gate` job. A push to main (a merged PR) only
+# warms the caches; a pushed v* tag (make release) only publishes IMAGE:<tag> for make deploy.
 on:
   push:
     branches: [main]
@@ -18,8 +18,9 @@ env:
 
 jobs:
   build:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -44,9 +45,10 @@ jobs:
         run: docker compose down --volumes
 
   checks:
+    if: github.event_name != 'push'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
@@ -68,9 +70,10 @@ jobs:
         run: docker compose down --volumes
 
   e2e:
+    if: github.event_name != 'push'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: read
     strategy:
@@ -105,7 +108,6 @@ jobs:
 
   # On main it only builds, so a tag's build reads a warm cache (a tag run cannot read another tag's).
   publish:
-    needs: [checks, e2e]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -139,9 +141,20 @@ jobs:
     if: always()
     needs: [build, checks, e2e, publish]
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
           [[ " $RESULTS " != *" failure "* && " $RESULTS " != *" cancelled "* ]]
+
+      - if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          commits=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" --paginate --jq '.[].commit.message')
+          ! printf '%s\n' "$BODY" "$commits" | grep -iE '^co-authored-by:.*(claude|anthropic)|generated (with|by) .*claude'

@@ -49,7 +49,7 @@
     text-transform: uppercase;
 }
 
-.listen-presave:hover, .listen-presave:focus-visible { background: var(--signal-bright); color: #fff; }
+.listen-presave:hover, .listen-presave:focus-visible { background: var(--signal-bright); color: var(--on-signal); }
 
 .listen-platforms { display: grid; gap: 0.6rem; }
 
@@ -111,8 +111,8 @@
 
 .listen-cta::after { content: '→'; color: var(--signal-bright); }
 
-.listen-link:hover, .listen-link:focus-visible { background: var(--signal); color: #fff; }
-.listen-link:hover .listen-cta, .listen-link:focus-visible .listen-cta { border-color: #fff; color: #fff; }
+.listen-link:hover, .listen-link:focus-visible { background: var(--signal); color: var(--on-signal); }
+.listen-link:hover .listen-cta, .listen-link:focus-visible .listen-cta { border-color: var(--on-signal); color: var(--on-signal); }
 .listen-link:hover .listen-cta::after, .listen-link:focus-visible .listen-cta::after { color: inherit; }
 .listen-link:focus-visible { outline-offset: -3px; outline-color: var(--bone); }
 

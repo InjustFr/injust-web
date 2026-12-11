@@ -20,7 +20,7 @@ body::after {
     content: '';
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: var(--z-grain);
     pointer-events: none;
     opacity: 0.07;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -84,7 +84,7 @@ img { display: block; max-width: 100%; object-position: var(--fx, 50%) var(--fy,
     position: absolute;
     top: 0;
     left: var(--gutter);
-    z-index: 200;
+    z-index: var(--z-skip);
     padding: 0.75rem 1rem;
     background: var(--bone);
     color: var(--ink);
@@ -110,7 +110,7 @@ img { display: block; max-width: 100%; object-position: var(--fx, 50%) var(--fy,
 .site-header {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: var(--z-header);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -238,7 +238,7 @@ img { display: block; max-width: 100%; object-position: var(--fx, 50%) var(--fy,
     display: inline-block;
     padding: 0.95rem 1.5rem;
     background: var(--signal);
-    color: #fff;
+    color: var(--on-signal);
     font-weight: 750;
     font-stretch: 100%;
     letter-spacing: 0.02em;

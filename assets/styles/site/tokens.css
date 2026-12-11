@@ -17,4 +17,12 @@
     --container: 90rem;
 
     color-scheme: dark;
+
+    --z-header: 10;
+    --z-grain: 100;
+    --z-skip: 200;
+
+    --on-signal: #fff;
+    --hero-glow: #2a3540;
+    --hero-top: #1a2129;
 }

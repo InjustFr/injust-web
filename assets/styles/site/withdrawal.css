@@ -208,7 +208,7 @@
     width: 3rem;
     height: 3rem;
     background: var(--signal);
-    color: #fff;
+    color: var(--on-signal);
 }
 
 .withdrawal-received { font-size: 1.125rem; font-weight: 650; }

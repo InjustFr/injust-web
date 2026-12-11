@@ -13,8 +13,8 @@
     max-width: 100%;
     overflow: hidden;
     background:
-        radial-gradient(ellipse 80% 60% at 70% 30%, #2a3540 0%, transparent 70%),
-        linear-gradient(180deg, #1a2129 0%, var(--ink) 100%);
+        radial-gradient(ellipse 80% 60% at 70% 30%, var(--hero-glow) 0%, transparent 70%),
+        linear-gradient(180deg, var(--hero-top) 0%, var(--ink) 100%);
 }
 
 .hero-frame::after {
@@ -461,7 +461,7 @@
     content: '';
     position: absolute;
     inset: 32% 30% 32% 38%;
-    background: #fff;
+    background: var(--on-signal);
     clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
@@ -581,7 +581,7 @@
 
 .links-button:hover { background: var(--bone); color: var(--ink); }
 
-.links-button-primary { border-bottom-color: var(--signal); background: var(--signal); color: #fff; }
+.links-button-primary { border-bottom-color: var(--signal); background: var(--signal); color: var(--on-signal); }
 
 .links-button .links-icon { flex: none; width: 1.5rem; height: 1.5rem; }
 
