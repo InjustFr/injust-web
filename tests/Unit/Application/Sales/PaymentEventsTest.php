@@ -19,7 +19,7 @@ final class PaymentEventsTest extends TestCase
     public function testAnAbandonedCheckoutExpiresItsOrder(): void
     {
         $journal = new Journal();
-        $orders = new InMemoryOrders();
+        $orders = new InMemoryOrders($journal);
         $order = SalesExamples::order();
         $order->attachSession('cs_1');
         $orders->add($order);
@@ -27,7 +27,7 @@ final class PaymentEventsTest extends TestCase
         new ExpireCheckoutHandler($orders, new RecordingTransaction($journal))(new ExpireCheckout('cs_1'));
 
         self::assertSame(OrderStatus::Expired, $order->status());
-        self::assertSame(['commit'], $journal->entries);
+        self::assertSame(['begin', 'lock order cs_1', 'end'], $journal->entries);
     }
 
     public function testAnUnknownCheckoutIsReported(): void

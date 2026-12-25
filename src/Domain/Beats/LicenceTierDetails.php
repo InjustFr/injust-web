@@ -13,6 +13,8 @@ use App\Domain\Shared\Price;
 
 final readonly class LicenceTierDetails
 {
+    public const int MAX_CAP = 1_000_000_000;
+
     /** @var list<Deliverable> */
     public array $deliverables;
 
@@ -36,8 +38,8 @@ final readonly class LicenceTierDetails
         if ([] === $deliverables) {
             throw new MissingDeliverables();
         }
-        if ([] !== array_filter([$streamCap, $copyCap, $videoCap], static fn (?int $cap): bool => null !== $cap && $cap < 1)) {
-            throw new InvalidCap();
+        if ([] !== array_filter([$streamCap, $copyCap, $videoCap], static fn (?int $cap): bool => null !== $cap && ($cap < 1 || $cap > self::MAX_CAP))) {
+            throw new InvalidCap(self::MAX_CAP);
         }
         $this->deliverables = array_values(array_filter(Deliverable::cases(), static fn (Deliverable $deliverable): bool => \in_array($deliverable, $deliverables, true)));
     }

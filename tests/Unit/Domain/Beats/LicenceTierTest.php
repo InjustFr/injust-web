@@ -61,7 +61,7 @@ final class LicenceTierTest extends TestCase
 
     /** @param array{?int, ?int, ?int} $caps */
     #[DataProvider('invalidCaps')]
-    public function testACapIsAtLeastOne(array $caps): void
+    public function testACapIsBetweenOneAndABillion(array $caps): void
     {
         $this->expectException(InvalidCap::class);
 
@@ -74,6 +74,7 @@ final class LicenceTierTest extends TestCase
         yield 'streams' => [[0, null, null]];
         yield 'copies' => [[null, 0, null]];
         yield 'videos' => [[null, null, -1]];
+        yield 'too many streams' => [[1_000_000_001, null, null]];
     }
 
     private static function details(): LicenceTierDetails

@@ -5,6 +5,7 @@ shared:
     invalid_focus: 'Placez le point de cadrage sur une grille de {step} % entre 0 et 100 sur chaque axe.'
     unsupported_image: 'Ce fichier n’est pas une image que le site peut afficher : utilisez du JPEG, PNG, WebP ou AVIF.'
     negative_price: 'Un prix ne peut pas être négatif.'
+    price_too_high: 'Un prix ne dépasse pas {max, number, :: currency/EUR}.'
     unsupported_locale: 'En français ou en anglais uniquement, pas en « {locale} ».'
 user:
     invalid_email: '« {email} » n’est pas une adresse email valide.'
@@ -30,7 +31,7 @@ music:
     duplicate_platform: 'Un seul lien par plateforme : {platform} est en double.'
 lessons:
     untitled_offer: 'Une offre a besoin d’un titre dans au moins une langue.'
-    invalid_sessions: '{kind, select, single {Un cours à l’unité compte exactement 1 séance.} other {Un pack compte au moins 2 séances.}}'
+    invalid_sessions: '{kind, select, single {Un cours à l’unité compte exactement 1 séance.} other {Un pack compte entre 2 et {max} séances.}}'
     invalid_duration: 'Un cours dure entre {min} et {max} minutes, par paliers de {step} minutes.'
 contact:
     too_many_messages: 'Vous avez envoyé plusieurs messages en peu de temps : attendez 10 minutes et réessayez.'
@@ -71,7 +72,7 @@ beats:
     unnamed_tier: 'Une licence a besoin d’un nom dans au moins une langue.'
     missing_tier_price: 'Une licence a besoin d’un prix supérieur à 0 €.'
     missing_deliverables: 'Une licence livre au moins un fichier : MP3, WAV ou stems.'
-    invalid_cap: 'Une limite vaut au moins 1 : laissez-la vide pour ne rien limiter.'
+    invalid_cap: 'Une limite est comprise entre 1 et {max, number} : laissez-la vide pour ne rien limiter.'
     one_exclusive_tier: 'Une seule licence peut être exclusive : désactivez d’abord l’autre.'
     unsupported_file: '{format, select, mp3 {Ce fichier n’est pas un MP3 : exportez à nouveau le beat et envoyez ce fichier.} wav {Ce fichier n’est pas un WAV : exportez à nouveau le beat et envoyez ce fichier.} other {Ce fichier n’est pas une archive ZIP : mettez les stems dans un fichier .zip et envoyez-le.}}'
     file_too_large: 'Ce fichier est trop lourd : {megabytes} Mo au maximum.'

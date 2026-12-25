@@ -8,8 +8,8 @@ use App\Domain\Shared\Exception\DomainException;
 
 final class InvalidCap extends DomainException
 {
-    public function __construct()
+    public function __construct(int $max)
     {
-        parent::__construct('beats.invalid_cap');
+        parent::__construct('beats.invalid_cap', ['max' => $max]);
     }
 }

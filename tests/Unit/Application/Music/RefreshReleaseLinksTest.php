@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\Music;
 
+use App\Application\Atomic;
 use App\Application\Music\FinderResult;
 use App\Application\Music\PlatformFinder;
 use App\Application\Music\RefreshReleaseLinks\RefreshReleaseLinks;
 use App\Application\Music\RefreshReleaseLinks\RefreshReleaseLinksHandler;
 use App\Application\Music\ReleaseLookup;
 use App\Application\Music\ReleaseView;
-use App\Application\Transaction;
 use App\Domain\Music\Exception\MissingUpc;
 use App\Domain\Music\LinkSource;
 use App\Domain\Music\Platform;
@@ -145,18 +145,23 @@ final class RefreshReleaseLinksTest extends TestCase
     private function handler(Release $release, array $finders): RefreshReleaseLinksHandler
     {
         $releases = $this->createStub(ReleaseRepository::class);
-        $releases->method('get')->willReturnCallback(static fn (Ulid $id): Release => $id->equals($release->id()) ? $release : throw new \LogicException('Unknown release'));
-        $transaction = new class($this->commits) implements Transaction {
+        $stored = static fn (Ulid $id): Release => $id->equals($release->id()) ? $release : throw new \LogicException('Unknown release');
+        $releases->method('get')->willReturnCallback($stored);
+        $releases->method('lock')->willReturnCallback($stored);
+        $atomic = new class($this->commits) implements Atomic {
             public function __construct(private int &$commits)
             {
             }
 
-            public function commit(): void
+            public function atomically(callable $work): mixed
             {
+                $result = $work();
                 ++$this->commits;
+
+                return $result;
             }
         };
 
-        return new RefreshReleaseLinksHandler($releases, $finders, new MockClock('2026-11-10 09:00:00 UTC'), $this->logger, $transaction);
+        return new RefreshReleaseLinksHandler($releases, $finders, new MockClock('2026-11-10 09:00:00 UTC'), $this->logger, $atomic);
     }
 }

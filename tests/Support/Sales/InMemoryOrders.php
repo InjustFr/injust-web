@@ -38,11 +38,6 @@ final class InMemoryOrders implements OrderRepository
     {
         $this->journal->write('lock order '.$sessionId);
 
-        return $this->bySession($sessionId);
-    }
-
-    public function bySession(string $sessionId): ?Order
-    {
         return array_find($this->orders, static fn (Order $order): bool => $order->checkoutSessionId() === $sessionId);
     }
 

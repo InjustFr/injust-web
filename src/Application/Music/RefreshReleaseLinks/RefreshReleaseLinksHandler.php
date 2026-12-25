@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Application\Music\RefreshReleaseLinks;
 
+use App\Application\Atomic;
 use App\Application\Music\FinderResult;
 use App\Application\Music\PlatformFinder;
 use App\Application\Music\RefreshReport;
 use App\Application\Music\ReleaseLookup;
 use App\Application\Music\ReleaseView;
-use App\Application\Transaction;
 use App\Domain\Music\Exception\MissingUpc;
+use App\Domain\Music\Release;
 use App\Domain\Music\ReleaseRepository;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -25,14 +26,13 @@ final readonly class RefreshReleaseLinksHandler
         private iterable $finders,
         private ClockInterface $clock,
         private LoggerInterface $logger,
-        private Transaction $transaction,
+        private Atomic $atomic,
     ) {
     }
 
     public function __invoke(RefreshReleaseLinks $command): RefreshReport
     {
-        $release = $this->releases->get($command->id);
-        $lookup = new ReleaseLookup($release->upc() ?? throw new MissingUpc(), $release->title(), $release->type());
+        $lookup = self::lookupOf($this->releases->get($command->id)) ?? throw new MissingUpc();
         $report = [];
         $found = [];
         foreach ($this->finders as $finder) {
@@ -44,10 +44,21 @@ final readonly class RefreshReleaseLinksHandler
             }
         }
         $now = $this->clock->now();
-        $release->applyFoundLinks($found, $now);
-        $this->transaction->commit();
+        $release = $this->atomic->atomically(function () use ($command, $lookup, $found, $now): Release {
+            $release = $this->releases->lock($command->id);
+            if (self::lookupOf($release) == $lookup) {
+                $release->applyFoundLinks($found, $now);
+            }
+
+            return $release;
+        });
 
         return new RefreshReport(ReleaseView::of($release, $now), $report);
+    }
+
+    private static function lookupOf(Release $release): ?ReleaseLookup
+    {
+        return null === $release->upc() ? null : new ReleaseLookup($release->upc(), $release->title(), $release->type());
     }
 
     private function lookup(PlatformFinder $finder, ReleaseLookup $release): FinderResult

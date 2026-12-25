@@ -57,7 +57,9 @@ final class LicenceTiersApiTest extends WebTestCase
         self::assertSame('A licence needs a name in at least one language.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'name' => ['fr' => '', 'en' => ' ']]));
         self::assertSame('A licence needs a price above 0 €.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'price' => ['cents' => 0]]));
         self::assertSame('A licence delivers at least one file: MP3, WAV or stems.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'deliverables' => []]));
-        self::assertSame('A limit is at least 1: leave it empty for no limit.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'copyCap' => 0]));
+        self::assertSame('A limit is between 1 and 1,000,000,000: leave it empty for no limit.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'copyCap' => 0]));
+        self::assertSame('A limit is between 1 and 1,000,000,000: leave it empty for no limit.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'streamCap' => 5_000_000_000]));
+        self::assertSame('A price is at most €999,999.99.', self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'price' => ['cents' => 5_000_000_000]]));
         self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'price' => ['cents' => -1]]);
         self::refused($client, 'POST', '/api/admin/beats/tiers', [...self::TIER, 'deliverables' => ['flac']]);
         self::assertSame([], self::getContainer()->get(BeatsQueries::class)->admin()->tiers);

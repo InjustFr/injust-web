@@ -12,6 +12,8 @@ interface ReleaseRepository
 
     public function get(Ulid $id): Release;
 
+    public function lock(Ulid $id): Release;
+
     public function remove(Release $item): void;
 
     /** @return list<Release> */
