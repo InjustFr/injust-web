@@ -96,7 +96,7 @@ const removeCover = () => toast.attempt(() => api.del(`/api/admin/beats/${props.
 <style scoped>
 .beat { display: flex; flex-direction: column; gap: var(--space-3); }
 .beat > .button { align-self: flex-start; }
-.beat__cover { display: flex; align-items: center; gap: var(--space-3); }
+.beat__cover { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .beat__preview { width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--radius); }
 .beat__upload { padding: var(--space-2) var(--space-4); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
 .beat__upload:focus-within { outline: 0.125rem solid var(--color-accent); }

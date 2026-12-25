@@ -307,6 +307,7 @@ final class AppFixtures extends Fixture
             )));
         }
 
+        /** @var list<array{string, int, MusicalKey, list<string>, list<Deliverable>}> $beats */
         $beats = [
             ['Riot Static', 148, MusicalKey::EMinor, ['punk', 'aggressive'], [Deliverable::Mp3, Deliverable::Wav]],
             ['Concrete Hymn', 172, MusicalKey::DMinor, ['hard rock', 'anthem'], [Deliverable::Mp3]],

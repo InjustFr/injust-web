@@ -5,11 +5,13 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../components/ui/ToastHost.vue';
 import { useApi } from '../composables/useApi.js';
+import { useKeptFocus } from '../composables/useKeptFocus.js';
 import { useSession } from '../composables/useSession.js';
 import { intlLocale } from '../i18n/locale.js';
 
 const { t } = useI18n();
 const session = useSession();
+useKeptFocus();
 
 const SECTIONS = [
     { name: 'dashboard', icon: LayoutDashboard },
@@ -55,7 +57,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
                     </form>
                 </div>
             </header>
-            <main id="main" class="admin__main" :class="{ 'admin__main--wide': $route.meta.wide }">
+            <main id="main" class="admin__main" tabindex="-1" :class="{ 'admin__main--wide': $route.meta.wide }">
                 <RouterView v-slot="{ Component }">
                     <Suspense><component :is="Component" /></Suspense>
                 </RouterView>
@@ -133,6 +135,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
     padding: var(--space-6) var(--space-5) var(--space-7);
 }
 
+.admin__main:focus { outline: none; }
 .admin__main--wide { max-width: 76rem; }
 
 @media (max-width: 40rem) {

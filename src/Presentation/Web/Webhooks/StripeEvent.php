@@ -32,9 +32,4 @@ final readonly class StripeEvent
 
         return \is_string($value) ? $value : '';
     }
-
-    public function flag(string $field): bool
-    {
-        return true === ($this->object[$field] ?? null);
-    }
 }

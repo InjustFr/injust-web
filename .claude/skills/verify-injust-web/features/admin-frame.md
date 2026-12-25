@@ -11,7 +11,8 @@ The shell around every admin page (`/admin/...`, English and French) and its hom
 - `adm-badge` red count on Messages (unhandled messages).
 - `adm-user` "Public site" link and "Sign out".
 - `adm-toast` toasts: green saved, red errors.
-- `adm-list` every list follows one pattern: a "New ..." button, rows with thumbnail or label, icon buttons (star, Move up, Move down, pencil, red bin with Cancel / Delete confirm).
+- `adm-list` every list follows one pattern: a "New ..." button, rows with thumbnail or label, icon buttons (star, Move up, Move down, pencil, red bin with Cancel / Delete confirm); on a phone the buttons go under the name.
+- `adm-focus` the keyboard focus is never lost: after a deletion it goes to the same button of the next row, after a dialog to the button that opened it; the up arrow of the first row and the down arrow of the last one stay reachable and do nothing.
 - `adm-notfound` "Nothing here" and "Back to the dashboard".
 - `dash-messages` "Open messages": up to three, "All messages", "No message waiting."
 - `dash-sections` "Sections": Music, Guitar lessons, Production services, Beats store, Online checkout, each "On" or "Off" with a count.
@@ -29,6 +30,7 @@ Preconditions: baseline. `await signIn()` fills the mock form with the editor ac
 - **Tabs.** role links named like the tabs (Messages carries its count: match `^Messages( \d+)?$`); link `Public site`; button `Sign out`.
 - **Dashboard.** text `Launch checklist`, `Open messages`, `Sections`.
 - **Not found.** `/admin/nowhere`: text `Nothing here`, link `Back to the dashboard`.
+- **Focus.** `press('Enter')` on the bin of a row, confirm with Enter: the bin of the next row has the focus (`e2e/tests/focus.spec.js`).
 - **Turned away.** an account outside the group sees the sign-in error page (`e2e/tests/auth.spec.js`).
 - **Sign out.** click `Sign out`, URL matches `endsession` or `/`; do it last.
 

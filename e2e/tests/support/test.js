@@ -1,4 +1,5 @@
 import { expect, test as base } from '@playwright/test';
+import { watchFocus } from './focus.js';
 
 async function watchPolicyViolations(page) {
     const violations = [];
@@ -13,6 +14,11 @@ async function watchPolicyViolations(page) {
 }
 
 export const test = base.extend({
+    context: async ({ context }, use) => {
+        const focus = await watchFocus(context);
+        await use(context);
+        await focus.expectKept();
+    },
     page: async ({ page }, use) => {
         const violations = await watchPolicyViolations(page);
         await use(page);
@@ -20,9 +26,11 @@ export const test = base.extend({
     },
     visitorPage: async ({ browser, baseURL }, use) => {
         const context = await browser.newContext({ baseURL });
+        const focus = await watchFocus(context);
         const page = await context.newPage();
         const violations = await watchPolicyViolations(page);
         await use(page);
+        await focus.expectKept();
         await context.close();
         expect(violations, 'content security policy violations on the visitor page').toEqual([]);
     },

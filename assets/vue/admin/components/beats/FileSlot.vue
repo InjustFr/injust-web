@@ -94,7 +94,7 @@ const remove = () => toast.attempt(() => api.del(url.value), t('admin.beats.file
 .slot__name { font-weight: 600; }
 .slot__hint { color: var(--color-subtle); font-size: var(--font-size-sm); }
 .slot__file { display: flex; align-items: center; gap: var(--space-3); }
-.slot__filename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot__filename { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .slot__size { color: var(--color-muted); font-size: var(--font-size-sm); }
 .slot__empty { margin: 0; color: var(--color-muted); font-size: var(--font-size-md); }
 .slot__audio { width: 100%; }

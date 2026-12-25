@@ -101,7 +101,7 @@ const removeCover = () => toast.attempt(() => api.del(`/api/admin/production/por
 .item__roles legend { margin-bottom: var(--space-2); font-weight: 600; }
 .item__role { display: inline-flex; align-items: center; gap: var(--space-2); }
 .item__error { width: 100%; margin: 0; color: var(--color-danger, var(--color-accent)); }
-.item__cover { display: flex; align-items: center; gap: var(--space-3); }
+.item__cover { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .item__preview { width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--radius); }
 .item__upload { padding: var(--space-2) var(--space-4); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
 .item__upload:focus-within { outline: 0.125rem solid var(--color-accent); }

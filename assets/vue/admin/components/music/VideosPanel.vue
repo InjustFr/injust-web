@@ -67,8 +67,12 @@ const remove = (id) => toast.attempt(() => api.del(`/api/admin/music/videos/${id
 <style>
 .row-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); align-items: end; }
 .rows { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.rows__item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
-.rows__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows__item { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
+.rows__label { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .rows__sub { color: var(--color-muted); font-size: var(--font-size-sm); }
 .rows__thumb { width: 4rem; height: 2.5rem; object-fit: cover; border-radius: var(--radius-inner); background: var(--color-hover); flex-shrink: 0; }
+@media (max-width: 40rem) {
+    .rows__label { flex-basis: 100%; }
+    .rows__thumb + .rows__label { flex-basis: calc(100% - 4.5rem); }
+}
 </style>

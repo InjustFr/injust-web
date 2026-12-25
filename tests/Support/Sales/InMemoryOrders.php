@@ -46,16 +46,11 @@ final class InMemoryOrders implements OrderRepository
         return array_find($this->orders, static fn (Order $order): bool => $order->checkoutSessionId() === $sessionId);
     }
 
-    public function byPaymentIntent(string $paymentIntentId): ?Order
-    {
-        return array_find($this->orders, static fn (Order $order): bool => $order->paymentIntentId() === $paymentIntentId);
-    }
-
     public function lockByPaymentIntent(string $paymentIntentId): ?Order
     {
         $this->journal->write('lock order '.$paymentIntentId);
 
-        return $this->byPaymentIntent($paymentIntentId);
+        return array_find($this->orders, static fn (Order $order): bool => $order->paymentIntentId() === $paymentIntentId);
     }
 
     public function byReference(string $reference): ?Order

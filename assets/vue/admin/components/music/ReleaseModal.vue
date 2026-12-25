@@ -150,9 +150,9 @@ const removeCover = () => toast.attempt(() => api.del(`/api/admin/music/releases
 .release > .button { align-self: flex-start; }
 .release__group { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
 .release__group legend { padding: 0 var(--space-2); color: var(--color-muted); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
-.release__row { display: flex; align-items: center; gap: var(--space-2); }
-.release__row input { flex: 1; min-width: 0; }
-.release__cover { display: flex; align-items: center; gap: var(--space-3); }
+.release__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.release__row input { flex: 1 1 6rem; min-width: 0; }
+.release__cover { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .release__preview { width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--radius); }
 .release__upload { padding: var(--space-2) var(--space-4); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
 .release__upload:focus-within { outline: 0.125rem solid var(--color-accent); }

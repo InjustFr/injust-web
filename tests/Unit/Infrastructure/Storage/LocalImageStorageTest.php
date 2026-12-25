@@ -24,14 +24,13 @@ final class LocalImageStorageTest extends TestCase
         new Filesystem()->remove($this->directory);
     }
 
-    public function testAStoredImageCanBeFoundListedAndDeleted(): void
+    public function testAStoredImageCanBeFoundAndDeleted(): void
     {
         $storage = new LocalImageStorage($this->directory);
 
         $file = $storage->store(new Ulid(), new ResizedImage('webp', 1, 1));
 
         self::assertSame($this->directory.'/'.$file, $storage->path($file));
-        self::assertSame([$file], $storage->files());
         $storage->delete($file);
         self::assertNull($storage->path($file));
     }
@@ -59,6 +58,5 @@ final class LocalImageStorageTest extends TestCase
         new Filesystem()->dumpFile($this->directory.'/secret.webp', 'x');
 
         self::assertNull(new LocalImageStorage($this->directory)->path('secret.webp'));
-        self::assertSame([], new LocalImageStorage($this->directory)->files());
     }
 }

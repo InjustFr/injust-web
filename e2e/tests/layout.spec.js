@@ -1,12 +1,140 @@
-import { test } from './support/test.js';
+import { expect, test } from './support/test.js';
+import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
+import { closeLongSite, longName, openLongSite } from './support/long-names.js';
 import { signIn } from './support/session.js';
-import { expectCleanLayout } from './support/layout.js';
 
-const PAGES = ['/', '/beats', '/lessons', '/production', '/contact', '/withdrawal', '/admin/', '/admin/music', '/admin/lessons', '/admin/production', '/admin/beats', '/admin/links', '/admin/seo', '/admin/messages', '/admin/orders', '/admin/settings', '/admin/legal'];
+const SITE = ['/', '/fr', '/beats', '/lessons', '/production', '/contact', '/withdrawal', '/legal/mentions', '/no-such-page'];
+const ADMIN = ['/admin/', '/admin/music', '/admin/lessons', '/admin/production', '/admin/beats', '/admin/links', '/admin/seo', '/admin/messages', '/admin/orders', '/admin/settings', '/admin/legal'];
 
-for (const path of PAGES) {
+let site;
+
+test.beforeAll(async ({ browser, baseURL }) => {
+    site = await openLongSite(browser, baseURL);
+});
+
+test.afterAll(async ({ browser, baseURL }) => {
+    if (site) await closeLongSite(browser, baseURL, site);
+});
+
+for (const path of SITE) {
     test(`nothing is cut off on ${path}`, async ({ page }) => {
-        if (path.startsWith('/admin')) await signIn(page);
         await expectCleanLayout(page, path);
     });
 }
+
+for (const path of ADMIN) {
+    test(`nothing is cut off on ${path}`, async ({ page }) => {
+        await signIn(page);
+        await expectCleanLayout(page, path);
+    });
+}
+
+test('nothing is cut off on the listen page of a long release', async ({ page }) => {
+    await expectCleanLayout(page, `/listen/${site.release.slug}`);
+});
+
+test('nothing is cut off in an open release and in the licence picker', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('details.release', { hasText: site.release.title }).locator('summary').click();
+    await expectCleanWidths(page, 'an open release');
+
+    await page.goto('/beats');
+    await page.locator('.beat-row', { hasText: site.beat.title }).getByRole('button', { name: 'Buy' }).click();
+    await expect(page.locator('.licence-option').first()).toBeVisible();
+    await expectCleanWidths(page, 'the licence picker');
+});
+
+test('nothing is cut off on a contact form for a long offer', async ({ page }) => {
+    await expectCleanLayout(page, '/contact');
+    await page.goto(`/contact?topic=lessons&offer=${site.lesson.id}`);
+    await expect(page.locator('.contact-offer-name')).toBeVisible();
+    await page.locator('.contact-send').click();
+    await expect(page.locator('#contact-name-error')).toBeVisible();
+    await expectCleanWidths(page, 'the contact form with its errors');
+});
+
+test('nothing is cut off from the order of a long beat to its withdrawal and refund', async ({ page, visitorPage }) => {
+    test.slow();
+    await visitorPage.goto(`/checkout/beat/${site.beat.id}?tier=${site.tier.id}`);
+    await visitorPage.locator('#checkout-email').fill(`${longName('buyer', 60)}@example.com`);
+    for (const kind of ['terms', 'digital-waiver', 'licence']) await visitorPage.locator(`#consent-${kind}`).check();
+    await expectCleanWidths(visitorPage, 'the checkout page');
+    await visitorPage.getByRole('button', { name: 'Order with obligation to pay' }).click();
+    await visitorPage.getByRole('button', { name: 'Pay' }).click();
+    await expect(visitorPage).toHaveURL(/\/checkout\/success\?order=/);
+    await expectCleanWidths(visitorPage, 'the paid order');
+    const reference = (await visitorPage.locator('.checkout-reference').textContent()).trim();
+
+    await signIn(page);
+    await page.goto('/admin/orders');
+    const row = page.locator('tbody', { hasText: reference });
+    await row.getByRole('button', { name: 'Show details' }).click();
+    await expect(row.getByRole('button', { name: 'Refund', exact: true })).toBeVisible();
+    await expectCleanWidths(page, 'the detail of a long order');
+    await row.getByRole('button', { name: 'Refund', exact: true }).click();
+    await page.getByRole('dialog').getByLabel('Percentage').check();
+    await expectCleanWidths(page, 'the refund dialog');
+});
+
+test('nothing is cut off in a long message', async ({ page, visitorPage }) => {
+    const name = longName('Visitor');
+    await visitorPage.goto(`/contact?topic=beats&offer=${site.beat.id}`);
+    await visitorPage.locator('#contact-name').fill(name);
+    await visitorPage.locator('#contact-email').fill(`${longName('visitor', 60)}@example.com`);
+    await visitorPage.locator('#contact-body').fill(longName('Hello', 300));
+    await visitorPage.locator('.contact-send').click();
+    await expect(visitorPage.locator('.contact-done')).toBeVisible();
+
+    await signIn(page);
+    await expect(page.locator('.dashboard__name', { hasText: name })).toBeVisible();
+    await expectCleanWidths(page, 'the dashboard with a long message');
+    await page.goto('/admin/messages');
+    const message = page.locator('.message', { hasText: name });
+    await expect(message).toBeVisible();
+    await expectCleanWidths(page, 'the messages');
+    await message.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(message).toHaveCount(0);
+});
+
+const MODALS = [
+    ['/admin/music', () => site.release.title, 'rows__item'],
+    ['/admin/lessons', () => site.lesson.title.en, 'rows__item'],
+    ['/admin/production', () => longName('Service'), 'rows__item'],
+    ['/admin/production', () => longName('Work'), 'rows__item'],
+    ['/admin/beats', () => site.beat.title, 'beat-row'],
+    ['/admin/beats', () => site.tier.name.en, 'rows__item'],
+    ['/admin/links', () => longName('Link'), 'rows__item'],
+];
+
+test('nothing is cut off in the dialogs of long items', async ({ page }) => {
+    test.slow();
+    await signIn(page);
+    for (const [path, name, row] of MODALS) {
+        await page.goto(path);
+        const item = page.locator(`.${row}`, { hasText: name() });
+        await item.getByRole('button', { name: 'Edit' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await expectCleanWidths(page, `the dialog of ${name().slice(0, 8)} on ${path}`);
+        await page.keyboard.press('Escape');
+        await item.getByRole('button', { name: 'Delete' }).click();
+        await expect(page.getByRole('alertdialog')).toBeVisible();
+        await expectCleanWidths(page, `the deletion of ${name().slice(0, 8)} on ${path}`);
+    }
+});
+
+test('nothing is cut off in the files of a long beat', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/beats');
+    await page.locator('.beat-row', { hasText: site.beat.title }).getByRole('button', { name: 'Show files' }).click();
+    await expectCleanWidths(page, 'the files of a beat');
+});
+
+test('nothing is cut off on the links and videos tabs of the music page', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/music');
+    for (const tab of ['Videos', 'Social links', 'Texts']) {
+        await page.getByRole('button', { name: tab, exact: true }).click();
+        await expectCleanWidths(page, `the tab ${tab} of the music page`);
+    }
+});

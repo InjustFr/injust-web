@@ -6,7 +6,29 @@ parameters:
         - fixtures
     excludePaths:
         - tests/bootstrap.php
+    ignoreErrors:
+        -
+            identifier: shipmonk.deadMethod
+            path: tests/Support/EndToEndSessionStorageFactory.php
+        -
+            identifier: shipmonk.deadMethod
+            message: '#InvoiceSequence::(__construct|start|last)\b#'
+            path: src/Domain/Sales/InvoiceSequence.php
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     doctrine:
         objectManagerLoader: tests/object-manager.php
+    shipmonkDeadCode:
+        detect:
+            deadMethods: true
+            deadConstants: false
+            deadEnumCases: false
+            deadProperties:
+                neverRead: false
+                neverWritten: false
+        reportTransitivelyDeadMethodAsSeparateError: true
+        usageExcluders:
+            tests:
+                enabled: true
+                devPaths:
+                    - %currentWorkingDirectory%/tests

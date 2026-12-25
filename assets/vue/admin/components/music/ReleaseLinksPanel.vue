@@ -72,12 +72,12 @@ const copy = () => toast.attempt(() => navigator.clipboard.writeText(props.relea
 .listen__url { display: flex; align-items: center; gap: var(--space-2); }
 .listen__url input { flex: 1; min-width: 0; }
 .listen__rows { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.listen__row { display: flex; align-items: center; gap: var(--space-2); min-height: 2rem; }
+.listen__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 2rem; }
 .listen__platform { flex: 0 0 8rem; font-weight: 600; }
-.listen__link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.listen__link { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
 .listen__link--none { color: var(--color-muted); }
 .listen__badge { padding: 0 var(--space-2); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-size: var(--font-size-xs); }
 .listen__clicks { color: var(--color-muted); font-size: var(--font-size-xs); }
-.listen__actions { display: flex; align-items: center; gap: var(--space-3); }
+.listen__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .listen__checked { margin: 0; color: var(--color-muted); font-size: var(--font-size-xs); }
 </style>
