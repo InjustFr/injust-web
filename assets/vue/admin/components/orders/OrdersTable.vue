@@ -37,7 +37,7 @@ const toggle = (id) => { openId.value = openId.value === id ? null : id; };
                     <td class="tabular">{{ order.reference }}</td>
                     <td>{{ order.paidAt ? date(order.paidAt) : t('admin.orders.notPaid') }}</td>
                     <td class="orders-table__product">{{ t(`admin.orders.types.${order.productType}`) }} · {{ order.productLabel }}</td>
-                    <td>{{ order.customer?.name ?? order.email }}</td>
+                    <td class="orders-table__customer">{{ order.customer?.name ?? order.email }}</td>
                     <td>{{ order.customer?.country ?? '' }}</td>
                     <td class="orders-table__amount tabular">{{ formatMoney(order.amountCents, intlLocale()) }}</td>
                     <td><span class="orders-table__chip" :class="`orders-table__chip--${displayStatus(order)}`">{{ t(`admin.orders.statuses.${displayStatus(order)}`) }}</span> <span v-if="hasConflict(order)" class="orders-table__chip orders-table__chip--conflict">{{ t('admin.orders.detail.conflictBadge') }}</span></td>
@@ -57,7 +57,7 @@ th, td { padding: var(--space-2) var(--space-3); text-align: left; vertical-alig
 th { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 600; }
 tbody { border-top: 0.0625rem solid var(--color-border); }
 .orders-table__amount { text-align: right; }
-.orders-table__product { min-width: 12rem; white-space: normal; }
+.orders-table__product, .orders-table__customer { min-width: 12rem; white-space: normal; overflow-wrap: anywhere; }
 .orders-table__chip { padding: 0 var(--space-2); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-size: var(--font-size-sm); }
 .orders-table__chip--paid { border-color: var(--color-accent); color: var(--color-accent-strong); background: var(--color-accent-soft); }
 .orders-table__chip--refunded, .orders-table__chip--withdrawn, .orders-table__chip--partiallyRefunded { color: var(--color-muted); }

@@ -62,11 +62,6 @@ final readonly class DoctrineOrderRepository implements OrderRepository
         return $this->entityManager->getRepository(Order::class)->findOneBy(['checkoutSessionId' => $sessionId]);
     }
 
-    public function byPaymentIntent(string $paymentIntentId): ?Order
-    {
-        return $this->entityManager->getRepository(Order::class)->findOneBy(['paymentIntentId' => $paymentIntentId]);
-    }
-
     public function newestFirst(?OrderStatus $status, ?int $year): array
     {
         $query = $this->orders()->orderBy('o.createdAt', 'DESC')->addOrderBy('o.id', 'DESC');

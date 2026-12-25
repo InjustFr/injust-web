@@ -13,6 +13,7 @@ body {
     font-size: 1.0625rem;
     line-height: 1.55;
     font-stretch: 92%;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -337,5 +338,6 @@ img { display: block; max-width: 100%; object-position: var(--fx, 50%) var(--fy,
     font-size: min(14cqi, 3.25rem);
     line-height: 0.9;
     text-transform: uppercase;
+    overflow-wrap: anywhere;
     overflow: hidden;
 }

@@ -35,6 +35,7 @@ const remove = () => toast.attempt(() => api.del(`/api/admin/messages/${props.me
 .message { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
 .message--handled { opacity: 0.6; }
 .message__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.message__head > * { min-width: 0; overflow-wrap: anywhere; }
 .message__tag { padding: 0 var(--space-2); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); color: var(--color-muted); font-size: var(--font-size-sm); }
 .message__actions { display: inline-flex; margin-left: auto; }
 .message__body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

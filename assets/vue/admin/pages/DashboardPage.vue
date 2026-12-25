@@ -89,8 +89,9 @@ const received = (date) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'm
 .dashboard__more, .dashboard__progress { color: var(--color-muted); font-size: var(--font-size-sm); }
 .dashboard__message, .dashboard__row, .dashboard__step { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-2) 0; color: var(--color-text); text-decoration: none; }
 .dashboard__message:hover .dashboard__name, .dashboard__step:hover span, a.dashboard__label:hover { color: var(--color-accent-strong); }
+.dashboard__name { overflow-wrap: anywhere; }
 .dashboard__name, .dashboard__label { color: var(--color-ink); font-weight: 600; text-decoration: none; }
-.dashboard__topic { color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard__topic { min-width: 0; color: var(--color-muted); overflow-wrap: anywhere; }
 .dashboard__date, .dashboard__count { margin-left: auto; color: var(--color-muted); font-size: var(--font-size-sm); white-space: nowrap; }
 .dashboard__count + .dashboard__state { margin-left: 0; }
 .dashboard__state { min-width: 3rem; margin-left: auto; padding: var(--space-1) var(--space-2); border: 0.0625rem solid var(--color-border-strong); color: var(--color-muted); font-family: var(--font-mono); font-size: var(--font-size-xs); text-align: center; text-transform: uppercase; }

@@ -29,7 +29,6 @@ use App\Domain\Shared\LocalizedText;
 use App\Domain\Shared\Price;
 use App\Presentation\Web\Webhooks\StripeSignature;
 use App\Tests\Functional\Web\ConfiguresSite;
-use App\Tests\Support\Json;
 use App\Tests\Support\Sales\FakeCheckoutUrls;
 use App\Tests\Support\Sales\FakeConsentTexts;
 use App\Tests\Support\Sales\RecordingSalesMails;
@@ -114,15 +113,6 @@ trait SellsOnline
             'cgvVersion' => 1,
             ...$overrides,
         ], $server);
-    }
-
-    private static function startedSession(KernelBrowser $client, string $productId): string
-    {
-        self::checkout($client, $productId);
-        self::assertResponseStatusCodeSame(201);
-        $url = Json::string(Json::decode((string) $client->getResponse()->getContent()), 'url');
-
-        return substr($url, (int) strrpos($url, '/') + 1);
     }
 
     private static function pendingOrder(int $cents = 4500): Order

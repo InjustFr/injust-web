@@ -13,7 +13,6 @@ export default defineConfig({
         port: 5178,
         strictPort: true,
         origin: `http://localhost:${devPort}`,
-        cors: true,
     },
     build: {
         outDir: `public/${assetsDir}`,

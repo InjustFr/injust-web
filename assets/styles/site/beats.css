@@ -294,7 +294,7 @@
 .tier-scroll { overflow-x: auto; border: 2px solid var(--steel); }
 .tier-scroll:focus-visible { outline-offset: 0; }
 
-.tier-table { width: 100%; min-width: max-content; border-collapse: collapse; }
+.tier-table { width: 100%; overflow-wrap: anywhere; border-collapse: collapse; }
 
 .tier-table th, .tier-table td {
     padding: 1rem 1.25rem;
@@ -381,7 +381,7 @@
 
 .licence-picker-head {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.35rem 1rem;
     padding-bottom: 1.25rem;
     border-bottom: var(--rule);
@@ -428,7 +428,7 @@
 
 .licence-options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: 1rem;
     margin: 0;
     padding: 0;
@@ -448,7 +448,7 @@
 .licence-option.is-off { border-color: var(--steel); background: var(--ink); }
 .licence-option.is-off .licence-option-name, .licence-option.is-off .licence-option-price { color: var(--fog); }
 
-.licence-option-head { display: grid; gap: 0.35rem; }
+.licence-option-head { display: grid; gap: 0.35rem; overflow-wrap: anywhere; }
 
 .licence-option-name {
     margin: 0;

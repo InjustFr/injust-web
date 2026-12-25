@@ -53,9 +53,9 @@ final class OrderPersistenceTest extends KernelTestCase
         $this->store($order);
 
         self::assertSame($order->id()->toBase32(), $this->orders->bySession('cs_find')?->id()->toBase32());
-        self::assertSame($order->id()->toBase32(), $this->orders->byPaymentIntent('pi_'.$order->reference())?->id()->toBase32());
+        self::assertSame($order->id()->toBase32(), $this->byPayment('pi_'.$order->reference())?->id()->toBase32());
         self::assertNull($this->orders->bySession('cs_other'));
-        self::assertNull($this->orders->byPaymentIntent('pi_other'));
+        self::assertNull($this->byPayment('pi_other'));
         self::assertNull($this->orders->find(new Ulid()));
     }
 
@@ -117,7 +117,7 @@ final class OrderPersistenceTest extends KernelTestCase
         [$byReference, $byPayment, $missing] = new DoctrineTransaction($this->entityManager)->atomically(fn (): array => [
             $this->orders->lockByReference($order->reference()),
             $this->orders->lockByPaymentIntent('pi_'.$order->reference()),
-            $this->orders->lockByPaymentIntent('pi_other'),
+            $this->byPayment('pi_other'),
         ]);
 
         self::assertSame([$order->reference(), 'changed@example.test'], [$byReference?->reference(), $byReference?->email()]);
@@ -156,6 +156,11 @@ final class OrderPersistenceTest extends KernelTestCase
     private static function references(Order ...$orders): array
     {
         return array_values(array_map(static fn (Order $order): string => $order->reference(), $orders));
+    }
+
+    private function byPayment(string $paymentIntentId): ?Order
+    {
+        return new DoctrineTransaction($this->entityManager)->atomically(fn (): ?Order => $this->orders->lockByPaymentIntent($paymentIntentId));
     }
 
     private function store(Order $order): void

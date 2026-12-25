@@ -21,7 +21,7 @@ Architecture and conventions mirror `~/Sites/mossyleaf-studio/website` (read its
 ## Running things (always in Docker)
 
 ```bash
-make up              # php + database + node (Vite :5178) + mock mossyleaf accounts (:8099) + Mailpit (:8028) → http://localhost:8098 (admin on /admin), Postgres on :5438
+make up              # php + database + node (Vite, 127.0.0.1:5178 only) + mock mossyleaf accounts (:8099) + Mailpit (:8028) → http://localhost:8098 (admin on /admin), Postgres on :5438
 make install         # composer install + npm install
 make db              # create + migrate dev DB
 make fixtures        # reset the dev database with demo data
@@ -52,7 +52,7 @@ Layer-first: `src/{Domain,Application,Infrastructure,Presentation}/<Context>/`, 
 - Admin API: `/api/admin/settings[/sections|/checkout|/legal-identity|/general|/images/{logo|hero}]` and `/api/admin/legal[/{kind}]`; admin pages Settings and Legal texts.
 - Default legal texts: `resources/legal/<kind>.<fr|en>.md` with `{placeholders}`, read through the `Application\Settings\LegalDefaults` port (`Infrastructure\Storage\MarkdownLegalDefaults`) and installed by `app:legal:install-defaults` (entrypoint, `make fixtures`, `make e2e`) because fixtures truncate `legal_document`. They are templates: a lawyer must review them before checkout goes live.
 - Public site: localized routes `home`, `section`, `legal` (EN `/…`, FR `/fr/…`); `SectionGate::hiddenFromVisitors(Section)` gates each section (404 for visitors, banner for a signed-in admin); render through `SitePage::render`. Islands live in `assets/vue/site/islands/<Name>.vue`, mounted from `[data-island]`.
-- e2e specs use `e2e/tests/support/test.js`, which fails any test on a CSP violation.
+- e2e specs use `e2e/tests/support/test.js`, which fails any test on a CSP violation or when the keyboard focus is lost to the page. In the admin, `composables/useKeptFocus.js` (called once in `AdminShell`) gives the focus to the control that replaces a removed one, and a button that saves or has reached its limit stays focusable: `aria-disabled` with `ignoreWhenUnavailable`, never `disabled` (`BaseButton`, `IconButton`). A new page or dialog joins `layout.spec.js`, with its long names in `support/long-names.js`.
 
 ## M1 Music
 

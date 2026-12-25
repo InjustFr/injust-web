@@ -34,11 +34,6 @@ class InvoiceSequence
         return \sprintf('%d-%04d', $this->year, $this->last);
     }
 
-    public function year(): int
-    {
-        return $this->year;
-    }
-
     public function last(): int
     {
         return $this->last;

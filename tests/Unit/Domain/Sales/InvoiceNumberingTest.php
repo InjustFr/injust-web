@@ -16,7 +16,7 @@ final class InvoiceNumberingTest extends TestCase
         $sequence = InvoiceSequence::start(2026);
 
         self::assertSame(['2026-0001', '2026-0002', '2026-0003'], [$sequence->next(), $sequence->next(), $sequence->next()]);
-        self::assertSame([2026, 3], [$sequence->year(), $sequence->last()]);
+        self::assertSame(3, $sequence->last());
     }
 
     public function testEachYearStartsAgainAtOne(): void
