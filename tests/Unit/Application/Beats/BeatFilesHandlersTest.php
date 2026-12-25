@@ -27,6 +27,7 @@ use App\Domain\Beats\BeatRepository;
 use App\Domain\Beats\Deliverable;
 use App\Domain\Beats\Exception\UnsupportedBeatFile;
 use App\Domain\Beats\MusicalKey;
+use App\Domain\Shared\Exception\NotFound;
 use App\Domain\Shared\ImageFocusRepository;
 use App\Tests\Support\Sales\Journal;
 use App\Tests\Support\Sales\RecordingTransaction;
@@ -93,6 +94,34 @@ final class BeatFilesHandlersTest extends TestCase
         }
 
         self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'commit failed', 'delete private1'], $this->journal->entries);
+    }
+
+    public function testAFileForAnUnknownBeatIsNeverStored(): void
+    {
+        $this->beats = self::createStub(BeatRepository::class);
+        $this->beats->method('get')->willThrowException(new NotFound('beat', 'gone'));
+
+        try {
+            $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
+            self::fail('An unknown beat accepted a file.');
+        } catch (NotFound) {
+        }
+
+        self::assertSame([], $this->journal->entries);
+    }
+
+    public function testAFileForABeatDeletedMeanwhileIsDeletedAgain(): void
+    {
+        $this->beats = self::createStub(BeatRepository::class);
+        $this->beats->method('get')->willReturn($this->beat);
+
+        try {
+            $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
+            self::fail('A deleted beat accepted a file.');
+        } catch (NotFound) {
+        }
+
+        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'begin', 'rollback', 'delete private1'], $this->journal->entries);
     }
 
     public function testAFileOfTheWrongFormatIsNeverStored(): void

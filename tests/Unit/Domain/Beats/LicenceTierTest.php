@@ -59,6 +59,11 @@ final class LicenceTierTest extends TestCase
         new LicenceTierDetails(new LocalizedText('Basic'), new Price(100), new LocalizedText(), []);
     }
 
+    public function testACapCanBeABillion(): void
+    {
+        self::assertSame(1_000_000_000, new LicenceTierDetails(new LocalizedText('Basic'), new Price(100), new LocalizedText(), [Deliverable::Mp3], false, 1_000_000_000)->streamCap);
+    }
+
     /** @param array{?int, ?int, ?int} $caps */
     #[DataProvider('invalidCaps')]
     public function testACapIsBetweenOneAndABillion(array $caps): void

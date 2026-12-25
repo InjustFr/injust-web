@@ -13,6 +13,7 @@ use App\Domain\Music\PlatformLink;
 use App\Domain\Music\Release;
 use App\Domain\Music\ReleaseDetails;
 use App\Domain\Music\ReleaseType;
+use App\Domain\Shared\Exception\NotFound;
 use App\Domain\Shared\LocalizedText;
 use App\Infrastructure\Persistence\Doctrine\DoctrineTransaction;
 use App\Infrastructure\Persistence\Doctrine\Music\DoctrineReleaseRepository;
@@ -49,6 +50,15 @@ final class RefreshReleaseLinksPersistenceTest extends KernelTestCase
 
         self::assertSame([], $this->storedPlatforms());
         self::assertNull($this->stored()->linksCheckedAt());
+    }
+
+    public function testAReleaseDeletedBeforeItIsLockedIsNotFound(): void
+    {
+        $this->entityManager->getConnection()->delete('music_release', ['id' => $this->release->id()], ['id' => UlidType::NAME]);
+
+        $this->expectException(NotFound::class);
+
+        new DoctrineTransaction($this->entityManager)->atomically(fn (): Release => new DoctrineReleaseRepository($this->entityManager)->lock($this->release->id()));
     }
 
     /** @param array<string, mixed> $edit */
