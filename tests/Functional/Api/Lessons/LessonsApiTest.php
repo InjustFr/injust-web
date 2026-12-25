@@ -64,6 +64,7 @@ final class LessonsApiTest extends WebTestCase
         $client = self::signedInClient();
 
         self::assertStringContainsString('2', self::refused($client, 'POST', '/api/admin/lessons/offers', [...self::OFFER, 'sessions' => 1]));
+        self::assertSame('A pack has between 2 and 100 sessions.', self::refused($client, 'POST', '/api/admin/lessons/offers', [...self::OFFER, 'sessions' => 5_000_000_000]));
         self::assertSame('A lesson lasts between 15 and 240 minutes, in steps of 15 minutes.', self::refused($client, 'POST', '/api/admin/lessons/offers', [...self::OFFER, 'minutes' => 50]));
         self::refused($client, 'POST', '/api/admin/lessons/offers', array_diff_key(self::OFFER, ['minutes' => true, 'sessions' => true, 'kind' => true, 'format' => true, 'price' => true]));
         self::refused($client, 'POST', '/api/admin/lessons/offers', [...self::OFFER, 'title' => ['fr' => '', 'en' => ' ']]);

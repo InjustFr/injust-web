@@ -29,7 +29,7 @@ final readonly class LessonOfferDetails
             throw new UntitledOffer();
         }
         if (!$kind->allows($sessions)) {
-            throw new InvalidSessions($kind->value);
+            throw new InvalidSessions($kind->value, OfferKind::MAX_SESSIONS);
         }
         if ($minutes < self::MIN_MINUTES || $minutes > self::MAX_MINUTES || 0 !== $minutes % self::MINUTES_STEP) {
             throw new InvalidDuration(self::MIN_MINUTES, self::MAX_MINUTES, self::MINUTES_STEP);

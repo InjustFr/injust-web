@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\Beats;
 
+use App\Application\Atomic;
 use App\Application\Beats\BeatView;
 use App\Application\Beats\DeleteBeat\DeleteBeat;
 use App\Application\Beats\DeleteBeat\DeleteBeatHandler;
@@ -26,6 +27,7 @@ use App\Domain\Beats\BeatRepository;
 use App\Domain\Beats\Deliverable;
 use App\Domain\Beats\Exception\UnsupportedBeatFile;
 use App\Domain\Beats\MusicalKey;
+use App\Domain\Shared\Exception\NotFound;
 use App\Domain\Shared\ImageFocusRepository;
 use App\Tests\Support\Sales\Journal;
 use App\Tests\Support\Sales\RecordingTransaction;
@@ -51,6 +53,7 @@ final class BeatFilesHandlersTest extends TestCase
         $this->beat = Beat::add(new BeatDetails('Riot', null, 140, MusicalKey::AMinor), 0);
         $beats = self::createStub(BeatRepository::class);
         $beats->method('get')->willReturn($this->beat);
+        $beats->method('lock')->willReturn($this->beat);
         $beats->method('remove')->willReturnCallback(fn (): null => $this->journal->write('remove beat'));
         $this->beats = $beats;
         $this->upload = sys_get_temp_dir().'/beat-upload-'.bin2hex(random_bytes(4));
@@ -67,7 +70,7 @@ final class BeatFilesHandlersTest extends TestCase
 
         $view = $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
 
-        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'commit', 'delete old'], $this->journal->entries);
+        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'begin', 'end', 'delete old'], $this->journal->entries);
         self::assertEquals(new BeatFile('private1', 'Riot.wav', \strlen(self::WAV), 'audio/x-wav'), $this->beat->file(Deliverable::Wav));
         self::assertSame(['originalName' => 'Riot.wav', 'size' => \strlen(self::WAV)], (array) $view->files['wav']);
     }
@@ -76,7 +79,7 @@ final class BeatFilesHandlersTest extends TestCase
     {
         $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
 
-        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'commit'], $this->journal->entries);
+        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'begin', 'end'], $this->journal->entries);
     }
 
     public function testAFailedCommitDeletesTheNewFileAndKeepsTheOldOne(): void
@@ -91,6 +94,34 @@ final class BeatFilesHandlersTest extends TestCase
         }
 
         self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'commit failed', 'delete private1'], $this->journal->entries);
+    }
+
+    public function testAFileForAnUnknownBeatIsNeverStored(): void
+    {
+        $this->beats = self::createStub(BeatRepository::class);
+        $this->beats->method('get')->willThrowException(new NotFound('beat', 'gone'));
+
+        try {
+            $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
+            self::fail('An unknown beat accepted a file.');
+        } catch (NotFound) {
+        }
+
+        self::assertSame([], $this->journal->entries);
+    }
+
+    public function testAFileForABeatDeletedMeanwhileIsDeletedAgain(): void
+    {
+        $this->beats = self::createStub(BeatRepository::class);
+        $this->beats->method('get')->willReturn($this->beat);
+
+        try {
+            $this->uploadFile(new RecordingTransaction($this->journal), self::WAV);
+            self::fail('A deleted beat accepted a file.');
+        } catch (NotFound) {
+        }
+
+        self::assertSame(['store private1 '.basename($this->upload).' as Riot.wav', 'begin', 'rollback', 'delete private1'], $this->journal->entries);
     }
 
     public function testAFileOfTheWrongFormatIsNeverStored(): void
@@ -161,7 +192,7 @@ final class BeatFilesHandlersTest extends TestCase
         self::assertNull($removePreview(new RemoveBeatPreview($this->beat->id()))->preview);
         $removePreview(new RemoveBeatPreview($this->beat->id()));
 
-        self::assertSame(['commit', 'delete stems', 'commit', 'commit', 'delete tag', 'commit'], $journal->entries);
+        self::assertSame(['begin', 'end', 'delete stems', 'begin', 'end', 'commit', 'delete tag', 'commit'], $journal->entries);
     }
 
     public function testADeletedBeatTakesEveryFileWithItAfterCommit(): void
@@ -188,7 +219,7 @@ final class BeatFilesHandlersTest extends TestCase
         self::assertSame(['remove beat', 'commit'], $this->journal->entries);
     }
 
-    private function uploadFile(Transaction $transaction, string $bytes): BeatView
+    private function uploadFile(Atomic $transaction, string $bytes): BeatView
     {
         new Filesystem()->dumpFile($this->upload, $bytes);
         $handler = new UploadBeatFileHandler($this->beats, new UploadCheck(['wav' => 100]), new RecordingPrivateFiles($this->journal), $transaction);

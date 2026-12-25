@@ -55,6 +55,8 @@ final class LessonOfferTest extends TestCase
         yield [OfferKind::Single, 0, false];
         yield [OfferKind::Pack, 2, true];
         yield [OfferKind::Pack, 10, true];
+        yield [OfferKind::Pack, 100, true];
+        yield [OfferKind::Pack, 101, false];
         yield [OfferKind::Pack, 1, false];
     }
 

@@ -8,7 +8,9 @@ use App\Domain\Music\Platform;
 use App\Domain\Music\Release;
 use App\Domain\Music\ReleaseRepository;
 use App\Domain\Shared\Exception\NotFound;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 
@@ -26,6 +28,19 @@ final readonly class DoctrineReleaseRepository implements ReleaseRepository
     public function get(Ulid $id): Release
     {
         return $this->entityManager->find(Release::class, $id) ?? throw new NotFound('release', $id->toBase32());
+    }
+
+    public function lock(Ulid $id): Release
+    {
+        $release = $this->entityManager->getRepository(Release::class)->createQueryBuilder('r')
+            ->where('r.id = :id')
+            ->setParameter('id', $id, UlidType::NAME)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
+
+        return $release instanceof Release ? $release : throw new NotFound('release', $id->toBase32());
     }
 
     public function remove(Release $item): void

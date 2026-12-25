@@ -5,6 +5,7 @@ shared:
     invalid_focus: 'Place the focus on a {step} % grid between 0 and 100 on each axis.'
     unsupported_image: 'This file is not an image the site can show: use JPEG, PNG, WebP or AVIF.'
     negative_price: 'A price cannot be negative.'
+    price_too_high: 'A price is at most {max, number, :: currency/EUR}.'
     unsupported_locale: 'English or French only, not “{locale}”.'
 user:
     invalid_email: '“{email}” is not a valid email address.'
@@ -30,7 +31,7 @@ music:
     duplicate_platform: 'Keep one link per platform: {platform} is listed twice.'
 lessons:
     untitled_offer: 'An offer needs a title in at least one language.'
-    invalid_sessions: '{kind, select, single {A single lesson has exactly 1 session.} other {A pack has at least 2 sessions.}}'
+    invalid_sessions: '{kind, select, single {A single lesson has exactly 1 session.} other {A pack has between 2 and {max} sessions.}}'
     invalid_duration: 'A lesson lasts between {min} and {max} minutes, in steps of {step} minutes.'
 contact:
     too_many_messages: 'You have sent several messages in a short time: wait 10 minutes and try again.'
@@ -71,7 +72,7 @@ beats:
     unnamed_tier: 'A licence needs a name in at least one language.'
     missing_tier_price: 'A licence needs a price above 0 €.'
     missing_deliverables: 'A licence delivers at least one file: MP3, WAV or stems.'
-    invalid_cap: 'A limit is at least 1: leave it empty for no limit.'
+    invalid_cap: 'A limit is between 1 and {max, number}: leave it empty for no limit.'
     one_exclusive_tier: 'Only one licence can be exclusive: switch the other one off first.'
     unsupported_file: '{format, select, mp3 {This file is not an MP3 file: export the beat again and upload that file.} wav {This file is not a WAV file: export the beat again and upload that file.} other {This file is not a ZIP archive: put the stems in a .zip file and upload that.}}'
     file_too_large: 'This file is too large: {megabytes} MB at most.'

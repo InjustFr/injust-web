@@ -16,8 +16,6 @@ interface OrderRepository
 
     public function lockBySession(string $sessionId): ?Order;
 
-    public function bySession(string $sessionId): ?Order;
-
     public function lockByPaymentIntent(string $paymentIntentId): ?Order;
 
     public function byReference(string $reference): ?Order;
