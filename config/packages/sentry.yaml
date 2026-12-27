@@ -1,0 +1,43 @@
+when@prod:
+    sentry:
+        dsn: '%env(default::SENTRY_DSN)%'
+        options:
+            max_request_body_size: never
+            max_value_length: 1024
+            max_breadcrumbs: 0
+            http_connect_timeout: 1
+            http_timeout: 2
+            data_collection:
+                user_info: false
+                cookies: { mode: off }
+                http_headers: { mode: off }
+                http_bodies: []
+                url_query_params: { mode: off }
+                gen_ai: { inputs: false, outputs: false }
+                database_query_data: false
+                queues: false
+                stack_frame_variables: false
+            before_send: App\Infrastructure\Monitoring\ErrorEventFilter
+
+when@test:
+    sentry:
+        dsn: '%env(default::SENTRY_DSN)%'
+        register_error_handler: false
+        options:
+            max_request_body_size: never
+            max_value_length: 1024
+            max_breadcrumbs: 0
+            http_connect_timeout: 1
+            http_timeout: 2
+            data_collection:
+                user_info: false
+                cookies: { mode: off }
+                http_headers: { mode: off }
+                http_bodies: []
+                url_query_params: { mode: off }
+                gen_ai: { inputs: false, outputs: false }
+                database_query_data: false
+                queues: false
+                stack_frame_variables: false
+            before_send: App\Infrastructure\Monitoring\ErrorEventFilter
+            transport: App\Tests\Support\FakeErrorTransport
