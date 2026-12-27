@@ -11,6 +11,7 @@ use Sentry\EventHint;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\LogoutException;
 
 final readonly class ErrorEventFilter
 {
@@ -45,6 +46,7 @@ final readonly class ErrorEventFilter
         return $exception instanceof DomainException
             || $exception instanceof AuthenticationException
             || $exception instanceof AccessDeniedException
+            || $exception instanceof LogoutException
             || $exception instanceof UniqueConstraintViolationException
             || ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500);
     }

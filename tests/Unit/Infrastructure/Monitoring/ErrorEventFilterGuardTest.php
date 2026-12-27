@@ -21,7 +21,7 @@ final class ErrorEventFilterGuardTest extends TestCase
     public function testEveryExceptionListenerIsAccountedFor(): void
     {
         $listeners = [];
-        foreach ((new Finder())->files()->in(__DIR__.'/../../../../src')->name('*.php')->contains('KernelEvents::EXCEPTION') as $file) {
+        foreach ((new Finder())->files()->in(__DIR__.'/../../../../src')->name('*.php')->contains('/KernelEvents::EXCEPTION|ExceptionEvent|kernel\.exception|onKernelException/') as $file) {
             $listeners[] = basename($file->getFilename(), '.php');
         }
         sort($listeners);

@@ -22,6 +22,7 @@ use Symfony\Component\Mailer\Exception\TransportException as MailerException;
 use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\LogoutException;
 
 final class ErrorEventFilterTest extends TestCase
 {
@@ -35,6 +36,7 @@ final class ErrorEventFilterTest extends TestCase
         yield 'forbidden' => [new AccessDeniedHttpException()];
         yield 'access denied' => [new AccessDeniedException()];
         yield 'authentication' => [new AuthenticationException()];
+        yield 'logout' => [new LogoutException()];
         yield 'unique violation' => [new UniqueConstraintViolationException(new DriverFailure('duplicate key (email)=(someone@example.com)', '23505'), null)];
     }
 
