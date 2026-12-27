@@ -146,6 +146,16 @@ Layer-first: `src/{Domain,Application,Infrastructure,Presentation}/<Context>/`, 
 - Admin: `components/ui/FocusPicker.vue` (click, drag, arrows, Shift = 25, Home/End = left/right edge, Page Up/Down = top/bottom edge), `admin/components/ImageFramingModal.vue` (`v-model:open`, `image-id`, `kind`; the picker and Save wait for the stored focus), composables `useImageFraming(kind, urlOf)` / `useImageFocus` (one shared list of focuses), `shared/focusPoint.js`, `shared/imageFraming.js` (slot frames: hero phone 1:1 + desktop 16:9, covers 1:1, portrait 4:5; the modal opens after an upload when the ratio differs by more than 2%, always for the hero) and an "Adjust framing" button wherever an image exists. Logo and SEO share images have no picker.
 - e2e `e2e/tests/framing.spec.js`.
 
+## Exception tracking
+
+`sentry/sentry-symfony` (bundle in prod and test only) reports to the self-hosted GlitchTip when `SENTRY_DSN` is set; empty or absent, nothing is sent.
+
+- Sent: unhandled exceptions of requests and console commands (with the command's name), Monolog records at `error` or above (their message template, or their exception), with environment `prod` and release `SENTRY_RELEASE` (the image `TAG`, set by `deploy/compose.yaml`).
+- Dropped by `Infrastructure\Monitoring\ErrorEventFilter` (`before_send`): domain exceptions, sign-in and access refusals, HTTP exceptions under 500, database unique violations. A new `kernel.exception` listener is declared in `ErrorEventFilterGuardTest`.
+- Removed: user, headers, cookies, request body, query string, server variables, log context and extras, the command line, breadcrumbs, stack frame variables. `ExceptionMessageScrubber` replaces the messages of an exception chain holding a database, HTTP client, mailer or Mime exception by the class names, and drops the text of its log.
+- The tracker is given 1 s to connect and 2 s in all per event.
+- Tests use `Tests\Support\FakeErrorTransport`: PHPUnit, the e2e stack and CI never contact the tracker, whatever `SENTRY_DSN` holds.
+
 ## Accounts & security
 
 - Sign-in = Injust accounts (the shared Authentik, brand "Injust" at `accounts.injustmusic.com`, project `~/Sites/mossyleaf-studio/accounts`), OIDC code flow + PKCE, client id `injust`. Only accounts whose `groups` claim contains `OIDC_REQUIRED_GROUP` (`injust`) get in; dev leaves it empty.

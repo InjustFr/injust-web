@@ -24,7 +24,10 @@ Fill `.env`:
 | `MAILER_DSN` | Mail transport, e.g. Resend SMTP: `smtp://resend:<API_KEY>@smtp.resend.com:465` (the key stays in the server `.env`) |
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_test_…` first, `sk_live_…` only once the legal texts are reviewed); only in the server `.env`, never in git |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_…`) of the webhook endpoint below; empty refuses every event |
+| `SENTRY_DSN` | Optional, empty = exception tracking off. DSN of the `injust-web` project in the self-hosted GlitchTip |
 | `MAILER_SENDER` | From address of contact mails, on a domain verified at the mail provider (default `Injust <noreply@injustmusic.com>`) |
+
+The release reported with each error needs no variable in `.env`: `compose.yaml` sets `SENTRY_RELEASE` to `TAG`, so `make deploy` updates it. The environment reported is `prod`.
 
 Then `docker compose up -d`. The entrypoint waits for the database, runs the migrations, installs the missing default legal texts (`app:legal:install-defaults`), deletes contact messages older than three years (`app:contact:purge`) and expired, unpaid checkouts older than 30 days (`app:sales:purge`).
 
