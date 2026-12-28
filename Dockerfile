@@ -60,4 +60,5 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/* \
     && git config --system --add safe.directory /app \
-    && install-php-extensions pcov
+    && install-php-extensions pcov \
+    && echo 'pcov.enabled=0' > "$PHP_INI_DIR/conf.d/zz-pcov.ini"
