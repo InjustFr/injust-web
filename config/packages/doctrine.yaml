@@ -9,13 +9,13 @@ doctrine:
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
+        use_schema_editor_api: true
         mappings:
             App:
                 type: attribute
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Domain'
                 prefix: 'App\Domain'
-                alias: App
 
 when@test:
     doctrine:
