@@ -11,6 +11,6 @@ export function remaining(now, target) {
         hours: Math.floor((left % DAY) / HOUR),
         minutes: Math.floor((left % HOUR) / MINUTE),
         seconds: Math.floor((left % MINUTE) / SECOND),
-        done: left === 0,
+        done: 0 === left,
     };
 }
