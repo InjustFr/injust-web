@@ -48,3 +48,6 @@ phpstan.neon
 
 /.deploy.env
 /graft/
+
+__pycache__/
+.DS_Store
