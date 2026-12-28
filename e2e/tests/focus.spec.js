@@ -46,3 +46,34 @@ test('a saved dialog gives the keyboard focus back to the button that opened it'
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(button(page, NAMES[2], 'Edit')).toBeFocused();
 });
+
+async function rowControls(page) {
+    await expect(rowOf(page, NAMES[2])).toBeVisible();
+
+    return page.locator('.rows__item :is(a[href], button)').all();
+}
+
+test('Tab goes through every button of every link and leaves the last one', async ({ page }) => {
+    const controls = await rowControls(page);
+    await controls[0].focus();
+    for (const control of controls.slice(1)) {
+        await page.keyboard.press('Tab');
+        await expect(control).toBeFocused();
+    }
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+    await expect(controls.at(-1)).not.toBeFocused();
+});
+
+test('Shift+Tab goes back through every button of every link and leaves the list', async ({ page }) => {
+    const controls = await rowControls(page);
+    await controls.at(-1).focus();
+    for (const control of controls.slice(0, -1).reverse()) {
+        await page.keyboard.press('Shift+Tab');
+        await expect(control).toBeFocused();
+    }
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'New link' })).toBeFocused();
+});

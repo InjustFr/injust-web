@@ -45,7 +45,8 @@ export function useKeptFocus() {
 
     const follow = ({ target }) => { held = hold(target, held); };
     const letGo = () => { if (lostFocus()) held = null; };
-    const giveBack = () => { if (held && lostFocus()) targetOf(held)?.focus({ preventScroll: true }); };
+    const takenOff = (records) => !held.element.isConnected || records.some(({ removedNodes }) => [...removedNodes].some((node) => node.contains(held.element)));
+    const giveBack = (records) => { if (held && lostFocus() && takenOff(records)) targetOf(held)?.focus({ preventScroll: true }); };
     const observer = new MutationObserver(giveBack);
 
     onMounted(() => {
