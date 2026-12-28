@@ -132,3 +132,5 @@ docker run --rm -v injust-web_app_share:/share -v "$PWD":/backup alpine tar czf 
 ## Beat downloads
 
 `GET /download/...` links are signed with the app secret (`APP_SECRET`) and checked against the scheme and host of the request: the proxy must pass `X-Forwarded-Host` and `X-Forwarded-Proto` so the host the buyer clicks equals the host used to sign (webhook, admin). Rotating `APP_SECRET` invalidates links already sent. Large downloads are streamed by PHP from the `app_share` volume: the controller lifts PHP's `max_execution_time` (30 s in production) for the download. Caddy streams responses without buffering them and has no read timeout, so a 2 GB stems ZIP on a slow connection needs no extra proxy setting.
+
+Probe of ticket 38: documentation only.
