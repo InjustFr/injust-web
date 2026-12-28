@@ -1540,8 +1540,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-25T19:44:44+00:00",
-            "published-time": "2026-12-25T19:45:15+00:00"
+            "time": "2026-12-25T19:44:44+00:00"
         },
         {
             "name": "league/commonmark",
@@ -1644,8 +1643,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-24T17:52:04+00:00",
-            "published-time": "2026-12-24T17:59:10+00:00"
+            "time": "2026-12-24T17:52:04+00:00"
         },
         {
             "name": "league/config",
@@ -2602,8 +2600,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00",
-            "published-time": "2024-05-10T07:32:19+00:00"
+            "time": "2024-04-15T12:06:14+00:00"
         },
         {
             "name": "psr/http-message",
@@ -2656,8 +2653,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00",
-            "published-time": "2023-04-04T09:55:35+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/link",
@@ -2936,8 +2932,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-10T14:31:37+00:00",
-            "published-time": "2026-12-10T15:00:17+00:00"
+            "time": "2026-12-10T14:31:37+00:00"
         },
         {
             "name": "sentry/sentry-symfony",
@@ -3042,8 +3037,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-18T10:23:01+00:00",
-            "published-time": "2026-12-18T10:28:24+00:00"
+            "time": "2026-12-18T10:23:01+00:00"
         },
         {
             "name": "symfony/asset",
@@ -6420,8 +6414,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T18:49:40+00:00",
-            "published-time": "2026-12-16T08:33:52+00:00"
+            "time": "2026-12-15T18:49:40+00:00"
         },
         {
             "name": "symfony/rate-limiter",
@@ -8383,8 +8376,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-21T07:59:46+00:00",
-            "published-time": "2026-12-21T08:00:16+00:00"
+            "time": "2026-12-21T07:59:46+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -8545,8 +8537,7 @@
                     "type": "paypal"
                 }
             ],
-            "time": "2026-11-12T20:28:34+00:00",
-            "published-time": "2026-11-12T20:31:18+00:00"
+            "time": "2026-11-12T20:28:34+00:00"
         },
         {
             "name": "clue/ndjson-react",
@@ -10019,8 +10010,7 @@
                 "issues": "https://github.com/Jean85/pretty-package-versions/issues",
                 "source": "https://github.com/Jean85/pretty-package-versions/tree/2.1.1"
             },
-            "time": "2025-03-19T14:43:43+00:00",
-            "published-time": "2025-03-19T14:50:06+00:00"
+            "time": "2025-03-19T14:43:43+00:00"
         },
         {
             "name": "jetbrains/phpstorm-stubs",
@@ -10680,8 +10670,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-21T22:18:31+00:00",
-            "published-time": "2026-12-21T22:18:53+00:00"
+            "time": "2026-12-21T22:18:31+00:00"
         },
         {
             "name": "phpstan/phpstan-doctrine",
@@ -10762,28 +10751,28 @@
         },
         {
             "name": "phpstan/phpstan-phpunit",
-            "version": "2.1.1",
+            "version": "2.1.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpstan-phpunit.git",
-                "reference": "8d16b8478e523a47f8c02e83bce8981b5b5a3b03"
+                "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/8d16b8478e523a47f8c02e83bce8981b5b5a3b03",
-                "reference": "8d16b8478e523a47f8c02e83bce8981b5b5a3b03",
+                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/86f22d8de00a3b8ce9e9b8a263679d454376fafc",
+                "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc",
                 "shasum": ""
             },
             "require": {
                 "phar-io/version": "^3.2",
                 "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.3.0"
+                "phpstan/phpstan": "^2.4.0"
             },
             "conflict": {
                 "phpunit/phpunit": "<7.0"
             },
             "require-dev": {
-                "nikic/php-parser": "^5",
+                "nikic/php-parser": "^5.9",
                 "php-parallel-lint/php-parallel-lint": "^1.2",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
@@ -10814,9 +10803,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-phpunit/issues",
-                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.1"
+                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.11"
             },
-            "time": "2026-10-06T18:12:32+00:00"
+            "time": "2026-12-11T07:42:07+00:00"
         },
         {
             "name": "phpstan/phpstan-symfony",
@@ -13360,8 +13349,7 @@
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
                 "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.6.1"
             },
-            "time": "2026-12-16T15:25:03+00:00",
-            "published-time": "2026-12-16T15:33:19+00:00"
+            "time": "2026-12-16T15:25:03+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -14226,5 +14214,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
