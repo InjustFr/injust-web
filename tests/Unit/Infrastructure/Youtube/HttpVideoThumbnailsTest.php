@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Infrastructure\Youtube;
 
+use App\Application\Shared\ImageResizer;
+use App\Application\Shared\ResizedImage;
 use App\Domain\Music\YoutubeId;
 use App\Infrastructure\Storage\GdImageResizer;
 use App\Infrastructure\Youtube\HttpVideoThumbnails;
@@ -65,12 +67,26 @@ final class HttpVideoThumbnailsTest extends TestCase
 
     public function testTheDownloadedFileIsCleanedUp(): void
     {
-        $before = glob(sys_get_temp_dir().'/thumbnail*') ?: [];
+        $resizer = new class implements ImageResizer {
+            /** @var list<string> */
+            public array $paths = [];
 
-        self::thumbnails(new MockHttpClient([new MockResponse((string) file_get_contents(self::FERN))]))->fetch(YoutubeId::parse('dQw4w9WgXcQ'));
-        self::thumbnails(new MockHttpClient([new MockResponse('nope')]))->fetch(YoutubeId::parse('dQw4w9WgXcQ'));
+            public function resize(string $path, int $maxSide = self::MAX_SIDE): ResizedImage
+            {
+                $this->paths[] = $path;
 
-        self::assertSame($before, glob(sys_get_temp_dir().'/thumbnail*') ?: []);
+                return (new GdImageResizer())->resize($path, $maxSide);
+            }
+        };
+
+        foreach ([(string) file_get_contents(self::FERN), 'nope'] as $body) {
+            (new HttpVideoThumbnails(new MockHttpClient([new MockResponse($body)]), $resizer))->fetch(YoutubeId::parse('dQw4w9WgXcQ'));
+        }
+
+        self::assertCount(2, $resizer->paths);
+        foreach ($resizer->paths as $path) {
+            self::assertFileDoesNotExist($path);
+        }
     }
 
     private static function thumbnails(MockHttpClient $client): HttpVideoThumbnails
