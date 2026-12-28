@@ -31,6 +31,6 @@ final readonly class ContactOffers
             default => null,
         };
 
-        return null === $offer ? null : new ContactOffer($offer->id, $offer->title->in($locale));
+        return null !== $offer ? new ContactOffer($offer->id, $offer->title->in($locale)) : null;
     }
 }
