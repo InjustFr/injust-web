@@ -28,12 +28,17 @@ make fixtures        # reset the dev database with demo data
 make migration       # generate a migration from mapping changes
 make test            # PHPUnit; TEST_TOKEN=n uses its own database app_testn, cache var/cache/testn and share dir var/share/testn (parallel agents never share one)
 make test-js / phpstan / deptrac / depcruise / cs / cs-fix / audit   # keep all at 0
-make gate            # cs phpstan deptrac depcruise + coverage, CRAP <= 10 and mutation (Infection/Stryker, MSI >= 80) on changed files; GATE_BASE=<ref> picks the base (default HEAD); crap, mutation, crap-js, mutation-js run alone
+make check           # while you code: style, types and related tests of what the branch changed; needs the stack of its checkout
+make gate            # before the pull request: what the branch changed, in full, on a stack of its own that it removes; the pre-commit hook runs it
 make e2e             # Playwright against php-e2e (APP_ENV=test)
-make qa              # gate audit e2e (the pre-commit hook runs make gate; make up sets core.hooksPath)
+make qa              # on demand: every check and every browser spec; needs the stack (make up sets core.hooksPath)
 make ci              # full suite from a fresh checkout, as GitHub Actions runs it
 make deploy          # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
 ```
+
+`check` and `gate` compare the branch with `origin/main`, uncommitted and new files included; `BASE=<commit>` changes the base. CI runs the full set on the pull request.
+
+In a git worktree beside the dev stack, start a stack for `make check` that takes none of its ports: `HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 make ci-build ci-warmup`.
 
 ## Backend (Onion) — `src/`
 
@@ -176,7 +181,7 @@ One PR per feature, squash-merged into `main`; its title is a conventional commi
 
 ## Done
 
-A task is done when `make qa` is green (the pre-commit hook runs only its `make gate` part) → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
+A task is ready for its pull request when `make gate` is green (the pre-commit hook runs it) → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
 
 ## Verification
 
