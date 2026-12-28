@@ -14,7 +14,7 @@ Architecture and conventions mirror `~/Sites/mossyleaf-studio/website` (read its
 
 ## Stack
 
-- Symfony, PHP (FrankenPHP worker, GD for images, pcov in dev), Doctrine ORM, PostgreSQL, ULIDs, Symfony Mailer (Mailpit in dev, `null://` in tests).
+- Symfony, PHP (FrankenPHP worker, GD for images, pcov in dev, off unless `make crap` turns it on), Doctrine ORM, PostgreSQL, ULIDs, Symfony Mailer (Mailpit in dev, `null://` in tests).
 - Vue 3 + Vite through `pentatrion/vite-bundle`, three entries: `site` (public pages, server-rendered Twig plus Vue islands), `admin` (SPA with vue-router under `/admin`), `auth` (sign-in error page).
 - Tests: PHPUnit (unit + functional, DAMA rollback), Vitest (`assets/**/*.test.js`, `bin/**/*.test.mjs`, config in `vite.config.js`), Playwright.
 
