@@ -32,11 +32,11 @@ make check           # while you code: style, types and related tests of what th
 make gate            # before the pull request: what the branch changed, in full, on a stack of its own that it removes; the pre-commit hook runs it
 make e2e             # Playwright against php-e2e (APP_ENV=test)
 make qa              # on demand: every check and every browser spec; needs the stack (make up sets core.hooksPath)
-make ci              # full suite from a fresh checkout, as GitHub Actions runs it
+make ci              # full suite from a fresh checkout
 make deploy          # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
 ```
 
-`check` and `gate` compare the branch with `origin/main`, uncommitted and new files included; `BASE=<commit>` changes the base. CI runs the full set on the pull request.
+`check` and `gate` compare the branch with `origin/main`, uncommitted and new files included; `BASE=<commit>` changes the base. On the pull request, CI picks its jobs from the changed files (`bin/ci_plan.py`) and runs every lint, test and browser job when a file is unknown to it.
 
 In a git worktree beside the dev stack, start a stack for `make check` that takes none of its ports: `HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 make ci-build ci-warmup`.
 
@@ -181,7 +181,7 @@ One PR per feature, squash-merged into `main`; its title is a conventional commi
 
 ## Done
 
-A task is ready for its pull request when `make gate` is green (the pre-commit hook runs it) → branch + PR → CI `gate` green → squash-merge → `make release` → CI green on the tag → `make deploy`.
+A task is ready for its pull request when `make gate` is green (the pre-commit hook runs it) → branch + PR → CI `gate` green → squash-merge (the push to `main` only warms the caches) → `make release` → CI green on the tag (it publishes the image and the release notes) → `make deploy`.
 
 ## Verification
 

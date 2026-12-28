@@ -120,7 +120,7 @@ Caddy streams the upload to the app (no copy on the proxy's disk) and has no rea
 
 ## Updating
 
-From a dev machine, with `DEPLOY_HOST` (`user@server`), `DEPLOY_DIR` and optionally `REMOTE_DOCKER` (default `docker`) set in a gitignored `.deploy.env` at the repository root, merge a pull request into `main` (the ruleset takes only squash merges, with the CI `gate` job green; the push to `main` only warms the build cache), then `make release` tags origin/main `vYYYY.MM.DD.HHMM`. The tag's GitHub Actions run builds the image and publishes `docker.io/injust/injust-web` tagged with the tag and `latest`. Once it is green, `make deploy` (`TAG=<tag>` to override) points the server `.env` at that tag, pulls it and restarts. `make push` builds and pushes by hand (after `make qa` and `docker login`).
+From a dev machine, with `DEPLOY_HOST` (`user@server`), `DEPLOY_DIR` and optionally `REMOTE_DOCKER` (default `docker`) set in a gitignored `.deploy.env` at the repository root, merge a pull request into `main` (the ruleset takes only squash merges, with the CI `gate` job green; on the pull request CI picks its jobs from the changed files and runs everything when a file is unknown to it, and the push to `main` only warms the caches), then `make release` tags origin/main `vYYYY.MM.DD.HHMM`. The tag's GitHub Actions run builds the image and publishes `docker.io/injust/injust-web` tagged with the tag and `latest`, then the release notes as a GitHub release named after the tag. Once it is green, `make deploy` (`TAG=<tag>` to override) points the server `.env` at that tag, pulls it and restarts. `make push` builds and pushes by hand (after `make qa` and `docker login`).
 
 ## Backups
 
