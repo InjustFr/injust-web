@@ -4,14 +4,12 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { pageForm, pagePayload } from '../../../../domain/lessonsForm.js';
+import { useLessons } from '../../../../application/useLessons.js';
+import { pageForm } from '../../../../domain/lessonsForm.js';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { savePage } = useLessons();
 const form = reactive(pageForm(props.page));
 const errors = ref({});
 const saving = ref(false);
@@ -23,14 +21,7 @@ watch(() => props.page, (page) => Object.assign(form, pageForm(page)));
 async function save() {
     errors.value = {};
     saving.value = true;
-    await toast.attempt(async () => {
-        try {
-            await api.put('/api/admin/lessons/page', pagePayload(form));
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.lessons.saved'));
+    errors.value = (await savePage(form)).errors;
     saving.value = false;
 }
 </script>

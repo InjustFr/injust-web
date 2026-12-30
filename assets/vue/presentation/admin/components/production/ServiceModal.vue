@@ -5,15 +5,13 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { KINDS, PRICINGS, serviceForm, servicePayload } from '../../../../domain/productionForm.js';
+import { useProduction } from '../../../../application/useProduction.js';
+import { KINDS, PRICINGS, serviceForm } from '../../../../domain/productionForm.js';
 
 const props = defineProps({ service: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { saveService } = useProduction();
 const form = reactive(serviceForm(null));
 const errors = ref({});
 const saving = ref(false);
@@ -30,17 +28,10 @@ watch(open, (isOpen) => {
 async function save() {
     errors.value = {};
     saving.value = true;
-    const done = await toast.attempt(async () => {
-        try {
-            const body = servicePayload(form);
-            await (props.service ? api.put(`/api/admin/production/services/${props.service.id}`, body) : api.post('/api/admin/production/services', body));
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.production.saved'));
+    const result = await saveService(props.service?.id, form);
+    errors.value = result.errors;
     saving.value = false;
-    if (done) open.value = false;
+    if (result.done) open.value = false;
 }
 </script>
 
