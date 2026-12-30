@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain;
 
-use App\Settings\Domain\LegalIdentity;
-
 /**
  * @phpstan-type SellerData array{name: string, businessForm: string, siren: string, address: string, email: string, phone: string, vatNumber?: string}
  */
@@ -20,11 +18,6 @@ final readonly class Seller
         public string $phone,
         public string $vatNumber = '',
     ) {
-    }
-
-    public static function of(LegalIdentity $identity): self
-    {
-        return new self($identity->name, $identity->businessForm, $identity->siren, $identity->address, $identity->email, $identity->phone, $identity->vatNumber);
     }
 
     /** @param SellerData $data */

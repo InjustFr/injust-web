@@ -7,7 +7,6 @@ namespace App\Tests\Functional\Sales\Presentation\Api\Orders;
 use App\Sales\Application\SalesMails;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\Order;
-use App\Sales\Domain\Seller;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Json;
 use App\Tests\Support\Sales\DocumentExamples;
@@ -88,7 +87,7 @@ final class BeatOrdersApiTest extends WebTestCase
         $order = SalesExamples::paid(SalesExamples::beat(), session: 'cs_resend');
         self::store($order);
         $manager = self::getContainer()->get(EntityManagerInterface::class);
-        $manager->persist(Invoice::issue('2026-0001', $order, Seller::of(DocumentExamples::identity()), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00')));
+        $manager->persist(Invoice::issue('2026-0001', $order, DocumentExamples::seller(), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00')));
         $manager->flush();
 
         $client->jsonRequest('POST', '/api/admin/orders/'.$order->id()->toBase32().'/resend');

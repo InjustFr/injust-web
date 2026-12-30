@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Sales\Application;
 
+use App\Beats\Application\BeatStoredFiles;
 use App\Beats\Domain\Beat;
 use App\Beats\Domain\BeatDetails;
 use App\Beats\Domain\BeatFile;
@@ -25,7 +26,7 @@ final class DownloadsTest extends TestCase
         $lesson = OrderView::of(SalesExamples::order());
         $sales = self::createStub(SalesQueries::class);
         $sales->method('order')->willReturnCallback(static fn (string $id): ?OrderView => [$beat->id => $beat, $lesson->id => $lesson][$id] ?? null);
-        $downloads = new Downloads($sales, self::createStub(BeatRepository::class), self::createStub(PrivateFileStorage::class));
+        $downloads = new Downloads($sales, new BeatStoredFiles(self::createStub(BeatRepository::class)), self::createStub(PrivateFileStorage::class));
 
         self::assertSame($beat, $downloads->order($beat->id));
         self::assertNull($downloads->order($lesson->id));
@@ -43,7 +44,7 @@ final class DownloadsTest extends TestCase
         $beats->method('find')->willReturnOnConsecutiveCalls(null, $beat);
         $storage = $this->createMock(PrivateFileStorage::class);
         $storage->expects($this->never())->method('path');
-        $downloads = new Downloads(self::createStub(SalesQueries::class), $beats, $storage);
+        $downloads = new Downloads(self::createStub(SalesQueries::class), new BeatStoredFiles($beats), $storage);
 
         self::assertNull($downloads->file($order, Deliverable::Mp3));
         self::assertNull($downloads->file($order, Deliverable::Wav));

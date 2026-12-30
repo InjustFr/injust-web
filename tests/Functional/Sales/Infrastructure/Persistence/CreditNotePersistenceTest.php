@@ -7,7 +7,6 @@ namespace App\Tests\Functional\Sales\Infrastructure\Persistence;
 use App\Sales\Domain\CreditNote;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\InvoiceLine;
-use App\Sales\Domain\Seller;
 use App\Sales\Domain\WithdrawalRequest;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineCreditNoteRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineWithdrawalRequestRepository;
@@ -32,7 +31,7 @@ final class CreditNotePersistenceTest extends KernelTestCase
     {
         $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->creditNotes = new DoctrineCreditNoteRepository($this->entityManager);
-        $this->invoice = Invoice::issue('2026-0001', SalesExamples::paid(SalesExamples::lesson(4500), SalesExamples::customer('BE', 'BE0123456789', 'Riot SRL')), Seller::of(DocumentExamples::identity('FR12443061841')), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00 UTC'));
+        $this->invoice = Invoice::issue('2026-0001', SalesExamples::paid(SalesExamples::lesson(4500), SalesExamples::customer('BE', 'BE0123456789', 'Riot SRL')), DocumentExamples::seller('FR12443061841'), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00 UTC'));
     }
 
     public function testACreditNoteIsStoredWithItsSnapshots(): void

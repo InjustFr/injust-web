@@ -9,7 +9,6 @@ use App\Sales\Application\ResendConfirmation\ResendConfirmationHandler;
 use App\Sales\Domain\Exception\OrderNotPaid;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\Seller;
-use App\Settings\Domain\LegalIdentity;
 use App\Shared\Domain\Exception\NotFound;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Sales\InMemoryInvoices;
@@ -32,7 +31,7 @@ final class ResendConfirmationTest extends TestCase
         $order->invoiced('2026-0004');
         $order->confirmationSent(new \DateTimeImmutable('2026-11-10 10:06:00'));
         $orders->add($order);
-        $invoices->add(Invoice::issue('2026-0004', $order, Seller::of(LegalIdentity::blank()), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00')));
+        $invoices->add(Invoice::issue('2026-0004', $order, new Seller('', '', '', '', '', ''), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00')));
 
         new ResendConfirmationHandler($orders, $invoices, new RecordingSalesMails($journal), new MockClock('2026-11-20 09:00:00'), new RecordingTransaction($journal))(new ResendConfirmation($order->id()));
 
