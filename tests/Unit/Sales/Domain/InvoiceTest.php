@@ -9,7 +9,6 @@ use App\Sales\Domain\Invoice;
 use App\Sales\Domain\InvoiceLine;
 use App\Sales\Domain\Seller;
 use App\Sales\Domain\VatCase;
-use App\Settings\Domain\LegalIdentity;
 use App\Shared\Domain\Price;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Sales\SalesExamples;
@@ -28,29 +27,11 @@ final class InvoiceTest extends TestCase
         self::assertTrue($order->id()->equals($invoice->orderId()));
         self::assertEquals(new \DateTimeImmutable('2026-11-10 10:06:00'), $invoice->issuedAt());
         self::assertEquals(new \DateTimeImmutable('2026-11-10 10:05:00'), $invoice->paidAt());
-        self::assertEquals(Seller::of(self::identity()), $invoice->seller());
+        self::assertEquals(self::seller(), $invoice->seller());
         self::assertEquals($customer, $invoice->buyer());
         self::assertEquals([new InvoiceLine('Cours de guitare', 1, new Price(4500), new Price(4500))], $invoice->lines());
         self::assertSame(4500, $invoice->total()->cents);
         self::assertSame([VatCase::EuBusiness, 'Autoliquidation'], [$invoice->vatCase(), $invoice->vatMention()]);
-    }
-
-    public function testTheSellerKeepsTheIdentityAnInvoiceNeeds(): void
-    {
-        $seller = Seller::of(self::identity());
-
-        self::assertSame(['Louis Injust', 'EI', '443061841', '1 rue du Son, 75000 Paris', 'louis@injust.test', '+33 6 00 00 00 00', ''], [$seller->name, $seller->businessForm, $seller->siren, $seller->address, $seller->email, $seller->phone, $seller->vatNumber]);
-        self::assertEquals($seller, Seller::fromArray($seller->toArray()));
-    }
-
-    public function testTheSellerKeepsItsVatNumberWhenItHasOne(): void
-    {
-        $identity = new LegalIdentity('Louis Injust', 'EI', '443061841', 'A', 'e@x.test', 'P', 'D', 'M', 'https://m.test', 'H', 'HA', 'HP', 'FR12443061841');
-        $seller = Seller::of($identity);
-
-        self::assertSame('FR12443061841', $seller->vatNumber);
-        self::assertSame('FR12443061841', $seller->toArray()['vatNumber'] ?? null);
-        self::assertEquals($seller, Seller::fromArray($seller->toArray()));
     }
 
     public function testASellerSnapshotTakenBeforeVatNumbersHasNone(): void
@@ -71,11 +52,6 @@ final class InvoiceTest extends TestCase
 
     private static function seller(): Seller
     {
-        return Seller::of(self::identity());
-    }
-
-    private static function identity(): LegalIdentity
-    {
-        return new LegalIdentity('Louis Injust', 'EI', '443 061 841', '1 rue du Son, 75000 Paris', 'louis@injust.test', '+33 6 00 00 00 00', 'Louis Injust', 'Médiateur Test', 'https://mediator.test', 'OVH SAS', '2 rue Kellermann', '+33 9 72 10 10 07');
+        return new Seller('Louis Injust', 'EI', '443 061 841', '1 rue du Son, 75000 Paris', 'louis@injust.test', '+33 6 00 00 00 00');
     }
 }

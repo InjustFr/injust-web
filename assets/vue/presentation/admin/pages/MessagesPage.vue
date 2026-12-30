@@ -4,10 +4,10 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
+import { useApi } from '../../../infrastructure/useApi.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import MessageCard from '../components/messages/MessageCard.vue';
-import { groupByDate, visibleMessages } from '../../../admin/messagesList.js';
+import { groupByDate, visibleMessages } from '../../../domain/messagesList.js';
 
 const { t } = useI18n();
 const messages = ref(null);

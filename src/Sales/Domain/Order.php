@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain;
 
-use App\Beats\Domain\Beat;
 use App\Sales\Domain\Exception\InvalidRefundAmount;
 use App\Sales\Domain\Exception\MissingConsent;
 use App\Sales\Domain\Exception\OrderNotPaid;
@@ -31,6 +30,7 @@ use Symfony\Component\Uid\Ulid;
 class Order
 {
     public const array LOCALES = ['fr', 'en'];
+    public const string ONLINE_FORMAT = 'online';
     public const string CURRENCY = 'eur';
     public const string REFERENCE_PREFIX = 'INJ-';
     public const int MAX_LABEL = 255;
@@ -228,15 +228,6 @@ class Order
         $email = mb_strtolower(trim($email));
 
         return '' !== $email && mb_strtolower($this->email) === $email;
-    }
-
-    public function sell(Beat $beat, \DateTimeImmutable $now): void
-    {
-        if (null !== $beat->soldExclusivelyAt()) {
-            $this->flagExclusiveConflict($now);
-        } elseif (true === $this->licence()?->beat->exclusive) {
-            $beat->markSoldExclusively($this->paidAt ?? $now);
-        }
     }
 
     public function flagExclusiveConflict(\DateTimeImmutable $now): void

@@ -5,9 +5,9 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { KINDS, PRICINGS, serviceForm, servicePayload } from '../../../../admin/productionForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { KINDS, PRICINGS, serviceForm, servicePayload } from '../../../../domain/productionForm.js';
 
 const props = defineProps({ service: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });

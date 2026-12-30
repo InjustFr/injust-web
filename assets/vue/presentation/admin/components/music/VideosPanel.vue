@@ -7,10 +7,10 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { moveId } from '../../../../admin/forms.js';
-import { imageUrl } from '../../../../admin/settingsForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { moveId } from '../../../../domain/forms.js';
+import { imageUrl } from '../../../../domain/imageUrl.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 
 const props = defineProps({ videos: { type: Array, required: true } });

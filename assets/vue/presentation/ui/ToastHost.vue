@@ -2,7 +2,7 @@
 import { X } from '@lucide/vue';
 import { ToastClose, ToastDescription, ToastProvider, ToastRoot, ToastViewport } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
-import { useToast } from '../../composables/useToast.js';
+import { useToast } from '../../application/useToast.js';
 
 const { t } = useI18n();
 const { toasts, dismiss } = useToast();

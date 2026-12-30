@@ -20,6 +20,8 @@ final class FakePaymentGateway implements PaymentGateway
 
     public bool $down = false;
 
+    public ?\Closure $onStart = null;
+
     /** @var list<array{string, int, string, ?string}> */
     public array $refundRequests = [];
 
@@ -34,6 +36,9 @@ final class FakePaymentGateway implements PaymentGateway
     {
         if ($this->down) {
             throw new \RuntimeException('Stripe is down.');
+        }
+        if (null !== $this->onStart) {
+            ($this->onStart)();
         }
         $this->requests[] = $request;
         $id = 'cs_'.\count($this->requests);

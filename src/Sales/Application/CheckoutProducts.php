@@ -8,7 +8,6 @@ use App\Beats\Application\BeatsQueries;
 use App\Beats\Application\BeatTierView;
 use App\Lessons\Application\LessonsQueries;
 use App\Production\Application\ProductionQueries;
-use App\Production\Domain\Pricing;
 use App\Sales\Domain\LicensedBeat;
 use App\Sales\Domain\ProductType;
 use App\Sales\Domain\Purchasable;
@@ -44,7 +43,7 @@ final readonly class CheckoutProducts
     {
         $service = $this->production->service($id);
 
-        return Pricing::Fixed->value === $service?->pricing ? new Purchasable(ProductType::Production, $service->id, $service->title->in($locale), $service->price) : null;
+        return true === $service?->sellsAtFixedPrice() ? new Purchasable(ProductType::Production, $service->id, $service->title->in($locale), $service->price) : null;
     }
 
     private function beat(string $id, ?string $tierId, string $locale): ?Purchasable

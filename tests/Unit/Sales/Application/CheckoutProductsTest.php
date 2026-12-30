@@ -61,6 +61,15 @@ final class CheckoutProductsTest extends TestCase
         self::assertEquals(new Purchasable(ProductType::Production, $service->id, 'Mixing', new Price(1)), self::products(null, $service)->find(ProductType::Production, $service->id, 'en'));
     }
 
+    public function testAQuoteServiceWithAPriceIsNotSold(): void
+    {
+        $quote = ProductionServiceView::of(ProductionService::add(new ProductionServiceDetails(new LocalizedText('Mixage', 'Mixing'), new LocalizedText(), ServiceKind::Mix, Pricing::Quote, new Price(5000)), 0));
+        $fixed = ProductionServiceView::of(ProductionService::add(new ProductionServiceDetails(new LocalizedText('Mixage', 'Mixing'), new LocalizedText(), ServiceKind::Mix, Pricing::Fixed, new Price(5000)), 0));
+
+        self::assertSame([false, true], [$quote->sellsAtFixedPrice(), $fixed->sellsAtFixedPrice()]);
+        self::assertNull(self::products(null, $quote)->find(ProductType::Production, $quote->id, 'en'));
+    }
+
     public function testAnUnknownServiceIsNotSold(): void
     {
         self::assertNull(self::products(null)->find(ProductType::Production, 'nope', 'en'));

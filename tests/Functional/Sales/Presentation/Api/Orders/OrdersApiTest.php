@@ -21,7 +21,6 @@ use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineOrderRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineWithdrawalRequestRepository;
 use App\Settings\Application\LegalDocumentView;
-use App\Settings\Domain\LegalIdentity;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Json;
 use App\Tests\Support\Sales\FakePaymentGateway;
@@ -408,7 +407,7 @@ final class OrdersApiTest extends WebTestCase
         $order = SalesExamples::paid($product, SalesExamples::customer($country, $vatId, $company, $name), $at, $session);
         $order->invoiced($number);
         self::store($order);
-        $seller = Seller::of(new LegalIdentity('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000', 'Louis', 'Médiateur', 'https://mediator.test', 'OVH', 'Roubaix', '+33972101007'));
+        $seller = new Seller('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000');
         $manager = self::getContainer()->get(EntityManagerInterface::class);
         new DoctrineInvoiceRepository($manager)->add(Invoice::issue($number, $order, $seller, VatMentions::defaults(), new \DateTimeImmutable($at)));
         $manager->flush();

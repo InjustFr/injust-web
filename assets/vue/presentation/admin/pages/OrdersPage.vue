@@ -6,11 +6,11 @@ import BaseButton from '../../ui/BaseButton.vue';
 import BaseSelect from '../../ui/BaseSelect.vue';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
-import { useToast } from '../../../composables/useToast.js';
+import { useApi } from '../../../infrastructure/useApi.js';
+import { useToast } from '../../../application/useToast.js';
 import OrdersTable from '../components/orders/OrdersTable.vue';
 import TotalsPanel from '../components/orders/TotalsPanel.vue';
-import { STATUSES, exportUrl, ordersUrl, yearOptions } from '../../../admin/ordersView.js';
+import { STATUSES, exportUrl, ordersUrl, yearOptions } from '../../../domain/ordersView.js';
 
 const { t } = useI18n();
 const api = useApi();

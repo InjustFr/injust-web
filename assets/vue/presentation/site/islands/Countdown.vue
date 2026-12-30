@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { remaining } from '../../../site/countdown.js';
+import { remaining } from '../../../domain/countdown.js';
 
 const props = defineProps({
     target: { type: String, required: true },

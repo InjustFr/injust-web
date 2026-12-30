@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { keyFocus, objectPosition, pointerFocus } from '../../shared/focusPoint.js';
+import { keyFocus, objectPosition, pointerFocus } from '../../domain/focusPoint.js';
 
 defineProps({
     src: { type: String, required: true },

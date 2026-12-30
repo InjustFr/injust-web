@@ -1,7 +1,7 @@
 <script setup>
 import { X } from '@lucide/vue';
 import { computed, nextTick, reactive, ref } from 'vue';
-import { contactPayload, failure, validate } from '../../../site/contactForm.js';
+import { contactPayload, failure, validate } from '../../../domain/contactForm.js';
 
 const props = defineProps({
     endpoint: { type: String, required: true },

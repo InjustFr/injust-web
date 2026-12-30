@@ -4,10 +4,10 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { canRefund, formatMoney, hasConflict } from '../../../../admin/ordersView.js';
+import { canRefund, formatMoney, hasConflict } from '../../../../domain/ordersView.js';
 import RefundModal from './RefundModal.vue';
 
 const source = defineProps({ order: { type: Object, required: true } });

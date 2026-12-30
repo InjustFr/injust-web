@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { identityErrors, identityForm, identityPayload } from '../../../../admin/settingsForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { identityErrors, identityForm, identityPayload } from '../../../../domain/settingsForm.js';
 
 const props = defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();

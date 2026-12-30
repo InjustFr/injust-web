@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sales\Application;
 
-use App\Beats\Domain\BeatRepository;
+use App\Beats\Application\BeatStoredFiles;
 use App\Shared\Application\PrivateFileStorage;
 use App\Shared\Domain\Deliverable;
 use App\Shared\Domain\Exception\NotFound;
@@ -14,7 +14,7 @@ final readonly class Downloads
 {
     public function __construct(
         private SalesQueries $sales,
-        private BeatRepository $beats,
+        private BeatStoredFiles $beatFiles,
         private PrivateFileStorage $files,
     ) {
     }
@@ -32,12 +32,12 @@ final readonly class Downloads
         if (null === $licence || !$licence->delivers($deliverable)) {
             return null;
         }
-        $file = $this->beats->find(Ulid::fromString($licence->beatId))?->file($deliverable);
-        if (null === $file) {
+        $fileId = $this->beatFiles->id(Ulid::fromString($licence->beatId), $deliverable);
+        if (null === $fileId) {
             return null;
         }
         try {
-            $path = $this->files->path($file->id);
+            $path = $this->files->path($fileId);
         } catch (NotFound) {
             return null;
         }

@@ -9,7 +9,6 @@ use App\Sales\Domain\Seller;
 use App\Sales\Domain\VatCase;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceSequenceRepository;
-use App\Settings\Domain\LegalIdentity;
 use App\Shared\Domain\VatMentions;
 use App\Shared\Infrastructure\Persistence\Doctrine\DoctrineTransaction;
 use App\Tests\Support\Sales\SalesExamples;
@@ -72,7 +71,7 @@ final class InvoicePersistenceTest extends KernelTestCase
     {
         $customer = SalesExamples::customer('US', null, 'Riot Inc');
         $order = SalesExamples::paid(SalesExamples::production(12000), $customer);
-        $seller = Seller::of(new LegalIdentity('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000', 'Louis', 'Médiateur', 'https://mediator.test', 'OVH', 'Roubaix', '+33972101007'));
+        $seller = new Seller('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000');
         $invoice = Invoice::issue('2026-0001', $order, $seller, new VatMentions('Franchise', 'Autoliquidation', 'Hors UE'), new \DateTimeImmutable('2026-11-10 10:06:00'));
         $invoices = new DoctrineInvoiceRepository($this->entityManager);
         $invoices->add($invoice);

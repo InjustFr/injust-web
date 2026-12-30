@@ -16,7 +16,7 @@ final class AdminOptionsParityTest extends TestCase
     #[DataProvider('options')]
     public function testTheAdminOptionsListEveryEnumCaseInOrder(string $constant, string $enum): void
     {
-        $source = (string) file_get_contents(\dirname(__DIR__, 5).'/assets/vue/admin/musicForm.js');
+        $source = (string) file_get_contents(\dirname(__DIR__, 5).'/assets/vue/domain/musicForm.js');
         self::assertSame(1, preg_match('/^export const '.$constant.' = \[(.*)\];$/m', $source, $match));
         preg_match_all("/'([^']+)'/", $match[1], $values);
 

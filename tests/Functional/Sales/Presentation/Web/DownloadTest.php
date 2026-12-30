@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Sales\Presentation\Web;
 
 use App\Beats\Domain\Beat;
+use App\Beats\Domain\BeatDetails;
+use App\Beats\Domain\MusicalKey;
 use App\Sales\Application\DownloadLink;
 use App\Sales\Application\DownloadLinks;
 use App\Sales\Application\SalesQueries;
 use App\Sales\Domain\Order;
 use App\Sales\Domain\ProductType;
 use App\Sales\Domain\Purchasable;
+use App\Shared\Application\PrivateFileStorage;
 use App\Shared\Domain\Deliverable;
 use App\Shared\Domain\Price;
 use App\Tests\Functional\Site\Presentation\Web\ConfiguresSite;
@@ -173,8 +176,26 @@ final class DownloadTest extends WebTestCase
         $this->client->request('GET', $signer->sign($base.'wav', new \DateTimeImmutable('+1 day')));
         self::assertResponseStatusCodeSame(404);
 
+        self::getContainer()->get(PrivateFileStorage::class)->delete((string) $this->beat->file(Deliverable::Mp3)?->id);
+        $this->client->request('GET', $signer->sign($base.'mp3', new \DateTimeImmutable('+1 day')));
+        self::assertResponseStatusCodeSame(404);
+
         $this->client->request('GET', $signer->sign('http://localhost/download/01JCUNKNOWN000000000000000/mp3', new \DateTimeImmutable('+1 day')));
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testABeatNoLongerListedStillServesTheFileItHasToday(): void
+    {
+        $order = $this->paid('cs_unlisted');
+        $this->beat->edit(new BeatDetails('Riot', 'riot', 90, MusicalKey::AMinor, [], false));
+        $this->beat->removePreview();
+        $this->beat->markSoldExclusively(new \DateTimeImmutable('2026-11-09 10:00:00'));
+        self::persist($this->beat);
+
+        $this->client->request('GET', $this->links($order)[0]->url);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(self::fileBytes(Deliverable::Mp3), $this->body());
     }
 
     public function testADeletedBeatIsNotFound(): void

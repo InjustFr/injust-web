@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain;
 
-use App\Settings\Domain\LegalKind;
-use App\Settings\Domain\Section;
-
 enum ProductType: string
 {
     case Lesson = 'lesson';
@@ -19,23 +16,5 @@ enum ProductType: string
         return self::Beat === $this
             ? [ConsentKind::Terms, ConsentKind::DigitalWaiver, ConsentKind::Licence]
             : [ConsentKind::Terms, ConsentKind::EarlyStart, ConsentKind::ProRata];
-    }
-
-    public function cgvKind(): LegalKind
-    {
-        return match ($this) {
-            self::Lesson => LegalKind::CgvLessons,
-            self::Production => LegalKind::CgvProduction,
-            self::Beat => LegalKind::CgvBeats,
-        };
-    }
-
-    public function section(): Section
-    {
-        return match ($this) {
-            self::Lesson => Section::Lessons,
-            self::Production => Section::Production,
-            self::Beat => Section::Beats,
-        };
     }
 }

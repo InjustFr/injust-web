@@ -154,7 +154,6 @@ deptrac:
       - Shared.Application
     Sales.Domain:
       - Shared.Domain
-      - Beats.Domain
       - Settings.Domain
     Sales.Application:
       - Sales.Domain
@@ -164,9 +163,6 @@ deptrac:
       - Lessons.Application
       - Production.Application
       - Settings.Application
-      - Beats.Domain
-      - Lessons.Domain
-      - Production.Domain
       - Settings.Domain
     Seo.Domain:
       - Shared.Domain

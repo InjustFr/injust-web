@@ -5,11 +5,12 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useImageFocus, useImageFraming } from '../../../../composables/useImageFraming.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { KINDS, portfolioForm, portfolioPayload } from '../../../../admin/productionForm.js';
-import { imageUpload, imageUrl } from '../../../../admin/settingsForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
+import { useToast } from '../../../../application/useToast.js';
+import { KINDS, portfolioForm, portfolioPayload } from '../../../../domain/productionForm.js';
+import { imageUpload } from '../../../../infrastructure/api/images.js';
+import { imageUrl } from '../../../../domain/imageUrl.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const props = defineProps({ item: { type: Object, default: null } });

@@ -10,7 +10,6 @@ use App\Sales\Domain\CreditNote;
 use App\Sales\Domain\Customer;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\Order;
-use App\Sales\Domain\Seller;
 use App\Sales\Infrastructure\Documents\SalesDocumentHtml;
 use App\Settings\Application\LegalDocumentHtml;
 use App\Settings\Domain\LegalKind;
@@ -211,7 +210,7 @@ final class SalesDocumentHtmlTest extends KernelTestCase
 
     private static function invoiceWithVatNumber(?Order $order = null): Invoice
     {
-        return Invoice::issue('2026-0007', $order ?? DocumentExamples::paidOrder(), Seller::of(DocumentExamples::identity('FR12443061841')), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00'));
+        return Invoice::issue('2026-0007', $order ?? DocumentExamples::paidOrder(), DocumentExamples::seller('FR12443061841'), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00'));
     }
 
     private static function html(): SalesDocumentHtml

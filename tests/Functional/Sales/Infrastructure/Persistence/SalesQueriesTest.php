@@ -20,7 +20,6 @@ use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineCreditNoteRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineOrderRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineWithdrawalRequestRepository;
-use App\Settings\Domain\LegalIdentity;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Sales\SalesExamples;
 use Doctrine\ORM\EntityManagerInterface;
@@ -185,7 +184,7 @@ final class SalesQueriesTest extends KernelTestCase
     public function testTheInvoiceOfAnOrderIsShownAsIssued(): void
     {
         $order = $this->sold(SalesExamples::lesson(4500), SalesExamples::customer('FR'), '2026-03-01 10:00:00 UTC', '2026-0001');
-        $seller = Seller::of(LegalIdentity::blank());
+        $seller = new Seller('', '', '', '', '', '');
         $invoices = new DoctrineInvoiceRepository($this->entityManager);
         $invoices->add(Invoice::issue('2026-0001', $order, $seller, VatMentions::defaults(), new \DateTimeImmutable('2026-03-01 10:01:00 UTC')));
         $this->entityManager->flush();
@@ -222,7 +221,7 @@ final class SalesQueriesTest extends KernelTestCase
         $order->attachSession('cs_'.$order->reference());
         $order->pay(SalesExamples::payment($order, $customer, $paidAt));
         $order->invoiced($invoiceNumber);
-        $this->issued[$order->reference()] = Invoice::issue($invoiceNumber, $order, Seller::of(LegalIdentity::blank()), VatMentions::defaults(), new \DateTimeImmutable($paidAt));
+        $this->issued[$order->reference()] = Invoice::issue($invoiceNumber, $order, new Seller('', '', '', '', '', ''), VatMentions::defaults(), new \DateTimeImmutable($paidAt));
         if (null !== $withdrawnAt) {
             $order->withdraw(new \DateTimeImmutable($withdrawnAt));
         }

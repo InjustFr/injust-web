@@ -1,5 +1,5 @@
-import { t } from '../i18n/index.js';
-import { ApiError, apiFailure } from './useApi.js';
+import { signedOut } from './adminRequest.js';
+import { ApiError, apiFailure } from './http.js';
 
 export class UploadCancelled extends Error {}
 
@@ -19,9 +19,9 @@ export function sendFile(url, file, onProgress) {
                 payload = null;
             }
             if (xhr.status >= 200 && xhr.status < 300) return resolve(payload);
-            reject(apiFailure(xhr.status, payload));
+            reject(signedOut(apiFailure(xhr.status, payload)));
         };
-        xhr.onerror = () => reject(new ApiError(t('common.error'), 0));
+        xhr.onerror = () => reject(new ApiError('', 0));
         xhr.onabort = () => reject(new UploadCancelled());
         const body = new FormData();
         body.append('file', file);

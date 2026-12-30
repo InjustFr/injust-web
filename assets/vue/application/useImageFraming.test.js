@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
-vi.mock('./useApi.js', () => ({ useApi: () => api }));
+vi.mock('../infrastructure/useApi.js', () => ({ useApi: () => api }));
 
 let imageRatio;
 let useImageFocus;
