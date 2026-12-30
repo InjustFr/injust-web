@@ -13,6 +13,7 @@ use App\Sales\Application\SalesQueries;
 use App\Sales\Domain\Order;
 use App\Sales\Domain\ProductType;
 use App\Sales\Domain\Purchasable;
+use App\Shared\Application\PrivateFileStorage;
 use App\Shared\Domain\Deliverable;
 use App\Shared\Domain\Price;
 use App\Tests\Functional\Site\Presentation\Web\ConfiguresSite;
@@ -173,6 +174,10 @@ final class DownloadTest extends WebTestCase
         $this->beat->removeFile(Deliverable::Wav);
         self::persist($this->beat);
         $this->client->request('GET', $signer->sign($base.'wav', new \DateTimeImmutable('+1 day')));
+        self::assertResponseStatusCodeSame(404);
+
+        self::getContainer()->get(PrivateFileStorage::class)->delete((string) $this->beat->file(Deliverable::Mp3)?->id);
+        $this->client->request('GET', $signer->sign($base.'mp3', new \DateTimeImmutable('+1 day')));
         self::assertResponseStatusCodeSame(404);
 
         $this->client->request('GET', $signer->sign('http://localhost/download/01JCUNKNOWN000000000000000/mp3', new \DateTimeImmutable('+1 day')));
