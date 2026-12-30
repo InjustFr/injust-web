@@ -10,8 +10,8 @@ function lastChoice(initial, load) {
         async show(choice) {
             const target = ref(null);
             wanted = target;
-            await load(choice, target);
-            if (wanted === target && target.value !== null) source.value = target;
+            target.value ??= await load(choice, target);
+            if (wanted === target) source.value = target;
         },
     };
 }

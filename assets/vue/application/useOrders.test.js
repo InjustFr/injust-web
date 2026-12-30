@@ -74,6 +74,17 @@ describe('a change of filter during a load', () => {
         expect([state.orders.value, state.totals.value]).toEqual([['chosen'], 'totals chosen']);
     });
 
+    it('shows the choice made while a save was on its way', async () => {
+        const state = await opened();
+        const save = useApi().post('/x');
+        await choose(state, year - 1);
+        await answer('/x', json({ data: null, refreshed: { [listUrl(year)]: ['refreshed'], [totalsUrl(year)]: 'totals refreshed' } }, 200, { 'X-Refreshed': '1' }));
+        await save;
+        await answer(listUrl(year - 1), json(['chosen']));
+        await answer(totalsUrl(year - 1), json('totals chosen'));
+        expect([state.orders.value, state.totals.value]).toEqual([['chosen'], 'totals chosen']);
+    });
+
     it('keeps the previous answers and tells when the load fails', async () => {
         const state = await opened();
         await choose(state, year - 1);
