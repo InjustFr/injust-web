@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Atomic;
-use App\Application\Transaction;
+use App\Shared\Application\Atomic;
+use App\Shared\Application\Transaction;
 
 final readonly class RecordingTransaction implements Transaction, Atomic
 {

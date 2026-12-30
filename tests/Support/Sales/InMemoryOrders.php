@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Sales\Order;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\OrderStatus;
-use App\Domain\Shared\Exception\NotFound;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\OrderStatus;
+use App\Shared\Domain\Exception\NotFound;
 use Symfony\Component\Uid\Ulid;
 
 final class InMemoryOrders implements OrderRepository

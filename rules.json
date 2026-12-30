@@ -1,4 +1,5 @@
 {
+  "layout": "src/<Context>/<Layer>",
     "roots": [
         "assets",
         "templates",

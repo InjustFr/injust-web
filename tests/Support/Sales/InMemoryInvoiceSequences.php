@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Sales\InvoiceSequence;
-use App\Domain\Sales\InvoiceSequenceRepository;
+use App\Sales\Domain\InvoiceSequence;
+use App\Sales\Domain\InvoiceSequenceRepository;
 
 final class InMemoryInvoiceSequences implements InvoiceSequenceRepository
 {
