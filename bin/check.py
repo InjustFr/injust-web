@@ -43,7 +43,7 @@ def run(step, execute=execute):
     log = LOGS / (name + ".log")
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(getattr(result, "log", result.stdout))
-    passed = result.returncode == 0
+    passed = result.returncode == 0 and not (name == "cs-fix" and "not fixed due to errors" in result.stdout)
     if name == "journeys" and result.returncode == STOPPED:
         passed = None
     status = {True: "ok    ", False: "FAILED", None: "stopped"}[passed]

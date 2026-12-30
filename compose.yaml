@@ -79,6 +79,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@database:5432/app_e2e?serverVersion=18&charset=utf8
     volumes:
       - ${APP_SOURCE:-./}:/app
+      - app_source:/mnt/app_source:ro
       - e2e_cache:/app/var/cache
 
   oidc:
