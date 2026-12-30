@@ -86,6 +86,7 @@ for (const javaScriptEnabled of [true, false]) {
         for (const path of ['/beats', '/fr/beats']) {
             test(`long tags stay inside their column of the filter bar on ${path}`, async ({ page }) => {
                 await page.goto(path);
+                await expect(page.locator('.beat-filter-actions [type=submit]')).toHaveCount(javaScriptEnabled ? 0 : 1);
                 await page.locator('.chip span').first().evaluate((tag) => { tag.textContent = '漢'.repeat(24); });
                 await page.evaluate(() => document.fonts.ready);
                 for (const width of [960, 1024, 320]) {
