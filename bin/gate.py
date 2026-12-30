@@ -1,44 +1,62 @@
 #!/usr/bin/env python3
 import hashlib
 import json
-import posixpath
-import re
-import shlex
+import os
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
+import check
 import ci_plan
 
-PASSED = Path("var/check/passed.json")
-SPECS = ["e2e/tests/*.spec.js"]
+COVERAGE = "--coverage-crap4j var/coverage/crap4j.xml --coverage-xml var/coverage/coverage-xml --log-junit var/coverage/junit.xml"
+PROCESSES = "6"
+PHPUNIT = "env APP_DEBUG=0 php vendor/bin/paratest --functional --processes=%s --configuration=%s" % (PROCESSES, check.CONFIG)
+COVERED_PHPUNIT = PHPUNIT.replace(" php ", " php -d pcov.enabled=1 ") + " --passthru-php='-d pcov.enabled=1'"
+IMAGE = "injust-web-dev"
+LOCKS = ("composer.lock", "package-lock.json")
+ASSETS = ("vite.config.js", "package.json", "package-lock.json")
 FRONT = ("assets/", "templates/")
-TOOLING = ["bin/*.py", "rules.json", ".toolchain-own", "Makefile", "*.mk", ".github/*"]
-RUNS_THE_APP = ("e2e", "invariants", "journeys")
-STOP = Path("var/check/stop")
-STOPPED = 3
-SECOND_RUN = ["make", "e2e-run", "E2E_LANES=1", "PLAYWRIGHT_ARGS=--last-failed"]
-SECOND_RUN_LIMIT = 5
-CUT_SHORT = re.compile(r"^  \d+ (interrupted|did not run|errors? (was|were) not a part of any test)", re.MULTILINE)
-FAILED_TESTS = re.compile(r"^  (\d+) failed\n((?:    .*\n)+)", re.MULTILINE)
-RELATIVE_PATH = re.compile(r"""['"](\.\.?/[^'"\n]+)['"]""")
+PASSED = Path("var/check/passed.json")
+STAMP = Path("var/check/installed")
+FIXED = Path("var/check/fixed")
+INSTALLED = ("vendor/composer/installed.json", "node_modules/.package-lock.json")
+INSTALL = (["php", "composer", "install", "--no-interaction", "--no-progress"], ["node", "npm", "ci", "--no-audit", "--no-fund"])
+NEVER_REUSED = ("audit",)
+COMPARES_WITH_BASE = ("rules", "mutants", "crap-js", "mutation-js")
+RUNS_PHPUNIT = ("phpunit", "crap", "mutants")
+JS_CHECKS = {"depcruise": ".dependency-cruiser.cjs", "crap-js": "bin/crap-js.mjs", "mutation-js": "stryker.config.mjs"}
+ONLY_THE_RULES_READ = ("docs/", "graft/", ".github/", "README.md", "CLAUDE.md", "LICENSE", "tests/test_")
+FRONT_DOES_NOT_READ = ONLY_THE_RULES_READ + ("e2e/", "src/", "tests/Unit/", "tests/Functional/", "fixtures/", "migrations/", "config/", "templates/", "translations/", "deploy/", ".claude/")
+PHP_DOES_NOT_READ = ONLY_THE_RULES_READ + ("assets/vue/site/", "assets/vue/components/", "assets/styles/", "e2e/", ".claude/")
+NOT_READ = {
+    **dict.fromkeys(("deptrac", "phpstan", "phpunit", "crap", "mutants"), PHP_DOES_NOT_READ),
+    **dict.fromkeys(("vitest", "assets", *JS_CHECKS), FRONT_DOES_NOT_READ),
+    "e2e": ONLY_THE_RULES_READ + ("tests/Unit/", "tests/Functional/", ".claude/"),
+}
+LAYOUT_CHECK = tuple("e2e/tests/support/%s.js" % name for name in ("layout", "measure", "focus", "focus-watch", "long-names"))
+LAYOUT_SPECS = ("tests/layout.spec.js", "tests/focus.spec.js")
+WRAPPERS = ("Api", "Web", "Console", "Mail", "Persistence", "Doctrine")
+TESTED_BY = {
+    "Sales": ("Functional/Api/Checkout", "Functional/Api/Orders", "Functional/Api/Withdrawal", "Functional/Web"),
+    "Settings": ("Functional/Api/SettingsApiTest.php", "Functional/Api/LegalApiTest.php", "Functional/Console", "Functional/Web"),
+    "Site": ("Functional/Web",),
+    "Download": ("Functional/Web",),
+    "Identity": ("Functional/Web/AuthenticationTest.php",),
+    "Security": ("Functional/Web/AuthenticationTest.php",),
+    "Contact": ("Functional/Api/Messages", "Functional/Console"),
+    "Music": ("Functional/Web/Listen", "Functional/Console"),
+    "Links": ("Functional/Web/Go",),
+    "Doctrine": ("Functional/Persistence",),
+}
 
 
-def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout.splitlines()
-
-
-def changed_files(base):
-    start = git("merge-base", base, "HEAD")[0]
-    return sorted({*git("diff", "--name-only", "--no-renames", start), *git("ls-files", "-o", "--exclude-standard")})
-
-
-def contents():
-    files = [path for path in git("ls-files", "-co", "--exclude-standard") if Path(path).is_file()]
-    hashes = subprocess.run(["git", "hash-object", "--stdin-paths"], input="\n".join(files), check=True, capture_output=True, text=True)
+def contents(root):
+    files = [path for path in check.git(root, "ls-files", "-co", "--exclude-standard") if Path(root, path).is_file()]
+    files += [path for path in INSTALLED if Path(root, path).is_file()]
+    hashes = subprocess.run(["git", "hash-object", "--stdin-paths"], cwd=root, input="\n".join(files), check=True, capture_output=True, text=True)
     return dict(zip(files, hashes.stdout.split()))
 
 
@@ -46,167 +64,100 @@ def is_unit_test(path):
     return path.startswith("assets/") and ".test." in path
 
 
-def users_of(path, root):
-    references = {}
-    for file in root.glob("e2e/tests/**/*.js"):
-        name = file.relative_to(root).as_posix()
-        for target in RELATIVE_PATH.findall(file.read_text()):
-            references.setdefault(posixpath.normpath(posixpath.join(posixpath.dirname(name), target)), set()).add(name)
-    found, left = set(), [path]
-    while left:
-        new = references.get(left.pop(), set()) - found
-        found |= new
-        left += new
-    return found
+def reads(name, path):
+    if name in ("assets", "e2e") and is_unit_test(path):
+        return False
+    return not path.startswith(NOT_READ.get(name, ()))
 
 
-def browser_specs(changed, known, settings, root):
-    if not changed or any(ci_plan.matches(path, settings.get("everySpecNeeds", [])) or not ci_plan.matches(path, known) for path in changed):
-        return None
-    specs = set()
-    for path in changed:
-        if ci_plan.matches(path, SPECS):
-            specs.add(path)
-        elif path.startswith("e2e/"):
-            users = {user for user in users_of(path, root) if ci_plan.matches(user, SPECS)}
-            if not users:
-                return None
-            specs |= users
-        elif path.startswith(FRONT) and not is_unit_test(path):
-            specs.update(settings.get("frontSpecs", []))
-    return sorted(spec for spec in specs if (root / spec).is_file())
-
-
-def steps(changed, checks, after, extra, settings, root=Path("."), mutation=(), base="origin/main"):
-    planned = ci_plan.plan(checks, changed, extra, mutation=mutation)
-    names = ["rules"] + [job["id"] for job in planned["jobs"].values()]
-    known = [glob for globs in ci_plan.READS.values() for glob in globs] + ci_plan.READ_BY_NO_TOOL
-    commands = {}
-    app = [path for path in changed if not ci_plan.matches(path, TOOLING)]
-    specs = browser_specs(app, known, settings, root) if app or not changed else []
-    if specs is None or specs:
-        names.append("e2e")
-    if specs:
-        commands["e2e"] = ["make", "e2e", "PLAYWRIGHT_ARGS=" + " ".join(spec.removeprefix("e2e/") for spec in specs)]
-    invariants = settings.get("invariants")
-    if invariants and any(ci_plan.matches(path, invariants["folders"]) or not ci_plan.matches(path, known) for path in app):
-        names.append("invariants")
-        commands["invariants"] = ["sh", "-c", invariants["command"]]
-    journeys = settings.get("journeys")
-    scripts = [path for path in changed if journeys and ci_plan.matches(path, [journeys["scripts"]]) and (root / path).is_file()]
-    if scripts:
-        names.append("journeys")
-        commands["journeys"] = ["env", "GATE_STOP=%s" % STOP, *shlex.split(journeys["command"]), *scripts]
-    needs = {}
-    if changed and planned["mutation"]:
-        names.append("mutants")
-        commands["mutants"] = ["make", *mutation, "COVERED=1", "MUTATION_BASE=" + base]
-        needs["mutants"] = ("crap", "phpstan")
-    last = [(name, ["make", name], tuple(names)) for name in after if "crap" in names]
-    return [(name, commands.get(name, ["make", name]), needs.get(name, ())) for name in names] + last
-
-
-def fingerprints(planned, files, extra, around, settings, after=()):
-    reads = {name: globs + extra.get(name, []) for name, globs in ci_plan.READS.items()}
-    known = [glob for globs in reads.values() for glob in globs] + ci_plan.READ_BY_NO_TOOL
-    invariants = ci_plan.APP + [".env", ".env.test"] + settings.get("invariants", {}).get("folders", [])
-    journeys = settings.get("journeys", {})
-    driven = ci_plan.APP + ci_plan.JS + ["templates/*", "translations/*", "public/*", ".env"]
-    replayed = driven + [journeys.get("scripts", "")] + journeys.get("folders", [])
-    reads.update({"rules": ["*"], "invariants": invariants, "journeys": replayed})
-    reads.update({name: reads.get(name, []) + reads["crap"] for name in after})
-    reads["mutants"] = reads["crap"] + reads["phpstan"]
-    unknown = {path for path in files if not ci_plan.matches(path, known)}
-
-    def read_by(name):
-        return sorted(
-            (path, digest) for path, digest in files.items()
-            if (path in unknown or name not in reads or ci_plan.matches(path, reads[name]))
-            and not (name == "e2e" and is_unit_test(path))
-            and not (name in RUNS_THE_APP and ci_plan.matches(path, TOOLING))
-        )
-
-    return {name: hashlib.sha256(json.dumps([command, read_by(name), around(name)]).encode()).hexdigest() for name, command, _ in planned}
-
-
-def image_id(name):
-    return subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", name], capture_output=True, text=True).stdout.strip()
-
-
-def surroundings(base, image):
-    start = git("merge-base", base, "HEAD")[0]
-    return lambda name: [image, date.today().isoformat()] + [start] * (name in ("crap-js", "mutation-js", "rules", "mutants"))
+def fingerprint(step, files, around):
+    name, command, _ = step
+    read = sorted((path, digest) for path, digest in files.items() if reads(name, path))
+    return hashlib.sha256(json.dumps([command, read, around(name)]).encode()).hexdigest()
 
 
 def left_to_run(planned, prints, passed):
-    left = {name for name, _, _ in planned if passed.get(name) != prints[name]}
-    if "mutants" in left:
-        left.add("crap")
+    left = {name for name, _, _ in planned if name in NEVER_REUSED or passed.get(name) != prints[name]}
+    if left & {"crap", "mutants"}:
+        left.add("phpunit")
+    if "phpunit" in left:
+        left.add("assets")
     return [(name, command, tuple(needed for needed in after if needed in left)) for name, command, after in planned if name in left]
 
 
-def browser_report(planned, left, changed, extra):
-    if any(name == "e2e" for name, _, _ in left):
-        command = next(command for name, command, _ in left if name == "e2e")
-        if len(command) == 2:
-            return "e2e runs all the browser specs"
-        return "e2e runs %s (CI runs the rest)" % command[2].removeprefix("PLAYWRIGHT_ARGS=")
-    if all(name != "e2e" for name, _, _ in planned) and ci_plan.plan([], changed, extra)["e2e"]:
-        return "no browser test here, the pull request's CI runs them"
-    return None
+def surroundings(base, tests):
+    image = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", IMAGE], capture_output=True, text=True).stdout.strip()
+    always = [image, date.today().isoformat()]
+    start = check.git(".", "merge-base", base, "HEAD")[0]
+    return lambda name: always + [start] * (name in COMPARES_WITH_BASE) + tests * (name in RUNS_PHPUNIT)
 
 
-def failed_tests(output):
-    summaries = FAILED_TESTS.findall(output)
-    if not summaries or CUT_SHORT.search(output):
-        return []
-    count, lines = summaries[-1]
-    return [line.strip().rstrip("\u2500 ") for line in lines.splitlines()] if int(count) <= SECOND_RUN_LIMIT else []
+def sources_of(changed):
+    return [path for path in changed if path.startswith("src/") and path.endswith(".php")]
 
 
-def execute(command):
-    return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True)
+def context_of(source):
+    folders = source.split("/")[2:-1]
+    while len(folders) > 1 and folders[0] in WRAPPERS:
+        folders = folders[1:]
+    return folders[0] if folders and folders[0] not in ("Api", "Web", "Console", "Mail", "Persistence") else None
 
 
-def run(step):
-    name, command = step
-    started = time.monotonic()
-    result = execute(command)
-    output = result.stdout
-    again = failed_tests(output) if name == "e2e" and result.returncode != 0 else []
-    if again:
-        result = execute(SECOND_RUN)
-        output += "\n" + result.stdout
-    log = PASSED.with_name(name + ".log")
-    log.parent.mkdir(parents=True, exist_ok=True)
-    log.write_text(output)
-    passed = result.returncode == 0
-    if name == "journeys" and result.returncode == STOPPED:
-        passed = None
-    status = {True: "ok    ", False: "FAILED", None: "stopped"}[passed]
-    report = "%-11s %s %3ds" % (name, status, time.monotonic() - started)
-    if passed is None:
-        report += "  (another step failed, the journeys left were not replayed)"
-    elif passed:
-        report = "\n".join([report] + ["needed a second run: " + test for test in again])
-    else:
-        report = "%s  (whole output: %s)\n%s" % (report, log, "\n".join(result.stdout.splitlines()[-80:]))
-    print(report, flush=True)
-    return passed
+def context_tests(root, context):
+    if not context:
+        return set()
+    named = {
+        str(folder.relative_to(root))
+        for suite in ("Unit", "Functional")
+        for folder in Path(root, "tests", suite).rglob(context)
+        if folder.is_dir() and any(folder.rglob("*Test.php"))
+    }
+    return named | {"tests/" + path for path in TESTED_BY.get(context, ()) if Path(root, "tests", path).exists()}
 
 
-def prepare():
-    return run(("prepare", ["make", "ci-build", "ci-warmup"]))
+def tests_of(root, changed):
+    tests = set(check.related_tests(root, changed))
+    for source in sources_of(changed):
+        tests |= context_tests(root, context_of(source)) or {"tests"}
+    if any(path.startswith("templates/") for path in changed):
+        tests.add("tests/Functional")
+    if any(path.startswith("tests/") and path.endswith(".php") and not path.endswith("Test.php") for path in changed):
+        tests.add("tests")
+    return sorted(path for path in tests if not any(str(parent) in tests for parent in Path(path).parents))
 
 
-def run_all(planned, run=run):
+def steps(changed, tests, base):
+    sources = sources_of(changed)
+    served = [path for path in changed if not is_unit_test(path)]
+    specs = [path[len("e2e/"):] for path in changed if path.startswith("e2e/tests/") and path.endswith(".spec.js")]
+    if any(path.startswith(FRONT) or path in LAYOUT_CHECK for path in served):
+        specs += [spec for spec in LAYOUT_SPECS if spec not in specs]
+    planned = [("rules", ["make", "rules", "RULES_BASE=" + base], ())]
+    if sources:
+        planned.append(("deptrac", ["make", "deptrac"], ()))
+    if check.analysed(changed):
+        planned.append(("phpstan", ["make", "phpstan"], ()))
+    if tests or (not specs and any(path in ASSETS for path in changed)):
+        planned.append(("assets", ["make", "assets"], ()))
+    if tests:
+        command, reports = (COVERED_PHPUNIT, COVERAGE + " ") if sources else (PHPUNIT, "")
+        planned.append(("phpunit", ["make", "test", "PHPUNIT=" + command, "PHPUNIT_ARGS=" + reports + "--exclude-group timing", "PHPUNIT_PROCESSES=" + PROCESSES], ("assets",)))
+    if sources:
+        planned.append(("crap", ["python3", "bin/crap_changed.py", *sources], ("phpunit",)))
+        planned.append(("mutants", ["make", "mutation-changed", "COVERED=1", "MUTATION_BASE=" + base, "PHPUNIT_PROCESSES=" + PROCESSES], ("phpunit", "phpstan")))
+    planned += [(name, command, ()) for name, command in check.script_steps(changed)]
+    planned += [(name, ["make", name, "JS_BASE=" + base], ()) for name, own in JS_CHECKS.items() if any(ci_plan.matches(path, ci_plan.JS + [own]) for path in changed)]
+    if any(path in LOCKS for path in changed):
+        planned.append(("audit", ["make", "audit"], ()))
+    if specs:
+        planned.append(("e2e", ["make", "e2e", "PLAYWRIGHT_ARGS=" + " ".join(specs)], ()))
+    return planned
+
+
+def run_all(planned, run=check.run):
     def run_after(needed, step):
         if all([result.result() for result in needed]):
-            result = run(step)
-            if result is False:
-                STOP.parent.mkdir(parents=True, exist_ok=True)
-                STOP.touch()
-            return result
+            return run(step)
         print("%-11s not run, a step it needs failed" % step[0], flush=True)
         return None
 
@@ -217,37 +168,90 @@ def run_all(planned, run=run):
     return {name: result.result() for name, result in results.items()}
 
 
+def stamp():
+    files = [Path(path) for path in LOCKS + INSTALLED]
+    return hashlib.sha256(b"".join(file.read_bytes() if file.is_file() else b"missing" for file in files)).hexdigest()
+
+
+def install():
+    if all(Path(path).is_file() for path in INSTALLED) and STAMP.is_file() and STAMP.read_text() == stamp():
+        return True
+    for service, *command in INSTALL:
+        if not check.run(("install-" + service, ["docker", "compose", "run", "-T", "--rm", "--no-deps", service, *command])):
+            return False
+    STAMP.parent.mkdir(parents=True, exist_ok=True)
+    STAMP.write_text(stamp())
+    return True
+
+
+def record_fixed(fixed):
+    if FIXED.is_file():
+        fixed |= set(FIXED.read_text().splitlines())
+    FIXED.parent.mkdir(parents=True, exist_ok=True)
+    FIXED.write_text("".join(path + "\n" for path in sorted(fixed & set(check.git(".", "diff", "--name-only")))))
+
+
+def fix_style(base):
+    before = contents(".")
+    passed = check.run(("style", [sys.executable, "bin/check.py", "--style", "--base", base]))
+    fixed = {path for path, digest in contents(".").items() if before.get(path) != digest}
+    record_fixed(fixed)
+    return passed
+
+
+def prepare(base):
+    source = os.environ["APP_SOURCE"]
+    os.environ["APP_SOURCE"] = "./"
+    try:
+        return install() and fix_style(base)
+    finally:
+        os.environ["APP_SOURCE"] = source
+
+
+def start_stack(tests):
+    if not check.run(("copy", ["bin/qa-source", "up"])):
+        return False
+    config = check.phpunit_config(Path("phpunit.dist.xml").read_text(), tests)
+    subprocess.run([*check.PHP, "sh", "-c", "mkdir -p var/check && cat > " + check.CONFIG], input=config, check=True, text=True)
+    return True
+
+
+def stop_stack():
+    subprocess.run(["bin/qa-source", "down"], check=True)
+
+
 def main(base):
-    rules = json.loads(Path("rules.json").read_text())
-    extra, settings = rules.get("ci", {}), rules.get("gate", {})
-    if not settings.get("image"):
-        print('make gate: FAILED (rules.json names no development image: set "gate": {"image": "<name>"})')
+    if not os.environ.get("COMPOSE_PROJECT_NAME", "").endswith("-gate"):
+        print("make gate: FAILED (COMPOSE_PROJECT_NAME does not end in -gate: run `make gate`, the dev stack is left alone)")
         return 1
-    STOP.unlink(missing_ok=True)
-    changed = changed_files(base)
-    checks, after, mutation = (ci_plan.make_variable(name) for name in ("CHECKS", "CHECKS_AFTER", "MUTATION"))
-    planned = steps(changed, checks, after, extra, settings, Path("."), mutation, base)
-    files = contents()
+    os.environ.update(APP_SOURCE="app_source", POSTGRES_FSYNC="off")
+    record_fixed(set())
+    changed = check.changed_files(".", base)
+    if len(steps(changed, tests_of(".", changed), base)) > 1 or check.styled(changed):
+        if not prepare(base):
+            print("make gate: FAILED (prepare)")
+            return 1
+    tests = tests_of(".", changed)
+    planned = steps(changed, tests, base)
+    files, around = contents("."), surroundings(base, tests)
+    prints = {step[0]: fingerprint(step, files, around) for step in planned}
     passed = json.loads(PASSED.read_text()) if PASSED.is_file() else {}
-    image = image_id(settings["image"])
-    prints = fingerprints(planned, files, extra, surroundings(base, image), settings, after)
-    left = left_to_run(planned, prints, passed if image else {})
+    left = left_to_run(planned, prints, passed)
     names = [name for name, _, _ in left]
-    print("%d files changed since %s" % (len(changed), base), flush=True)
-    for name in [name for name, _, _ in planned if name not in names]:
+    print("%d files changed since %s, %d PHPUnit files or folders to run" % (len(changed), base, len(tests)), flush=True)
+    for name in [name for name in prints if name not in names]:
         print("%-11s ok       0s  (passed before on the same files)" % name, flush=True)
-    report = browser_report(planned, left, changed, extra)
-    if report:
-        print(report, flush=True)
-    if set(names) - {"rules"} and not prepare():
-        print("make gate: FAILED (prepare)")
-        return 1
-    results = run_all(left) if left else {}
-    image = image_id(settings["image"])
-    if not image:
-        print("no Docker image %s (gate.image of rules.json): nothing is recorded, the next gate runs every step again" % settings["image"])
-    elif contents() == files:
-        prints = fingerprints(planned, files, extra, surroundings(base, image), settings, after)
+    results = {}
+    stacked = any(name != "rules" for name in names)
+    try:
+        if stacked and not start_stack(tests):
+            print("make gate: FAILED (copy)")
+            return 1
+        results = run_all(left) if left else {}
+    finally:
+        if stacked:
+            stop_stack()
+    if contents(".") == files:
         passed.update({name: prints[name] for name, result in results.items() if result})
         PASSED.parent.mkdir(parents=True, exist_ok=True)
         PASSED.write_text(json.dumps(passed))

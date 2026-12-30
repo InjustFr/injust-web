@@ -29,7 +29,7 @@ make migration       # generate a migration from mapping changes
 make test            # PHPUnit; TEST_TOKEN=n uses its own database app_testn, cache var/cache/testn and share dir var/share/testn (parallel agents never share one)
 make test-js / phpstan / deptrac / depcruise / cs / cs-fix / audit   # keep all at 0
 make check           # while you code: style, types and related tests of what the branch changed; needs the stack of its checkout
-make gate            # before the pull request: what the branch changed, in full, on a stack of its own that it removes; the pre-commit hook runs it
+make gate            # before the pull request: what the branch changed, on a copy of the checkout with a stack of its own (see Gate); the pre-commit hook runs it
 make e2e             # Playwright against php-e2e (APP_ENV=test)
 make qa              # on demand: every check and every browser spec; needs the stack (make up sets core.hooksPath)
 make ci              # full suite from a fresh checkout
@@ -39,6 +39,17 @@ make deploy          # run the image CI published to Docker Hub for the release 
 `check` and `gate` compare the branch with `origin/main`, uncommitted and new files included; `BASE=<commit>` changes the base. On the pull request, CI picks its jobs from the changed files (`bin/ci_plan.py`) and runs every lint, test and browser job when a file is unknown to it.
 
 In a git worktree beside the dev stack, start a stack for `make check` that takes none of its ports: `HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 make ci-build ci-warmup`.
+
+## Gate
+
+`make gate` (`bin/gate.py`) first installs the locked dependencies when they changed and fixes the style of the changed PHP files **in the checkout**, then copies the checkout into a Docker volume (`bin/qa-source`) and runs the checks there, on a new database:
+
+- the house rules;
+- PHP: deptrac, PHPStan, the PHPUnit tests of the changed contexts (every test folder named like the context, plus `TESTED_BY` of `bin/gate.py`) and those that import a changed class; with coverage, CRAP of the changed classes and mutants of the changed lines when `src` changed. Run `git add` on new files of `src/` first: the mutants refuse untracked ones;
+- front end (`assets/`, `templates/`): Vitest of the related tests, depcruise, `crap-js`, `mutation-js`, the changed browser specs plus `layout` and `focus`;
+- `audit` when a lock file changed.
+
+A step that passed on the same files is not run again (except `audit`). A failed browser test fails the gate, without a second run. **CI runs the rest**: the whole suite and every browser spec, for example after a change of `config/` or `resources/`, or a deleted file. The commit hook refuses the commit when the gate fixed a file: `git add` it and commit again.
 
 ## Backend (Onion) — `src/`
 

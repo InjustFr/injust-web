@@ -30,24 +30,6 @@
             "assets/vue/site/islands/ContactForm.vue"
         ]
     },
-    "gate": {
-        "image": "injust-web-dev",
-        "frontSpecs": [
-            "e2e/tests/layout.spec.js",
-            "e2e/tests/focus.spec.js"
-        ],
-        "everySpecNeeds": [
-            "fixtures/*",
-            "resources/*",
-            ".env.test",
-            "tests/Support/EndToEndSessionStorageFactory.php",
-            "tests/Support/FakeAccounts.php",
-            "tests/Support/FakeErrorTransport.php",
-            "tests/Support/FakePlatforms.php",
-            "tests/Support/FakeYoutube.php",
-            "tests/Support/Payments/FakeStripe.php"
-        ]
-    },
     "ci": {
         "crap": [
             "resources/*",

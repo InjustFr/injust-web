@@ -1,3 +1,8 @@
 #!/bin/sh
 cd "$(git rev-parse --show-toplevel)" || exit 1
-exec make gate
+make gate || exit 1
+[ -s var/check/fixed ] || exit 0
+echo "make gate fixed the style of:"
+cat var/check/fixed
+echo "Run git add on these files and commit again, else the unformatted version is committed."
+exit 1
