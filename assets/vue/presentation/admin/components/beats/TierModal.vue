@@ -4,15 +4,15 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useLicences } from '../../../../application/useLicences.js';
 import { useToast } from '../../../../application/useToast.js';
-import { CAPS, DELIVERABLES, tierForm, tierPayload } from '../../../../domain/beatsForm.js';
+import { CAPS, DELIVERABLES, tierForm } from '../../../../domain/beatsForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ tier: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
+const { save: saveTier } = useLicences();
 const toast = useToast();
 const form = reactive(tierForm(null));
 const errors = ref({});
@@ -30,8 +30,7 @@ async function save() {
     saving.value = true;
     const done = await toast.attempt(async () => {
         try {
-            const body = tierPayload(form);
-            await (props.tier ? api.put(`/api/admin/beats/tiers/${props.tier.id}`, body) : api.post('/api/admin/beats/tiers', body));
+            await saveTier(props.tier, form);
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
