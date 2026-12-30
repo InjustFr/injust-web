@@ -2,3 +2,4 @@
 eslint.base.js
 vitest.setup.js
 phpunit.dist.xml
+deptrac.yaml

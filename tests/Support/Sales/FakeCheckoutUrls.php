@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\CheckoutUrls;
+use App\Sales\Application\CheckoutUrls;
 
 final class FakeCheckoutUrls implements CheckoutUrls
 {

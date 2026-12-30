@@ -2,24 +2,229 @@ deptrac:
   paths:
     - ./src
   layers:
-    - name: Domain
+    - name: Shared.Domain
       collectors:
         - type: directory
-          value: src/Domain/.*
-    - name: Application
+          value: src/Shared/Domain/.*
+    - name: Shared.Application
       collectors:
         - type: directory
-          value: src/Application/.*
+          value: src/Shared/Application/.*
+    - name: Beats.Domain
+      collectors:
+        - type: directory
+          value: src/Beats/Domain/.*
+    - name: Beats.Application
+      collectors:
+        - type: directory
+          value: src/Beats/Application/.*
+    - name: Contact.Domain
+      collectors:
+        - type: directory
+          value: src/Contact/Domain/.*
+    - name: Contact.Application
+      collectors:
+        - type: directory
+          value: src/Contact/Application/.*
+    - name: Identity.Domain
+      collectors:
+        - type: directory
+          value: src/Identity/Domain/.*
+    - name: Identity.Application
+      collectors:
+        - type: directory
+          value: src/Identity/Application/.*
+    - name: Lessons.Domain
+      collectors:
+        - type: directory
+          value: src/Lessons/Domain/.*
+    - name: Lessons.Application
+      collectors:
+        - type: directory
+          value: src/Lessons/Application/.*
+    - name: Links.Domain
+      collectors:
+        - type: directory
+          value: src/Links/Domain/.*
+    - name: Links.Application
+      collectors:
+        - type: directory
+          value: src/Links/Application/.*
+    - name: Music.Domain
+      collectors:
+        - type: directory
+          value: src/Music/Domain/.*
+    - name: Music.Application
+      collectors:
+        - type: directory
+          value: src/Music/Application/.*
+    - name: Production.Domain
+      collectors:
+        - type: directory
+          value: src/Production/Domain/.*
+    - name: Production.Application
+      collectors:
+        - type: directory
+          value: src/Production/Application/.*
+    - name: Sales.Domain
+      collectors:
+        - type: directory
+          value: src/Sales/Domain/.*
+    - name: Sales.Application
+      collectors:
+        - type: directory
+          value: src/Sales/Application/.*
+    - name: Seo.Domain
+      collectors:
+        - type: directory
+          value: src/Seo/Domain/.*
+    - name: Seo.Application
+      collectors:
+        - type: directory
+          value: src/Seo/Application/.*
+    - name: Settings.Domain
+      collectors:
+        - type: directory
+          value: src/Settings/Domain/.*
+    - name: Settings.Application
+      collectors:
+        - type: directory
+          value: src/Settings/Application/.*
     - name: Infrastructure
       collectors:
         - type: directory
-          value: src/Infrastructure/.*
+          value: src/[^/]+/Infrastructure/.*
     - name: Presentation
       collectors:
         - type: directory
-          value: src/Presentation/.*
+          value: src/[^/]+/Presentation/.*
+    - name: Kernel
+      collectors:
+        - type: directory
+          value: src/Kernel\.php
   ruleset:
-    Domain: ~
-    Application: [Domain]
-    Infrastructure: [Domain, Application]
-    Presentation: [Application, Domain]
+    Shared.Domain: ~
+    Shared.Application:
+      - Shared.Domain
+    Beats.Domain:
+      - Shared.Domain
+    Beats.Application:
+      - Beats.Domain
+      - Shared.Domain
+      - Shared.Application
+    Contact.Domain:
+      - Shared.Domain
+    Contact.Application:
+      - Contact.Domain
+      - Shared.Domain
+      - Shared.Application
+      - Beats.Application
+      - Lessons.Application
+      - Production.Application
+      - Settings.Application
+    Identity.Domain:
+      - Shared.Domain
+    Identity.Application:
+      - Identity.Domain
+      - Shared.Domain
+      - Shared.Application
+    Lessons.Domain:
+      - Shared.Domain
+    Lessons.Application:
+      - Lessons.Domain
+      - Shared.Domain
+      - Shared.Application
+    Links.Domain:
+      - Shared.Domain
+    Links.Application:
+      - Links.Domain
+      - Shared.Domain
+      - Shared.Application
+    Music.Domain:
+      - Shared.Domain
+    Music.Application:
+      - Music.Domain
+      - Shared.Domain
+      - Shared.Application
+    Production.Domain:
+      - Shared.Domain
+    Production.Application:
+      - Production.Domain
+      - Shared.Domain
+      - Shared.Application
+    Sales.Domain:
+      - Shared.Domain
+      - Beats.Domain
+      - Settings.Domain
+    Sales.Application:
+      - Sales.Domain
+      - Shared.Domain
+      - Shared.Application
+      - Beats.Application
+      - Lessons.Application
+      - Production.Application
+      - Settings.Application
+      - Beats.Domain
+      - Lessons.Domain
+      - Production.Domain
+      - Settings.Domain
+    Seo.Domain:
+      - Shared.Domain
+    Seo.Application:
+      - Seo.Domain
+      - Shared.Domain
+      - Shared.Application
+    Settings.Domain:
+      - Shared.Domain
+    Settings.Application:
+      - Settings.Domain
+      - Shared.Domain
+      - Shared.Application
+    Infrastructure:
+      - Beats.Domain
+      - Beats.Application
+      - Contact.Domain
+      - Contact.Application
+      - Identity.Domain
+      - Identity.Application
+      - Lessons.Domain
+      - Lessons.Application
+      - Links.Domain
+      - Links.Application
+      - Music.Domain
+      - Music.Application
+      - Production.Domain
+      - Production.Application
+      - Sales.Domain
+      - Sales.Application
+      - Seo.Domain
+      - Seo.Application
+      - Settings.Domain
+      - Settings.Application
+      - Shared.Domain
+      - Shared.Application
+    Presentation:
+      - Beats.Domain
+      - Beats.Application
+      - Contact.Domain
+      - Contact.Application
+      - Identity.Domain
+      - Identity.Application
+      - Lessons.Domain
+      - Lessons.Application
+      - Links.Domain
+      - Links.Application
+      - Music.Domain
+      - Music.Application
+      - Production.Domain
+      - Production.Application
+      - Sales.Domain
+      - Sales.Application
+      - Seo.Domain
+      - Seo.Application
+      - Settings.Domain
+      - Settings.Application
+      - Shared.Domain
+      - Shared.Application
+    Kernel:
+      - Infrastructure

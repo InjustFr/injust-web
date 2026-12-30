@@ -1,4 +1,5 @@
 {
+  "layout": "src/<Context>/<Layer>",
     "roots": [
         "assets",
         "templates",
@@ -37,16 +38,16 @@
             "e2e/tests/focus.spec.js"
         ],
         "testedBy": {
-            "Sales": ["tests/Functional/Api/Checkout", "tests/Functional/Api/Orders", "tests/Functional/Api/Withdrawal", "tests/Functional/Web"],
-            "Settings": ["tests/Functional/Api/SettingsApiTest.php", "tests/Functional/Api/LegalApiTest.php", "tests/Functional/Console", "tests/Functional/Web"],
-            "Site": ["tests/Functional/Web"],
-            "Download": ["tests/Functional/Web"],
-            "Identity": ["tests/Functional/Web/AuthenticationTest.php"],
-            "Security": ["tests/Functional/Web/AuthenticationTest.php"],
-            "Contact": ["tests/Functional/Api/Messages", "tests/Functional/Console"],
-            "Music": ["tests/Functional/Web/Listen", "tests/Functional/Console"],
-            "Links": ["tests/Functional/Web/Go"],
-            "Doctrine": ["tests/Functional/Persistence"]
+            "Sales": ["tests/Functional/Sales"],
+            "Settings": ["tests/Functional/Settings"],
+            "Site": ["tests/Functional/Site"],
+            "Download": ["tests/Functional/Sales/Presentation/Web/DownloadTest.php"],
+            "Identity": ["tests/Functional/Identity"],
+            "Security": ["tests/Functional/Identity/Presentation/Web/AuthenticationTest.php"],
+            "Contact": ["tests/Functional/Contact"],
+            "Music": ["tests/Functional/Music"],
+            "Links": ["tests/Functional/Links"],
+            "Doctrine": ["tests/Functional/Beats/Infrastructure/Persistence", "tests/Functional/Links/Infrastructure/Persistence", "tests/Functional/Music/Infrastructure/Persistence", "tests/Functional/Sales/Infrastructure/Persistence"]
         }
     },
     "ci": {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Sales\WithdrawalRequest;
-use App\Domain\Sales\WithdrawalRequestRepository;
+use App\Sales\Domain\WithdrawalRequest;
+use App\Sales\Domain\WithdrawalRequestRepository;
 use Symfony\Component\Uid\Ulid;
 
 final class InMemoryWithdrawals implements WithdrawalRequestRepository

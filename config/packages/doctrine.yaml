@@ -11,11 +11,61 @@ doctrine:
         auto_mapping: true
         use_schema_editor_api: true
         mappings:
-            App:
+            Beats:
                 type: attribute
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/Domain'
-                prefix: 'App\Domain'
+                dir: '%kernel.project_dir%/src/Beats/Domain'
+                prefix: 'App\Beats\Domain'
+            Contact:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Contact/Domain'
+                prefix: 'App\Contact\Domain'
+            Identity:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Identity/Domain'
+                prefix: 'App\Identity\Domain'
+            Lessons:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Lessons/Domain'
+                prefix: 'App\Lessons\Domain'
+            Links:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Links/Domain'
+                prefix: 'App\Links\Domain'
+            Music:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Music/Domain'
+                prefix: 'App\Music\Domain'
+            Production:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Production/Domain'
+                prefix: 'App\Production\Domain'
+            Sales:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Sales/Domain'
+                prefix: 'App\Sales\Domain'
+            Seo:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Seo/Domain'
+                prefix: 'App\Seo\Domain'
+            Settings:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Settings/Domain'
+                prefix: 'App\Settings\Domain'
+            Shared:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Shared/Domain'
+                prefix: 'App\Shared\Domain'
 
 when@test:
     doctrine:

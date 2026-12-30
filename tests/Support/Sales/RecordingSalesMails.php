@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\CreditNoteView;
-use App\Application\Sales\InvoiceView;
-use App\Application\Sales\OrderView;
-use App\Application\Sales\SalesMails;
-use App\Application\Sales\WithdrawalRequestView;
+use App\Sales\Application\CreditNoteView;
+use App\Sales\Application\InvoiceView;
+use App\Sales\Application\OrderView;
+use App\Sales\Application\SalesMails;
+use App\Sales\Application\WithdrawalRequestView;
 
 final class RecordingSalesMails implements SalesMails
 {

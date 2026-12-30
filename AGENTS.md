@@ -6,7 +6,7 @@ Twig, API Platform, Messenger, or Lock are installed unless one of those says so
 
 ## House rules
 
-Read `CLAUDE.md` first: it holds the stack, the Onion layers, the code style (never
+Read `CLAUDE.md` first: it holds the stack, the contexts and their Onion layers, the code style (never
 write comments, SOLID, one use case per handler, one route per controller, one
 exception per file, no setters), tests first, and the definition of done.
 
@@ -92,7 +92,7 @@ service, not just "it didn't throw."
 
 Symfony's coding standard, the `@Symfony` php-cs-fixer ruleset plus strict types:
 `make cs` checks, `make cs-fix` fixes. `make phpstan` (level 10) and
-`make deptrac` (Onion layers) must stay at 0.
+`make deptrac` (Onion layers and the links between contexts) must stay at 0.
 
 ## Discover, don't guess
 
