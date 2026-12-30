@@ -17,17 +17,17 @@
             "templates/site/_logo.html.twig"
         ],
         "native-controls": [
-            "assets/vue/admin/components/beats/BeatModal.vue",
-            "assets/vue/admin/components/beats/TierModal.vue",
-            "assets/vue/admin/components/lessons/OfferModal.vue",
-            "assets/vue/admin/components/music/ReleaseModal.vue",
-            "assets/vue/admin/components/orders/RefundModal.vue",
-            "assets/vue/admin/components/production/PortfolioModal.vue",
-            "assets/vue/admin/components/production/ServiceModal.vue",
-            "assets/vue/admin/pages/MessagesPage.vue",
-            "assets/vue/site/islands/BeatTable.vue",
-            "assets/vue/site/islands/CheckoutForm.vue",
-            "assets/vue/site/islands/ContactForm.vue"
+            "assets/vue/presentation/admin/components/beats/BeatModal.vue",
+            "assets/vue/presentation/admin/components/beats/TierModal.vue",
+            "assets/vue/presentation/admin/components/lessons/OfferModal.vue",
+            "assets/vue/presentation/admin/components/music/ReleaseModal.vue",
+            "assets/vue/presentation/admin/components/orders/RefundModal.vue",
+            "assets/vue/presentation/admin/components/production/PortfolioModal.vue",
+            "assets/vue/presentation/admin/components/production/ServiceModal.vue",
+            "assets/vue/presentation/admin/pages/MessagesPage.vue",
+            "assets/vue/presentation/site/islands/BeatTable.vue",
+            "assets/vue/presentation/site/islands/CheckoutForm.vue",
+            "assets/vue/presentation/site/islands/ContactForm.vue"
         ]
     },
     "gate": {
