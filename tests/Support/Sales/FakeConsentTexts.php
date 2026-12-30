@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\ConsentTexts;
-use App\Domain\Sales\ConsentKind;
+use App\Sales\Application\ConsentTexts;
+use App\Sales\Domain\ConsentKind;
 
 final class FakeConsentTexts implements ConsentTexts
 {

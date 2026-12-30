@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Sales\CreditNote;
-use App\Domain\Sales\CreditNoteRepository;
+use App\Sales\Domain\CreditNote;
+use App\Sales\Domain\CreditNoteRepository;
 use Symfony\Component\Uid\Ulid;
 
 final class InMemoryCreditNotes implements CreditNoteRepository

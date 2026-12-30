@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Beats\Deliverable;
-use App\Domain\Sales\Consent;
-use App\Domain\Sales\Customer;
-use App\Domain\Sales\LicenceSnapshot;
-use App\Domain\Sales\LicensedBeat;
-use App\Domain\Sales\Order;
-use App\Domain\Sales\PaymentDetails;
-use App\Domain\Sales\ProductType;
-use App\Domain\Sales\Purchasable;
-use App\Domain\Sales\Terms;
-use App\Domain\Shared\LocalizedText;
-use App\Domain\Shared\Price;
+use App\Sales\Domain\Consent;
+use App\Sales\Domain\Customer;
+use App\Sales\Domain\LicenceSnapshot;
+use App\Sales\Domain\LicensedBeat;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\PaymentDetails;
+use App\Sales\Domain\ProductType;
+use App\Sales\Domain\Purchasable;
+use App\Sales\Domain\Terms;
+use App\Shared\Domain\Deliverable;
+use App\Shared\Domain\LocalizedText;
+use App\Shared\Domain\Price;
 
 final class SalesExamples
 {

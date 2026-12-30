@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\DownloadLink;
-use App\Application\Sales\DownloadLinks;
-use App\Application\Sales\OrderView;
-use App\Domain\Beats\Deliverable;
+use App\Sales\Application\DownloadLink;
+use App\Sales\Application\DownloadLinks;
+use App\Sales\Application\OrderView;
+use App\Shared\Domain\Deliverable;
 
 final class FakeDownloadLinks implements DownloadLinks
 {

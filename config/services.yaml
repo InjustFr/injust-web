@@ -11,16 +11,16 @@ services:
     App\:
         resource: '../src/'
 
-    App\Infrastructure\Platforms\YoutubeFinder:
+    App\Music\Infrastructure\Platforms\YoutubeFinder:
         autoconfigure: false
-        arguments: { $platform: !php/enum App\Domain\Music\Platform::YoutubeMusic }
-        tags: [{ name: App\Application\Music\PlatformFinder, priority: 5 }]
+        arguments: { $platform: !php/enum App\Music\Domain\Platform::YoutubeMusic }
+        tags: [{ name: App\Music\Application\PlatformFinder, priority: 5 }]
 
     app.platforms.youtube_finder:
-        class: App\Infrastructure\Platforms\YoutubeFinder
+        class: App\Music\Infrastructure\Platforms\YoutubeFinder
         autoconfigure: false
-        arguments: { $platform: !php/enum App\Domain\Music\Platform::Youtube }
-        tags: [{ name: App\Application\Music\PlatformFinder, priority: 4 }]
+        arguments: { $platform: !php/enum App\Music\Domain\Platform::Youtube }
+        tags: [{ name: App\Music\Application\PlatformFinder, priority: 4 }]
 
     Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
         arguments:
@@ -67,7 +67,7 @@ when@test:
                 $sessions: !service { class: Symfony\Component\Cache\Adapter\FilesystemAdapter, arguments: ['fake_stripe', 0, '%kernel.cache_dir%'] }
                 $clock: '@clock'
                 $kernel: '@http_kernel'
-                $signature: '@App\Presentation\Web\Webhooks\StripeSignature'
+                $signature: '@App\Sales\Presentation\Web\Webhooks\StripeSignature'
 
 when@dev:
     services:

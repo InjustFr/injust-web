@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Beats\Beat;
-use App\Domain\Beats\BeatRepository;
-use App\Domain\Shared\Exception\NotFound;
+use App\Beats\Domain\Beat;
+use App\Beats\Domain\BeatRepository;
+use App\Shared\Domain\Exception\NotFound;
 use Symfony\Component\Uid\Ulid;
 
 final class InMemoryBeats implements BeatRepository
