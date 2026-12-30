@@ -44,7 +44,30 @@ In a git worktree beside the dev stack, start a stack for `make check` that take
 
 ## Backend (Onion) — `src/`
 
-Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`, with the contexts Beats, Contact, Identity, Lessons, Links, Music, Production, Sales, Seo and Settings, plus `Site` (Presentation only: the frame of the public pages) and `Shared` (the kernel and the technical code no context owns). `make rules` (`layout`, `bin/rules_local.py`) refuses a PHP file elsewhere, `src/Kernel.php` excepted. `deptrac.yaml` has a layer per context for Domain and Application: no new link between contexts is added, the listed ones are removed as the code stops needing them. Inside a context, Domain depends on nothing but `Shared`, Application on Domain, Infrastructure and Presentation on both.
+Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`. The contexts:
+
+- Beats, Contact, Identity, Lessons, Links, Music, Production, Sales, Seo and Settings;
+- `Site` (Presentation only: the frame of the public pages);
+- `Shared` (the kernel and the technical code no context owns).
+
+| Layer | Holds | May use |
+| --- | --- | --- |
+| Domain | Entities, value objects, enums, domain exceptions, repository interfaces | Its own context and `Shared/Domain` |
+| Application | Use cases, queries, views and ports | Its own Domain and Application, `Shared` Domain and Application, and the links below |
+| Infrastructure | Adapters of the ports: Doctrine, mail, storage, HTTP clients, security | Its own layer, Domain and Application of any context |
+| Presentation | Controllers, payloads, console commands, Twig extensions | Its own layer, Domain and Application of any context |
+
+Between two contexts, Domain and Application have these links only (`deptrac.yaml`, no `skip_violations`):
+
+- no Domain uses another context;
+- `Sales.Application` uses the Application of Beats, Lessons, Production and Settings, and the enums `LegalKind` and `Section` of `Settings.Domain` (the layer `Settings.Enums`);
+- `Contact.Application` uses the Application of Beats, Lessons, Production and Settings.
+
+A link is removed when the code stops needing it, never added.
+
+A new file goes in `src/<Context>/<Layer>/` of the context that owns the behaviour, and its test in `tests/{Unit,Functional}/<Context>/<Layer>/`. Code that no context owns goes in `Shared`, the frame of the public pages in `Site/Presentation`. `make rules` (`layout`, `bin/rules_local.py`) refuses a PHP file elsewhere, `src/Kernel.php` excepted.
+
+`make rules` also limits sizes: 300 lines for PHP, 120 for a `*Handler.php` of Application, 250 for `.vue`, 150 for `.js` and `.ts`, 7 parameters, 5 public methods for a class or interface of Application. What was already over is listed in `rules.json` (`fileLimits`, `paramLimits`, `publicMethodLimits`): an entry only goes down, none is added, and it follows its file in the pull request that moves it.
 
 - `Shared/Domain`: `DomainException` (message key + parameters, translated from `translations/exceptions+intl-icu.*.yaml`), `NotFound`, `UnsupportedImage`, and the values several contexts use (`Slug`, `SocialNetwork`, `Deliverable`, `FileFormat`, `VatMentions`).
 - `<Context>/Application`: use cases `<UseCase>/{Command, Handler}`, views and ports. Shared ports (`Shared/Application`): `Atomic`, `Transaction`, `ImageStorage`, `ImageResizer` (+ `ResizedImage`).
