@@ -36,17 +36,18 @@
             "e2e/tests/layout.spec.js",
             "e2e/tests/focus.spec.js"
         ],
-        "everySpecNeeds": [
-            "fixtures/*",
-            "resources/*",
-            ".env.test",
-            "tests/Support/EndToEndSessionStorageFactory.php",
-            "tests/Support/FakeAccounts.php",
-            "tests/Support/FakeErrorTransport.php",
-            "tests/Support/FakePlatforms.php",
-            "tests/Support/FakeYoutube.php",
-            "tests/Support/Payments/FakeStripe.php"
-        ]
+        "testedBy": {
+            "Sales": ["tests/Functional/Api/Checkout", "tests/Functional/Api/Orders", "tests/Functional/Api/Withdrawal", "tests/Functional/Web"],
+            "Settings": ["tests/Functional/Api/SettingsApiTest.php", "tests/Functional/Api/LegalApiTest.php", "tests/Functional/Console", "tests/Functional/Web"],
+            "Site": ["tests/Functional/Web"],
+            "Download": ["tests/Functional/Web"],
+            "Identity": ["tests/Functional/Web/AuthenticationTest.php"],
+            "Security": ["tests/Functional/Web/AuthenticationTest.php"],
+            "Contact": ["tests/Functional/Api/Messages", "tests/Functional/Console"],
+            "Music": ["tests/Functional/Web/Listen", "tests/Functional/Console"],
+            "Links": ["tests/Functional/Web/Go"],
+            "Doctrine": ["tests/Functional/Persistence"]
+        }
     },
     "ci": {
         "crap": [

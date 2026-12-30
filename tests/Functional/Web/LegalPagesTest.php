@@ -75,7 +75,7 @@ final class LegalPagesTest extends WebTestCase
         self::editIdentity();
         self::writeLegal(LegalKind::Mentions, '{name}');
         self::ensureKernelShutdown();
-        $client = self::createClient();
+        $client = self::createClient(['debug' => true]);
         $client->enableProfiler();
 
         $client->request('GET', '/legal/mentions');
