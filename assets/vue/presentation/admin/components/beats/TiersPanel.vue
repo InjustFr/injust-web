@@ -7,22 +7,21 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useLicences } from '../../../../application/useLicences.js';
 import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { moveId } from '../../../../domain/forms.js';
 import { capsOf } from '../../../../domain/beatsForm.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import TierModal from './TierModal.vue';
 
 const props = defineProps({ tiers: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const licences = useLicences();
 const toast = useToast();
 const editing = ref(null);
 const open = ref(false);
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/beats/tiers/order', { ids: moveId(props.tiers.map((tier) => tier.id), id, delta) }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/beats/tiers/${id}`), t('admin.beats.saved'));
+const reorder = (id, delta) => toast.attempt(() => licences.move(props.tiers, id, delta));
+const remove = (id) => toast.attempt(() => licences.remove(id), t('admin.beats.saved'));
 const euros = (cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const number = (count) => new Intl.NumberFormat(intlLocale()).format(count);
 
