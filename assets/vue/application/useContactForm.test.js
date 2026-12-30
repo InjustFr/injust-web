@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { answer, downCases, refused, sentBody } from './formStubs.js';
 import { useContactForm } from './useContactForm.js';
-
-const answer = (status, body) => vi.stubGlobal('fetch', vi.fn(async () => new Response(typeof body === 'string' || body === null ? body : JSON.stringify(body), { status })));
-const sentBody = () => JSON.parse(fetch.mock.calls[0][1].body);
-const refused = { violations: [{ propertyPath: 'email', title: 'Bad email.' }] };
-const downCases = [
-    ['a 502 page', () => answer(502, '<html></html>')],
-    ['no connection', () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))],
-];
 
 const labels = { invalid: 'Check.', tooMany: 'Too many.', error: 'Failed.' };
 
@@ -35,6 +28,7 @@ describe('useContactForm', () => {
         await submit();
         expect([sent.value, sending.value]).toEqual([true, false]);
         expect(sentBody().name).toBe('Joe');
+        expect(fetch.mock.calls[0][0]).toBe('/api/contact');
         expect(fetch.mock.calls[0][1].headers['Accept-Language']).toBe('fr');
     });
 

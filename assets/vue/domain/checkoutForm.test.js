@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkoutPayload, failure, ready, requiredConsents, validEmail } from './checkoutForm.js';
 
-const refusal = (status, problem) => ({
-    status,
-    message: problem?.detail ?? '',
-    fieldErrors: Object.fromEntries((problem?.violations ?? []).map((violation) => [violation.propertyPath, violation.title])),
-});
 const labels = { invalid: 'Check the form.', tooMany: 'Too many.', error: 'Failed.' };
 const product = { productType: 'lesson', productId: '01JBN5Z7Q3X0000000000000AA', locale: 'fr', cgvVersion: 4 };
 const all = ['terms', 'early-start', 'pro-rata'];
@@ -91,25 +86,25 @@ describe('checkoutPayload', () => {
 
 describe('failure', () => {
     it('points at the email when the server refuses it', () => {
-        const problem = { violations: [{ propertyPath: 'email', title: 'Bad email.' }] };
+        const fieldErrors = { email: 'Bad email.' };
 
-        expect(failure(refusal(422, problem), labels)).toEqual({ fields: { email: 'Bad email.' }, message: 'Check the form.' });
+        expect(failure({ status: 422, fieldErrors }, labels)).toEqual({ fields: { email: 'Bad email.' }, message: 'Check the form.' });
     });
 
     it('shows the business rule the server gave, such as a closed checkout or a missing consent', () => {
-        expect(failure(refusal(422, { detail: 'Online checkout is closed.' }), labels)).toEqual({ fields: {}, message: 'Online checkout is closed.' });
-        expect(failure(refusal(422, { violations: [] }), labels)).toEqual({ fields: {}, message: 'Check the form.' });
-        expect(failure(refusal(422), labels)).toEqual({ fields: {}, message: 'Check the form.' });
+        expect(failure({ status: 422, message: 'Online checkout is closed.' }, labels)).toEqual({ fields: {}, message: 'Online checkout is closed.' });
+        expect(failure({ status: 422, fieldErrors: {} }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
+        expect(failure({ status: 422 }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
     });
 
     it('asks the buyer to wait when the rate limit is hit', () => {
-        expect(failure(refusal(429, { detail: 'Wait ten minutes.' }), labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
-        expect(failure(refusal(429), labels)).toEqual({ fields: {}, message: 'Too many.' });
+        expect(failure({ status: 429, message: 'Wait ten minutes.' }, labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
+        expect(failure({ status: 429 }, labels)).toEqual({ fields: {}, message: 'Too many.' });
     });
 
     it('falls back to a generic error when the payment provider or the network fails', () => {
-        expect(failure(refusal(503, { detail: 'Payment unavailable.' }), labels)).toEqual({ fields: {}, message: 'Payment unavailable.' });
-        expect(failure(refusal(500), labels)).toEqual({ fields: {}, message: 'Failed.' });
-        expect(failure(refusal(0), labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 503, message: 'Payment unavailable.' }, labels)).toEqual({ fields: {}, message: 'Payment unavailable.' });
+        expect(failure({ status: 500 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 0 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
     });
 });

@@ -2,11 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { contactPayload, failure, validate } from './contactForm.js';
 
 const form = { name: ' Joe ', email: ' joe@punk.test ', topic: 'lessons', offer: '01JBN5Z7Q3X0000000000000AA', body: '  I want to play loud.  ', website: '' };
-const refusal = (status, problem) => ({
-    status,
-    message: problem?.detail ?? '',
-    fieldErrors: Object.fromEntries((problem?.violations ?? []).map((violation) => [violation.propertyPath, violation.title])),
-});
 const labels = { invalid: 'Check the form.', tooMany: 'Too many.', error: 'Failed.' };
 const valid = { name: 'Joe', email: 'joe@punk.test', topic: 'general', offerRef: null, body: 'I want to play loud.', website: '' };
 
@@ -66,24 +61,24 @@ describe('validate', () => {
 
 describe('failure', () => {
     it('maps the server violations to their fields', () => {
-        const problem = { title: 'Validation Failed', violations: [{ propertyPath: 'email', title: 'Bad email.' }, { propertyPath: 'body', title: 'Too short.' }] };
+        const fieldErrors = { email: 'Bad email.', body: 'Too short.' };
 
-        expect(failure(refusal(422, problem), labels)).toEqual({ fields: { email: 'Bad email.', body: 'Too short.' }, message: 'Check the form.' });
+        expect(failure({ status: 422, fieldErrors }, labels)).toEqual({ fields: { email: 'Bad email.', body: 'Too short.' }, message: 'Check the form.' });
     });
 
     it('shows the rule the server broke when there is no field to point at', () => {
-        expect(failure(refusal(422, { detail: 'Nope.' }), labels)).toEqual({ fields: {}, message: 'Nope.' });
-        expect(failure(refusal(422), labels)).toEqual({ fields: {}, message: 'Check the form.' });
+        expect(failure({ status: 422, message: 'Nope.' }, labels)).toEqual({ fields: {}, message: 'Nope.' });
+        expect(failure({ status: 422 }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
     });
 
     it('asks the visitor to wait when the rate limit is hit', () => {
-        expect(failure(refusal(429, { detail: 'Wait ten minutes.' }), labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
-        expect(failure(refusal(429), labels)).toEqual({ fields: {}, message: 'Too many.' });
+        expect(failure({ status: 429, message: 'Wait ten minutes.' }, labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
+        expect(failure({ status: 429 }, labels)).toEqual({ fields: {}, message: 'Too many.' });
     });
 
     it('falls back to a generic error', () => {
-        expect(failure(refusal(403, { detail: 'Refused.' }), labels)).toEqual({ fields: {}, message: 'Refused.' });
-        expect(failure(refusal(500), labels)).toEqual({ fields: {}, message: 'Failed.' });
-        expect(failure(refusal(0), labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 403, message: 'Refused.' }, labels)).toEqual({ fields: {}, message: 'Refused.' });
+        expect(failure({ status: 500 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 0 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
     });
 });

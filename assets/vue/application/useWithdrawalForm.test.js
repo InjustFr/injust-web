@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { answer, downCases, refused } from './formStubs.js';
 import { useWithdrawalForm } from './useWithdrawalForm.js';
-
-const answer = (status, body) => vi.stubGlobal('fetch', vi.fn(async () => new Response(typeof body === 'string' || body === null ? body : JSON.stringify(body), { status })));
-const sentBody = () => JSON.parse(fetch.mock.calls[0][1].body);
-const refused = { violations: [{ propertyPath: 'email', title: 'Bad email.' }] };
-const downCases = [
-    ['a 502 page', () => answer(502, '<html></html>')],
-    ['no connection', () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))],
-];
 
 const labels = { invalid: 'Check.', tooMany: 'Too many.', error: 'Failed.' };
 
@@ -59,10 +52,15 @@ describe('useWithdrawalForm', () => {
     });
 
     it('does not move on without a body', async () => {
-        const { step, message, check } = filled();
+        const { step, receipt, message, check, confirm } = filled();
         answer(200, '');
         await check();
         expect([step.value, message.value]).toEqual(['form', 'Failed.']);
+        answer(200, {});
+        await check();
+        answer(201, '');
+        await confirm();
+        expect([step.value, message.value, receipt.value]).toEqual(['confirm', 'Failed.', null]);
     });
 
     it.each(downCases)('keeps what was typed after %s and can be sent again', async (name, down) => {
