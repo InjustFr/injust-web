@@ -1,5 +1,6 @@
 import { expect, test } from './support/test.js';
 import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
+import { measureLayout } from './support/measure.js';
 import { closeLongSite, longName, openLongSite } from './support/long-names.js';
 import { signIn } from './support/session.js';
 
@@ -77,6 +78,31 @@ test('a long beat does not scroll a French tablet page sideways without online c
         await checkout(true);
     }
 });
+
+for (const javaScriptEnabled of [true, false]) {
+    test.describe(javaScriptEnabled ? 'with JavaScript' : 'without JavaScript', () => {
+        test.use({ javaScriptEnabled });
+
+        for (const path of ['/beats', '/fr/beats']) {
+            test(`long tags stay inside their column of the filter bar on ${path}`, async ({ page }) => {
+                await page.goto(path);
+                await expect(page.locator('.beat-filter-actions [type=submit]')).toHaveCount(javaScriptEnabled ? 0 : 1);
+                await page.locator('.chip span').first().evaluate((tag) => { tag.textContent = '漢'.repeat(24); });
+                await page.evaluate(() => document.fonts.ready);
+                for (const width of [960, 1024, 320]) {
+                    await page.setViewportSize({ width, height: 768 });
+                    if (width >= 960) await expect.poll(() => page.evaluate(measureLayout), { message: `layout at ${width}px` }).toEqual([]);
+                    await expect.poll(() => page.locator('.beat-filter-tags').evaluate((column) => {
+                        const edge = column.getBoundingClientRect();
+                        const right = Math.min(edge.right, document.documentElement.clientWidth);
+                        return [...column.querySelectorAll('.chip')].filter((chip) => chip.getBoundingClientRect().right > right + 1 || chip.scrollWidth > chip.clientWidth + 1).length;
+                    }), { message: `chips out of the tags column at ${width}px` }).toBe(0);
+                }
+                await page.close();
+            });
+        }
+    });
+}
 
 test('nothing is cut off on a contact form for a long offer', async ({ page }) => {
     await expectCleanLayout(page, '/contact');
