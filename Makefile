@@ -24,7 +24,7 @@ JS_CHANGED = $(shell git diff --no-renames --name-only --diff-filter=AM $$(git m
 GATE_JS = $(sort $(filter-out %.test.js assets/vue/composables/% assets/vue/i18n/% %/router.js,$(filter assets/vue/%.js,$(JS_CHANGED))))
 VITEST_COVERAGE = npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=var/coverage-js --coverage.include='assets/vue/**/*.js' --coverage.exclude='**/*.test.js' --coverage.exclude='assets/vue/composables/**' --coverage.exclude='assets/vue/i18n/**' --coverage.exclude='**/router.js'
 
-GATE_ENV = COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME)-gate HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 JS_BASE=origin/main GATE_OWN=1
+GATE_ENV = COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME)-$(shell printf '%s' '$(CURDIR)' | cksum | cut -d' ' -f1)-gate HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 JS_BASE=$(or $(BASE),origin/main) RULES_BASE=$(or $(BASE),origin/main) GATE_OWN=1
 EMPTY :=
 SPACE := $(EMPTY) $(EMPTY)
 COMMA := ,
