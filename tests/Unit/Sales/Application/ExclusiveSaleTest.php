@@ -146,7 +146,8 @@ final class ExclusiveSaleTest extends TestCase
         try {
             $this->confirm('cs_1');
             self::fail('The notice failure reaches Stripe so it retries.');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $failure) {
+            self::assertSame('SMTP is down.', $failure->getMessage());
         }
         self::assertSame(['begin', 'lock order cs_1', 'mail failed', 'rollback'], \array_slice($this->journal->entries, -4));
         self::assertNotNull($order->confirmationSentAt());
@@ -169,7 +170,8 @@ final class ExclusiveSaleTest extends TestCase
         try {
             $this->confirm('cs_1');
             self::fail('The confirmation failure reaches Stripe so it retries.');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $failure) {
+            self::assertSame('SMTP is down.', $failure->getMessage());
         }
         self::assertSame([], $this->mails->conflicts);
 

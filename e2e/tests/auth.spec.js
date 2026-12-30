@@ -14,7 +14,11 @@ test('an editor signs in with their Injust account and signs out', async ({ page
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.waitForURL(/endsession|\/$/);
+    await page.waitForURL('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Injust');
+
+    await page.goto('/admin/');
+    await expect(page.locator('input[name="username"]')).toBeVisible();
 });
 
 test('an account outside the injust group is turned away', async ({ page }) => {
