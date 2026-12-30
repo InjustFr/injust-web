@@ -5,15 +5,14 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useSeo } from '../../../../application/useSeo.js';
 import { useToast } from '../../../../application/useToast.js';
 import { counter, googlePreview, seoForm, seoPayload } from '../../../../domain/seoForm.js';
-import { imageUpload } from '../../../../infrastructure/api/images.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { save: savePage, imageBody, uploadImage, removeImage: deleteImage } = useSeo();
 const toast = useToast();
 const form = reactive(seoForm(props.page));
 const errors = ref({});
@@ -29,7 +28,7 @@ async function save() {
     saving.value = true;
     await toast.attempt(async () => {
         try {
-            await api.put(`/api/admin/seo/${props.page.key}`, seoPayload(form));
+            await savePage(props.page.key, seoPayload(form));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
@@ -39,13 +38,13 @@ async function save() {
 }
 
 function upload(event) {
-    const body = imageUpload(event.target.files);
+    const body = imageBody(event.target.files);
     event.target.value = '';
     if (!body) return;
-    toast.attempt(() => api.post(`/api/admin/seo/${props.page.key}/image`, body), t('admin.seo.saved'));
+    toast.attempt(() => uploadImage(props.page.key, body), t('admin.seo.saved'));
 }
 
-const removeImage = () => toast.attempt(() => api.del(`/api/admin/seo/${props.page.key}/image`), t('admin.seo.saved'));
+const removeImage = () => toast.attempt(() => deleteImage(props.page.key), t('admin.seo.saved'));
 </script>
 
 <template>
