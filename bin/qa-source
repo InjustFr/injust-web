@@ -66,6 +66,10 @@ case "${1:-}" in
             docker compose --profile e2e cp "php-e2e:/app/e2e/$report" e2e/ >/dev/null 2>&1 || true
         done
         docker compose --profile e2e stop
+        # `stop` leaves the containers of `docker compose run`, which outlive an interrupted gate.
+        running=$(docker ps -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")
+        # shellcheck disable=SC2086
+        [ -z "$running" ] || docker stop $running
         ;;
     *)
         echo "usage: bin/qa-source up|copy|start|down" >&2

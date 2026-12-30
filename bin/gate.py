@@ -5,6 +5,7 @@ import os
 import posixpath
 import re
 import shlex
+import signal
 import subprocess
 import sys
 from datetime import date
@@ -292,6 +293,16 @@ def failed(*names):
     return 1
 
 
+def interrupted(number, _):
+    for again in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(again, signal.SIG_IGN)
+    # Stopped from here: a `finally` would first wait for the steps still running.
+    stop_stack()
+    failed("interrupted")
+    sys.stdout.flush()
+    os._exit(128 + number)
+
+
 def main(base="origin/main"):
     if not os.environ.get("COMPOSE_PROJECT_NAME", "").endswith("-gate"):
         return failed("COMPOSE_PROJECT_NAME does not end in -gate: run `make gate`, the dev stack is left alone")
@@ -359,4 +370,6 @@ def main(base="origin/main"):
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGINT, interrupted)
+    signal.signal(signal.SIGTERM, interrupted)
     sys.exit(main(*sys.argv[1:]))

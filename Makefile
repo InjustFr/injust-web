@@ -11,7 +11,7 @@ UP_SERVICES = php database node oidc mailpit
 CHECKS = cs phpstan deptrac depcruise audit crap crap-js mutation-js $(if $(wildcard eslint.config.js),lint-js)
 MUTATION = mutation-changed
 MUTATION_BEFORE = db-test-threads $(filter crap,$(MAKECMDGOALS))
-BRANCH_CHECKS = check
+BRANCH_CHECKS = gate check
 PHPUNIT_PROCESSES ?= 4
 TEST_TOKEN ?=
 
@@ -27,7 +27,6 @@ TS_RUNS = ^(export[[:space:]]+)?(const|let|var|function|class|enum|async|abstrac
 GATE_JS = $(sort $(filter %.js,$(JS_RULES)) $(if $(filter %.ts,$(JS_RULES)),$(shell grep -lE '$(TS_RUNS)' $(filter %.ts,$(JS_RULES)) /dev/null)))
 VITEST_COVERAGE = npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=var/coverage-js --coverage.include='assets/vue/**/*.{js,ts}' --coverage.exclude='**/*.test.{js,ts}' --coverage.exclude='**/*.d.ts' --coverage.exclude='**/router.{js,ts}' $(foreach layer,$(JS_SKIPPED),--coverage.exclude='assets/vue/$(layer)/**')
 
-GATE_ENV = COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME)-$(shell printf '%s' '$(CURDIR)' | cksum | cut -d' ' -f1)-gate HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 JS_BASE=$(or $(BASE),origin/main) RULES_BASE=$(or $(BASE),origin/main) GATE_OWN=1
 EMPTY :=
 SPACE := $(EMPTY) $(EMPTY)
 COMMA := ,
@@ -38,11 +37,7 @@ ifneq ($(TEST_TOKEN),)
 PHP = $(EXEC) -e TEST_TOKEN=$(TEST_TOKEN) php
 endif
 
-ifdef GATE_OWN
-ci-assets: CI = 1
-endif
-
-.PHONY: var-share-tmp git-hooks db-test-threads depcruise coverage-js js-base crap-js mutation-js ci-mutants ci-bundle ci-unbundle gate
+.PHONY: var-share-tmp git-hooks db-test-threads depcruise coverage-js js-base crap-js mutation-js ci-mutants ci-bundle ci-unbundle
 
 var-share-tmp:
 	mkdir -p var/share/tmp
@@ -91,9 +86,6 @@ ci-mutants: crap phpstan
 	$(MAKE) mutation-changed COVERED=1
 
 ci-checks: ci-mutants
-
-gate: ## Before the pull request: what the branch changed, on a Compose project of its own, removed at the end (BASE=<commit>, default origin/main)
-	mkdir -p var && lockf -k -t 3600 var/gate.lock env $(GATE_ENV) sh -c 'trap "docker compose --profile e2e down --volumes" EXIT; python3 bin/gate.py $(or $(BASE),origin/main)'
 
 ci-bundle: ## Pack what ci-build produced for the CI test jobs (CI_BUNDLE)
 	tar -czf $(CI_BUNDLE) vendor node_modules public/build $(wildcard public/bundles)
