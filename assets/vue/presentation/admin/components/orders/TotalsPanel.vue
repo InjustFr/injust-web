@@ -1,14 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { intlLocale } from '../../../../i18n/locale.js';
-import { formatMoney, thresholdProgress, totalsTable } from '../../../../domain/ordersView.js';
+import { formatMoney } from '../../../../i18n/money.js';
+import { thresholdProgress, totalsTable } from '../../../../domain/ordersView.js';
 
 const props = defineProps({ totals: { type: Object, required: true }, year: { type: Number, required: true } });
 const { t } = useI18n();
-const money = (cents) => formatMoney(cents, intlLocale());
 const table = computed(() => totalsTable(props.totals.byCountryAndType));
-const threshold = computed(() => money(props.totals.euDigitalThresholdCents));
+const threshold = computed(() => formatMoney(props.totals.euDigitalThresholdCents));
 const meters = computed(() => ['digital', 'lessons'].map((key) => {
     const cents = key === 'digital' ? props.totals.euConsumerDigitalCrossBorderCents : props.totals.euConsumerOnlineLessonsCents;
     const progress = thresholdProgress(cents, props.totals.euDigitalThresholdCents);
@@ -32,15 +31,15 @@ const meters = computed(() => ['digital', 'lessons'].map((key) => {
                 <tbody>
                     <tr v-for="row in table.rows" :key="row.country">
                         <th scope="row">{{ row.country }}</th>
-                        <td v-for="type in table.types" :key="type" class="totals__num tabular">{{ money(row.cells[type] ?? 0) }}</td>
-                        <td class="totals__num tabular">{{ money(row.total) }}</td>
+                        <td v-for="type in table.types" :key="type" class="totals__num tabular">{{ formatMoney(row.cells[type] ?? 0) }}</td>
+                        <td class="totals__num tabular">{{ formatMoney(row.total) }}</td>
                     </tr>
                 </tbody>
                 <tfoot>
                     <tr>
                         <th scope="row">{{ t('admin.orders.totals.total') }}</th>
-                        <td v-for="type in table.types" :key="type" class="totals__num tabular">{{ money(table.totals[type]) }}</td>
-                        <td class="totals__num tabular">{{ money(table.total) }}</td>
+                        <td v-for="type in table.types" :key="type" class="totals__num tabular">{{ formatMoney(table.totals[type]) }}</td>
+                        <td class="totals__num tabular">{{ formatMoney(table.total) }}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -51,7 +50,7 @@ const meters = computed(() => ['digital', 'lessons'].map((key) => {
                 <div class="totals__fill" :style="{ width: `${meter.percent}%` }" />
             </div>
             <p class="tabular">
-                {{ t('admin.orders.totals.progress', { amount: money(meter.cents), threshold }) }}
+                {{ t('admin.orders.totals.progress', { amount: formatMoney(meter.cents), threshold }) }}
                 <strong v-if="meter.state === 'warning'">{{ t('admin.orders.totals.warning') }}</strong>
                 <strong v-if="meter.state === 'crossed'">{{ t('admin.orders.totals.crossed') }}</strong>
             </p>
