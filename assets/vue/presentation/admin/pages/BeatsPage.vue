@@ -2,14 +2,14 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useBeats } from '../../../application/useBeats.js';
 import BeatsPanel from '../components/beats/BeatsPanel.vue';
 import PageTextsPanel from '../components/beats/PageTextsPanel.vue';
 import TiersPanel from '../components/beats/TiersPanel.vue';
 
 const { t } = useI18n();
 const beats = ref(null);
-await useApi().load('/api/admin/beats', beats);
+await useBeats().load(beats);
 </script>
 
 <template>

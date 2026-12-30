@@ -4,13 +4,13 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useBeats } from '../../../../application/useBeats.js';
 import { useToast } from '../../../../application/useToast.js';
-import { pageForm, pagePayload } from '../../../../domain/beatsForm.js';
+import { pageForm } from '../../../../domain/beatsForm.js';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { savePage } = useBeats();
 const toast = useToast();
 const form = reactive(pageForm(props.page));
 const errors = ref({});
@@ -25,7 +25,7 @@ async function save() {
     saving.value = true;
     await toast.attempt(async () => {
         try {
-            await api.put('/api/admin/beats/page', pagePayload(form));
+            await savePage(form);
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
