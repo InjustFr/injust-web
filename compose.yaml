@@ -24,7 +24,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@database:5432/${POSTGRES_DB:-app}?serverVersion=18&charset=utf8
       CADDY_SERVER_EXTRA_DIRECTIVES: 'header /build/* Cache-Control "no-cache"'
     volumes:
-      - ./:/app
+      - ${APP_SOURCE:-./}:/app
     ports:
       - "${HTTP_PORT:-8098}:80"
 
@@ -35,7 +35,7 @@ services:
     environment:
       VITE_DEV_PORT: ${VITE_DEV_PORT:-5178}
     volumes:
-      - ./:/app
+      - ${APP_SOURCE:-./}:/app
     ports:
       - "127.0.0.1:${VITE_DEV_PORT:-5178}:5178"
 
@@ -47,7 +47,7 @@ services:
       BASE_URL: http://php-e2e
       CI: ${CI:-}
     volumes:
-      - ./:/app
+      - ${APP_SOURCE:-./}:/app
     depends_on:
       - php-e2e
       - oidc
@@ -78,7 +78,8 @@ services:
       ASSETS_DIR: ${E2E_ASSETS_DIR:-build-e2e}
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@database:5432/app_e2e?serverVersion=18&charset=utf8
     volumes:
-      - ./:/app
+      - ${APP_SOURCE:-./}:/app
+      - app_source:/mnt/app_source:ro
       - e2e_cache:/app/var/cache
 
   oidc:
@@ -95,12 +96,13 @@ services:
 
   database:
     image: postgres:18-alpine
+    command: postgres -c fsync=${POSTGRES_FSYNC:-on}
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
       POSTGRES_USER: ${POSTGRES_USER:-app}
     healthcheck:
-      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -114,3 +116,4 @@ services:
 volumes:
   database_data:
   e2e_cache:
+  app_source:

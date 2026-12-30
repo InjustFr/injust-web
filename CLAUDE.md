@@ -29,7 +29,7 @@ make migration       # generate a migration from mapping changes
 make test            # PHPUnit; TEST_TOKEN=n uses its own database app_testn, cache var/cache/testn and share dir var/share/testn (parallel agents never share one)
 make test-js / phpstan / deptrac / depcruise / cs / cs-fix / audit   # keep all at 0
 make check           # while you code: style, types and related tests of what the branch changed; needs the stack of its checkout
-make gate            # before the pull request: what the branch changed, in full, on a stack of its own that it removes; the pre-commit hook runs it
+make gate            # before the pull request: what the branch changed, on a copy of the checkout and a stack of its own that it removes; fixes the style; the pre-commit hook runs it
 make e2e             # Playwright against php-e2e (APP_ENV=test)
 make qa              # on demand: every check and every browser spec; needs the stack (make up sets core.hooksPath)
 make ci              # full suite from a fresh checkout
@@ -37,6 +37,8 @@ make deploy          # run the image CI published to Docker Hub for the release 
 ```
 
 `check` and `gate` compare the branch with `origin/main`, uncommitted and new files included; `BASE=<commit>` changes the base. On the pull request, CI picks its jobs from the changed files (`bin/ci_plan.py`) and runs every lint, test and browser job when a file is unknown to it.
+
+`make gate` installs from the lock files what is missing or stale, fixes the style of the changed files (the commit hook then refuses a staged file that is not formatted: `git add` it and commit again), and runs on a copy of the checkout: the house rules; Deptrac and PHPStan for a PHP change; PHPUnit on the tests of the changed contexts and classes, with CRAP and mutants for a change of `src/`; Vitest on the related tests; `depcruise`, `crap-js` and `mutation-js` for a front-end change; the audits for a lock file; the changed browser specs, those that import a changed support file, and the layout and focus specs for a page or a style. CI runs the rest. A new file of `src/` needs a `git add` before the mutants run. A context of `src/` whose tests are under another name is listed in `gate.testedBy` of `rules.json`.
 
 In a git worktree beside the dev stack, start a stack for `make check` that takes none of its ports: `HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 make ci-build ci-warmup`.
 
