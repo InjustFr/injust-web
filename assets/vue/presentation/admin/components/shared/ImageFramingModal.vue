@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FocusPicker from '../../../ui/FocusPicker.vue';
-import { useImageFocus } from '../../../../composables/useImageFraming.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { CENTER } from '../../../../shared/focusPoint.js';
-import { SLOTS } from '../../../../shared/imageFraming.js';
-import { imageUrl } from '../../../../admin/settingsForm.js';
+import { useImageFocus } from '../../../../application/useImageFraming.js';
+import { useToast } from '../../../../application/useToast.js';
+import { CENTER } from '../../../../domain/focusPoint.js';
+import { SLOTS } from '../../../../domain/imageFraming.js';
+import { imageUrl } from '../../../../domain/imageUrl.js';
 
 const props = defineProps({
     imageId: { type: String, default: null },

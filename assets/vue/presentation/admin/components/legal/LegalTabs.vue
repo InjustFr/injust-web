@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { LEGAL_KINDS } from '../../../../admin/settingsForm.js';
+import { LEGAL_KINDS } from '../../../../domain/settingsForm.js';
 
 const { t } = useI18n();
 const kind = defineModel({ type: String, required: true });

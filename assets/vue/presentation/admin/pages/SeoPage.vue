@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useApi } from '../../../composables/useApi.js';
+import { useApi } from '../../../infrastructure/useApi.js';
 import SeoCard from '../components/seo/SeoCard.vue';
 
 const { t } = useI18n();

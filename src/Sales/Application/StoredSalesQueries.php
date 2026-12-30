@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sales\Application;
 
-use App\Lessons\Domain\LessonFormat;
 use App\Sales\Domain\CreditNote;
 use App\Sales\Domain\CreditNoteRepository;
 use App\Sales\Domain\Customer;
@@ -74,7 +73,7 @@ final readonly class StoredSalesQueries implements SalesQueries
             $groups[$key] = new CountryTotal($line->country, $line->productType, $previous->amountCents + $line->amountCents, $previous->count + (int) (self::INVOICE === $line->label));
             $abroad = self::isEuConsumerAbroad($order);
             $digital += $abroad && ProductType::Beat === $order->productType() ? $line->amountCents : 0;
-            $onlineLessons += $abroad && LessonFormat::Online->value === $order->productFormat() ? $line->amountCents : 0;
+            $onlineLessons += $abroad && Order::ONLINE_FORMAT === $order->productFormat() ? $line->amountCents : 0;
         }
         ksort($groups);
 

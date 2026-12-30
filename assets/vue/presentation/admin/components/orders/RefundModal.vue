@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { centsToEuros } from '../../../../admin/forms.js';
-import { REASON_MAX, formatMoney, proRataCents, refundPayload, remainingCents } from '../../../../admin/ordersView.js';
+import { centsToEuros } from '../../../../domain/forms.js';
+import { REASON_MAX, formatMoney, proRataCents, refundPayload, remainingCents } from '../../../../domain/ordersView.js';
 
 const props = defineProps({ order: { type: Object, required: true } });
 const open = defineModel('open', { type: Boolean, required: true });

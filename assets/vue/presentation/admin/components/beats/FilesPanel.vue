@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { FILE_SLOTS } from '../../../../admin/beatsForm.js';
+import { FILE_SLOTS } from '../../../../domain/beatsForm.js';
 import FileSlot from './FileSlot.vue';
 
 defineProps({ beat: { type: Object, required: true } });

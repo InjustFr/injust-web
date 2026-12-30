@@ -163,8 +163,6 @@ deptrac:
       - Lessons.Application
       - Production.Application
       - Settings.Application
-      - Lessons.Domain
-      - Production.Domain
       - Settings.Domain
     Seo.Domain:
       - Shared.Domain

@@ -8,6 +8,7 @@ use App\Identity\Presentation\Web\Security\SecurityHeaders;
 use App\Lessons\Application\LessonsQueries;
 use App\Production\Application\ProductionQueries;
 use App\Sales\Application\CheckoutProducts;
+use App\Sales\Application\ProductTypeSettings;
 use App\Sales\Domain\ProductType;
 use App\Sales\Domain\Purchasable;
 use App\Settings\Application\LegalDocumentView;
@@ -47,13 +48,13 @@ final readonly class CheckoutController
             : [...$this->tierOptions->page($productId, $locale), 'licence' => $this->legal(LegalKind::Licence)];
 
         $response = $this->page->render('site/checkout.html.twig', [
-            'section' => $productType->section(),
+            'section' => ProductTypeSettings::sectionOf($productType),
             'product' => $product,
             'price' => $this->prices->format($product->price->cents, $locale),
             'lesson' => ProductType::Lesson === $productType ? $this->lessons->offer($productId) : null,
             'service' => ProductType::Production === $productType ? $this->production->service($productId) : null,
             'tier' => $product->beat,
-            'cgv' => $this->legal($productType->cgvKind()),
+            'cgv' => $this->legal(ProductTypeSettings::termsOf($productType)),
             ...$licence,
         ]);
         $response->headers->set('X-Robots-Tag', SecurityHeaders::NOINDEX);
@@ -73,7 +74,7 @@ final readonly class CheckoutController
     private function sellable(ProductType $type, string $id, string $locale, string $tierId): Purchasable
     {
         $settings = $this->settings->current();
-        $product = $settings->onlineCheckout && $settings->isEnabled($type->section()) ? $this->products->find($type, $id, $locale, $tierId) : null;
+        $product = $settings->onlineCheckout && $settings->isEnabled(ProductTypeSettings::sectionOf($type)) ? $this->products->find($type, $id, $locale, $tierId) : null;
 
         return $product ?? throw new NotFoundHttpException();
     }

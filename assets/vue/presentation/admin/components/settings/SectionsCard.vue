@@ -2,9 +2,10 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { checkoutBlocked } from '../../../../admin/settingsForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { errorText } from '../../../../application/errorText.js';
+import { useToast } from '../../../../application/useToast.js';
+import { checkoutBlocked } from '../../../../domain/settingsForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const SECTIONS = ['lessons', 'production', 'beats'];
@@ -24,7 +25,7 @@ async function switchCheckout(enabled) {
     try {
         await api.put('/api/admin/settings/checkout', { enabled });
     } catch (error) {
-        checkoutError.value = error.message;
+        checkoutError.value = errorText(error);
     }
 }
 </script>

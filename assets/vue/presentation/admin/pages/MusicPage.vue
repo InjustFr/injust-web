@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
+import { useApi } from '../../../infrastructure/useApi.js';
 import LinksPanel from '../components/music/LinksPanel.vue';
 import ReleasesPanel from '../components/music/ReleasesPanel.vue';
 import TextsPanel from '../components/music/TextsPanel.vue';

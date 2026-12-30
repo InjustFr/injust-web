@@ -5,9 +5,7 @@ import {
     generalPayload,
     identityForm,
     identityPayload,
-    imageUrl,
     identityErrors,
-    imageUpload,
     formatDay,
     isSirenValid,
     legalDraft,
@@ -73,9 +71,7 @@ test('checkout is blocked while the identity is incomplete, unless already on', 
     expect(checkoutBlocked({ onlineCheckout: true, legal: { complete: false } })).toBe(false);
 });
 
-test('image url and public legal paths per locale', () => {
-    expect(imageUrl(null)).toBeNull();
-    expect(imageUrl('01ABC')).toBe('/media/images/01ABC.webp');
+test('public legal paths per locale', () => {
     expect(legalPublicPath('mentions', 'en')).toBe('/legal/mentions');
     expect(legalPublicPath('cgv-lessons', 'fr')).toBe('/fr/legal/cgv-lessons');
     expect(LEGAL_KINDS).toEqual(['mentions', 'privacy', 'cgv-lessons', 'cgv-production', 'cgv-beats', 'licence']);
@@ -95,14 +91,6 @@ test('the identity form flags a SIREN that fails the checksum, and accepts an em
     expect(identityErrors({ siren: ' 732829321 ' })).toEqual({ siren: 'admin.settings.identity.sirenInvalid' });
     expect(identityErrors({ siren: '732 829 320' })).toEqual({});
     expect(identityErrors({ siren: '  ' })).toEqual({});
-});
-
-test('an image upload sends the first picked file as multipart field file', () => {
-    const file = new Blob(['png']);
-    const body = imageUpload([file]);
-    expect(body.get('file')).toBeInstanceOf(Blob);
-    expect(body.getAll('file')).toHaveLength(1);
-    expect(imageUpload([])).toBeNull();
 });
 
 test('a day is formatted for the given locale', () => {

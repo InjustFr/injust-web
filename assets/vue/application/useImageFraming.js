@@ -1,11 +1,10 @@
 import { reactive } from 'vue';
-import { SLOTS, needsFraming } from '../shared/imageFraming.js';
-import { objectPosition } from '../shared/focusPoint.js';
-import { useApi } from './useApi.js';
+import { SLOTS, needsFraming } from '../domain/imageFraming.js';
+import { objectPosition } from '../domain/focusPoint.js';
+import { listFocuses, readFocus, saveFocus } from '../infrastructure/api/images.js';
 
 const focuses = reactive({});
 let listed = false;
-const focusUrl = (id) => `/api/admin/images/${id}/focus`;
 
 function remember({ id, x, y }) {
     focuses[id] = { x, y };
@@ -26,18 +25,17 @@ export function imageRatio(url) {
 }
 
 export function useImageFocus() {
-    const api = useApi();
     return {
         position(id) {
             if (!id) return undefined;
             if (!listed) {
                 listed = true;
-                api.get('/api/admin/images/focus').then(list, () => {});
+                listFocuses().then(list, () => {});
             }
             return focuses[id] ? objectPosition(focuses[id]) : undefined;
         },
-        load: async (id) => remember(await api.get(focusUrl(id))),
-        save: async (id, focus) => remember(await api.put(focusUrl(id), focus)),
+        load: async (id) => remember(await readFocus(id)),
+        save: async (id, focus) => remember(await saveFocus(id, focus)),
     };
 }
 

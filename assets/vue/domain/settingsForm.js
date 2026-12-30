@@ -41,10 +41,6 @@ export function checkoutBlocked(settings) {
     return !settings.onlineCheckout && !settings.legal.complete;
 }
 
-export function imageUrl(ulid) {
-    return ulid ? `/media/images/${ulid}.webp` : null;
-}
-
 export function legalPublicPath(kind, locale) {
     return `${locale === 'fr' ? '/fr' : ''}/legal/${kind}`;
 }
@@ -65,13 +61,6 @@ export function identityErrors(form) {
         ...(siren === '' || isSirenValid(siren) ? {} : { siren: 'admin.settings.identity.sirenInvalid' }),
         ...(vat === '' || /^[A-Z]{2}[A-Z0-9]{2,12}$/.test(vat) ? {} : { vatNumber: 'admin.settings.identity.vatNumberInvalid' }),
     };
-}
-
-export function imageUpload(files) {
-    if (files.length === 0) return null;
-    const body = new FormData();
-    body.append('file', files[0]);
-    return body;
 }
 
 export function formatDay(iso, intl) {

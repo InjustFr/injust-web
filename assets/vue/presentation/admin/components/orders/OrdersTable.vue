@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconButton from '../../../ui/IconButton.vue';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { displayStatus, formatMoney, hasConflict } from '../../../../admin/ordersView.js';
+import { displayStatus, formatMoney, hasConflict } from '../../../../domain/ordersView.js';
 import OrderDetail from './OrderDetail.vue';
 
 defineProps({ orders: { type: Array, required: true } });
