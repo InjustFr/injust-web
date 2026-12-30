@@ -29,6 +29,13 @@ final class DocumentExamples
         return new LegalIdentity('Louis Injust', 'EI', '443061841', "1 rue du Son\n75000 Paris", 'louis@injust.test', '+33600000000', 'Louis Injust', 'Médiateur Test', 'https://mediator.test', 'OVH SAS', 'Roubaix', '+33972101007', $vatNumber);
     }
 
+    public static function seller(string $vatNumber = ''): Seller
+    {
+        $identity = self::identity($vatNumber);
+
+        return new Seller($identity->name, $identity->businessForm, $identity->siren, $identity->address, $identity->email, $identity->phone, $identity->vatNumber);
+    }
+
     public static function settings(?string $bookingUrl = null, string $contactEmail = 'hello@injust.test', string $vatNumber = ''): SettingsView
     {
         $settings = Settings::initial();
@@ -96,7 +103,7 @@ final class DocumentExamples
 
     public static function invoiceOf(Order $order, string $number = '2026-0007'): Invoice
     {
-        return Invoice::issue($number, $order, Seller::of(self::identity()), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00'));
+        return Invoice::issue($number, $order, self::seller(), VatMentions::defaults(), new \DateTimeImmutable('2026-11-10 10:06:00'));
     }
 
     public static function orderView(Order $order): OrderView

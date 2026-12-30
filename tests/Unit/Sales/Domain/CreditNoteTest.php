@@ -7,7 +7,6 @@ namespace App\Tests\Unit\Sales\Domain;
 use App\Sales\Domain\CreditNote;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\InvoiceLine;
-use App\Sales\Domain\Seller;
 use App\Shared\Domain\Price;
 use App\Shared\Domain\VatMentions;
 use App\Tests\Support\Sales\DocumentExamples;
@@ -20,7 +19,7 @@ final class CreditNoteTest extends TestCase
     {
         $customer = SalesExamples::customer('DE', 'DE123456789', 'Riot GmbH');
         $order = SalesExamples::paid(SalesExamples::lesson(4500), $customer, '2026-11-10 10:05:00 UTC');
-        $invoice = Invoice::issue('2026-0001', $order, Seller::of(DocumentExamples::identity()), new VatMentions('Franchise', 'Autoliquidation', 'Hors UE'), new \DateTimeImmutable('2026-11-10 10:06:00 UTC'));
+        $invoice = Invoice::issue('2026-0001', $order, DocumentExamples::seller(), new VatMentions('Franchise', 'Autoliquidation', 'Hors UE'), new \DateTimeImmutable('2026-11-10 10:06:00 UTC'));
 
         $note = CreditNote::issue('2026-0002', $invoice, 1500, 're_1', ' Late cancellation ', new \DateTimeImmutable('2026-11-12 09:00:00 UTC'));
 

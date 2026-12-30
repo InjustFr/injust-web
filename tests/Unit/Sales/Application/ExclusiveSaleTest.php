@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Sales\Application;
 
+use App\Beats\Application\SellBeat\SellBeatHandler;
 use App\Beats\Domain\Beat;
 use App\Beats\Domain\BeatDetails;
 use App\Beats\Domain\MusicalKey;
 use App\Sales\Application\ConfirmPayment\ConfirmPayment;
 use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
+use App\Sales\Application\InvoiceIssuer;
 use App\Sales\Domain\Order;
 use App\Sales\Domain\OrderStatus;
+use App\Settings\Application\SettingsView;
 use App\Settings\Domain\LegalIdentity;
 use App\Settings\Domain\Settings;
-use App\Settings\Domain\SettingsRepository;
+use App\Tests\Support\Sales\DocumentExamples;
 use App\Tests\Support\Sales\FakePaymentGateway;
 use App\Tests\Support\Sales\InMemoryBeats;
 use App\Tests\Support\Sales\InMemoryInvoices;
@@ -204,20 +207,17 @@ final class ExclusiveSaleTest extends TestCase
         $transaction = new RecordingTransaction($this->journal);
         $settings = Settings::initial();
         $settings->editLegalIdentity(new LegalIdentity('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000', 'Louis', 'Médiateur', 'https://mediator.test', 'OVH', 'Roubaix', '+33972101007'));
-        $repository = self::createStub(SettingsRepository::class);
-        $repository->method('current')->willReturn($settings);
 
         new ConfirmPaymentHandler(
             $this->orders,
             $this->invoices,
-            $this->sequences,
-            $repository,
+            new InvoiceIssuer($this->sequences, $this->invoices, DocumentExamples::queries(SettingsView::of($settings))),
             $this->gateway,
             $this->mails,
             new MockClock($now),
             $transaction,
             $transaction,
-            $this->beats,
+            new SellBeatHandler($this->beats),
         )(new ConfirmPayment($sessionId));
     }
 }

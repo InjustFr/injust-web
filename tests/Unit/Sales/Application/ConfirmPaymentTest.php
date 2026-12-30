@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Sales\Application;
 
+use App\Beats\Application\SellBeat\SellBeatHandler;
 use App\Sales\Application\ConfirmPayment\ConfirmPayment;
 use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
+use App\Sales\Application\InvoiceIssuer;
 use App\Sales\Domain\Exception\OrderNotFound;
 use App\Sales\Domain\Exception\PaymentMismatch;
 use App\Sales\Domain\InvoiceSequence;
 use App\Sales\Domain\Order;
 use App\Sales\Domain\OrderStatus;
 use App\Sales\Domain\VatCase;
+use App\Settings\Application\SettingsQueries;
+use App\Settings\Application\SettingsView;
 use App\Settings\Domain\LegalIdentity;
 use App\Settings\Domain\Settings;
-use App\Settings\Domain\SettingsRepository;
 use App\Shared\Domain\Exception\NotFound;
 use App\Shared\Domain\LocalizedText;
 use App\Shared\Domain\VatMentions;
+use App\Tests\Support\Sales\DocumentExamples;
 use App\Tests\Support\Sales\FakePaymentGateway;
 use App\Tests\Support\Sales\InMemoryBeats;
 use App\Tests\Support\Sales\InMemoryInvoices;
@@ -168,36 +172,22 @@ final class ConfirmPaymentTest extends TestCase
         new ConfirmPaymentHandler(
             $this->orders,
             $this->invoices,
-            $this->sequences,
-            self::settings(),
+            new InvoiceIssuer($this->sequences, $this->invoices, self::settings()),
             $this->gateway,
             $this->mails,
             new MockClock($now),
             $transaction,
             $transaction,
-            new InMemoryBeats(),
+            new SellBeatHandler(new InMemoryBeats()),
         )(new ConfirmPayment($sessionId));
     }
 
-    private static function settings(): SettingsRepository
+    private static function settings(): SettingsQueries
     {
         $settings = Settings::initial();
         $settings->editLegalIdentity(new LegalIdentity('Louis Injust', 'EI', '443061841', '1 rue du Son', 'louis@injust.test', '+33600000000', 'Louis', 'Médiateur', 'https://mediator.test', 'OVH', 'Roubaix', '+33972101007'));
         $settings->editGeneral('', null, new VatMentions('Franchise', 'Reverse charge', 'Outside the EU'), new LocalizedText(), new LocalizedText(), false, '');
 
-        return new readonly class($settings) implements SettingsRepository {
-            public function __construct(private Settings $settings)
-            {
-            }
-
-            public function current(): Settings
-            {
-                return $this->settings;
-            }
-
-            public function save(Settings $settings): void
-            {
-            }
-        };
+        return DocumentExamples::queries(SettingsView::of($settings));
     }
 }

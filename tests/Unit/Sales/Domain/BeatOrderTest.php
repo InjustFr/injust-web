@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Sales\Domain;
 
-use App\Beats\Domain\Beat;
-use App\Beats\Domain\BeatDetails;
-use App\Beats\Domain\MusicalKey;
 use App\Sales\Application\OrderView;
 use App\Sales\Domain\LicenceSnapshot;
 use App\Sales\Domain\LicensedBeat;
@@ -71,17 +68,6 @@ final class BeatOrderTest extends TestCase
 
         self::assertNull($order->licence());
         self::assertFalse($order->needsConflictNotice());
-    }
-
-    public function testSellingAnotherProductLeavesTheBeatAlone(): void
-    {
-        $beat = Beat::add(new BeatDetails('Riot', 'riot', 90, MusicalKey::AMinor, [], true), 0);
-        $order = SalesExamples::paid(SalesExamples::lesson());
-
-        $order->sell($beat, new \DateTimeImmutable('2026-11-10 10:06:00'));
-
-        self::assertNull($beat->soldExclusivelyAt());
-        self::assertNull($order->exclusiveConflictAt());
     }
 
     public function testAConflictNoticeIsNeededOnceTheConflictIsFlaggedUntilItIsSent(): void

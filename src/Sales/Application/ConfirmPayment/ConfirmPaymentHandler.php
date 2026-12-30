@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 namespace App\Sales\Application\ConfirmPayment;
 
-use App\Beats\Domain\BeatRepository;
+use App\Beats\Application\SellBeat\SellBeat;
+use App\Beats\Application\SellBeat\SellBeatHandler;
+use App\Sales\Application\InvoiceIssuer;
 use App\Sales\Application\InvoiceView;
 use App\Sales\Application\OrderView;
 use App\Sales\Application\PaymentGateway;
 use App\Sales\Application\SalesMails;
 use App\Sales\Domain\Exception\OrderNotFound;
-use App\Sales\Domain\FiscalYear;
-use App\Sales\Domain\Invoice;
 use App\Sales\Domain\InvoiceRepository;
-use App\Sales\Domain\InvoiceSequenceRepository;
 use App\Sales\Domain\Order;
 use App\Sales\Domain\OrderRepository;
-use App\Sales\Domain\Seller;
-use App\Settings\Domain\SettingsRepository;
 use App\Shared\Application\Atomic;
 use App\Shared\Application\Transaction;
 use App\Shared\Domain\Exception\NotFound;
@@ -29,14 +26,13 @@ final readonly class ConfirmPaymentHandler
     public function __construct(
         private OrderRepository $orders,
         private InvoiceRepository $invoices,
-        private InvoiceSequenceRepository $sequences,
-        private SettingsRepository $settings,
+        private InvoiceIssuer $issuer,
         private PaymentGateway $gateway,
         private SalesMails $mails,
         private ClockInterface $clock,
         private Atomic $atomic,
         private Transaction $transaction,
-        private BeatRepository $beats,
+        private SellBeatHandler $sellBeat,
     ) {
     }
 
@@ -53,20 +49,16 @@ final readonly class ConfirmPaymentHandler
         $order = $this->lock($sessionId);
         if ($order->pay($this->gateway->paymentDetails($sessionId))) {
             $now = $this->clock->now();
-            $settings = $this->settings->current();
-            $number = $this->sequences->lock(FiscalYear::of($now))->next();
-            $order->invoiced($number);
-            $this->invoices->add(Invoice::issue($number, $order, Seller::of($settings->legalIdentity()), $settings->vatMentions(), $now));
+            $this->issuer->issue($order, $now);
             $this->sellBeat($order, $now);
         }
     }
 
     private function sellBeat(Order $order, \DateTimeImmutable $now): void
     {
-        $beatId = $order->licence()?->beat->beatId;
-        $beat = null === $beatId ? null : $this->beats->lock(Ulid::fromString($beatId));
-        if (null !== $beat) {
-            $order->sell($beat, $now);
+        $beat = $order->licence()?->beat;
+        if (null !== $beat && ($this->sellBeat)(new SellBeat(Ulid::fromString($beat->beatId), $beat->exclusive, $order->paidAt() ?? $now))) {
+            $order->flagExclusiveConflict($now);
         }
     }
 

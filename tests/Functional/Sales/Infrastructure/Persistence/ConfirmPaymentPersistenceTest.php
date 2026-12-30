@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales\Infrastructure\Persistence;
 
+use App\Beats\Application\SellBeat\SellBeatHandler;
 use App\Beats\Infrastructure\Persistence\Doctrine\DoctrineBeatRepository;
 use App\Sales\Application\ConfirmPayment\ConfirmPayment;
 use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
+use App\Sales\Application\InvoiceIssuer;
 use App\Sales\Domain\Invoice;
 use App\Sales\Domain\InvoiceSequence;
 use App\Sales\Domain\Order;
@@ -14,7 +16,7 @@ use App\Sales\Domain\OrderStatus;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineInvoiceSequenceRepository;
 use App\Sales\Infrastructure\Persistence\Doctrine\DoctrineOrderRepository;
-use App\Settings\Domain\SettingsRepository;
+use App\Settings\Application\SettingsQueries;
 use App\Shared\Infrastructure\Persistence\Doctrine\DoctrineTransaction;
 use App\Tests\Support\Sales\FakePaymentGateway;
 use App\Tests\Support\Sales\RecordingSalesMails;
@@ -40,7 +42,7 @@ final class ConfirmPaymentPersistenceTest extends KernelTestCase
         $mails->failures = 1;
         $confirm = static function (EntityManagerInterface $entityManager) use ($gateway, $mails): void {
             $transaction = new DoctrineTransaction($entityManager);
-            new ConfirmPaymentHandler(new DoctrineOrderRepository($entityManager), new DoctrineInvoiceRepository($entityManager), new DoctrineInvoiceSequenceRepository($entityManager), self::getContainer()->get(SettingsRepository::class), $gateway, $mails, new MockClock('2026-11-10 10:06:00'), $transaction, $transaction, new DoctrineBeatRepository($entityManager))(new ConfirmPayment('cs_db'));
+            new ConfirmPaymentHandler(new DoctrineOrderRepository($entityManager), new DoctrineInvoiceRepository($entityManager), new InvoiceIssuer(new DoctrineInvoiceSequenceRepository($entityManager), new DoctrineInvoiceRepository($entityManager), self::getContainer()->get(SettingsQueries::class)), $gateway, $mails, new MockClock('2026-11-10 10:06:00'), $transaction, $transaction, new SellBeatHandler(new DoctrineBeatRepository($entityManager)))(new ConfirmPayment('cs_db'));
         };
 
         try {
