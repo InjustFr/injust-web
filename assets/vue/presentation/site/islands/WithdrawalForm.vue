@@ -1,7 +1,7 @@
 <script setup>
 import { ArrowLeft, Check } from '@lucide/vue';
 import { nextTick, reactive, ref } from 'vue';
-import { calendarDay, fill, LIMITS, money, parisDate, parisTime, previewPayload, settle, validate, withdrawalPayload } from '../../../site/withdrawalForm.js';
+import { calendarDay, fill, LIMITS, money, parisDate, parisTime, previewPayload, settle, validate, withdrawalPayload } from '../../../domain/withdrawalForm.js';
 
 const props = defineProps({
     previewEndpoint: { type: String, required: true },

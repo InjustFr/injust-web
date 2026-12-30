@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
+import { useApi } from '../../../infrastructure/useApi.js';
 import PageTextsPanel from '../components/production/PageTextsPanel.vue';
 import PortfolioPanel from '../components/production/PortfolioPanel.vue';
 import ServicesPanel from '../components/production/ServicesPanel.vue';

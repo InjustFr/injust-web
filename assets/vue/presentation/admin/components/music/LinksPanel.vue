@@ -8,10 +8,10 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { moveId } from '../../../../admin/forms.js';
-import { NETWORKS } from '../../../../admin/musicForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { moveId } from '../../../../domain/forms.js';
+import { NETWORKS } from '../../../../domain/musicForm.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 
 const props = defineProps({ links: { type: Array, required: true } });

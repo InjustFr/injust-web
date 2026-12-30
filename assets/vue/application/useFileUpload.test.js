@@ -3,6 +3,7 @@ vi.hoisted(() => {
     globalThis.document = { body: { dataset: {} }, getElementById: () => null, createElement: () => ({}) };
 });
 
+import { i18n } from '../i18n/index.js';
 import { useFileUpload } from './useFileUpload.js';
 
 class FakeXhr {
@@ -76,6 +77,16 @@ describe('useFileUpload', () => {
         expect(onDone).not.toHaveBeenCalled();
     });
 
+    it('shows the common text for an error page and for a lost connection', async () => {
+        for (const lose of [() => FakeXhr.last.respond(502), () => FakeXhr.last.onerror()]) {
+            const { state, start } = upload();
+            const finished = start({});
+            lose();
+            await finished;
+            expect(state.value.error).toBe(i18n.global.t('common.error'));
+        }
+    });
+
     it('cancels', async () => {
         const onDone = vi.fn();
         const { state, start, cancel } = upload(onDone);
@@ -84,6 +95,8 @@ describe('useFileUpload', () => {
         await expect(finished).resolves.toBe(false);
         expect(state.value.status).toBe('cancelled');
         expect(onDone).not.toHaveBeenCalled();
+        start({});
+        expect(state.value.status).toBe('uploading');
     });
 
     it('does nothing when cancelling while idle and refuses a second start while busy', async () => {

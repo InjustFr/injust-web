@@ -1,7 +1,7 @@
 <script setup>
 import { ExternalLink, Lock } from '@lucide/vue';
 import { computed, nextTick, reactive, ref } from 'vue';
-import { checkoutPayload, failure, ready, validEmail } from '../../../site/checkoutForm.js';
+import { checkoutPayload, failure, ready, validEmail } from '../../../domain/checkoutForm.js';
 
 const props = defineProps({
     endpoint: { type: String, required: true },

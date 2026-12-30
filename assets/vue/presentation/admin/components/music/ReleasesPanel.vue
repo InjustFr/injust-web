@@ -7,11 +7,11 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { moveId } from '../../../../admin/forms.js';
-import { imageUrl } from '../../../../admin/settingsForm.js';
-import { useImageFocus } from '../../../../composables/useImageFraming.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { moveId } from '../../../../domain/forms.js';
+import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useImageFocus } from '../../../../application/useImageFraming.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ReleaseModal from './ReleaseModal.vue';
 

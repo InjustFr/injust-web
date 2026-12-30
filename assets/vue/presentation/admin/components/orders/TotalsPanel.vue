@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { formatMoney, thresholdProgress, totalsTable } from '../../../../admin/ordersView.js';
+import { formatMoney, thresholdProgress, totalsTable } from '../../../../domain/ordersView.js';
 
 const props = defineProps({ totals: { type: Object, required: true }, year: { type: Number, required: true } });
 const { t } = useI18n();
