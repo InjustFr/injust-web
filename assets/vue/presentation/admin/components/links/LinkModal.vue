@@ -5,16 +5,16 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useLinks } from '../../../../application/useLinks.js';
 import { useToast } from '../../../../application/useToast.js';
-import { linkForm, linkPayload } from '../../../../domain/linksForm.js';
+import { linkForm } from '../../../../domain/linksForm.js';
 import { NETWORKS } from '../../../../domain/musicForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ link: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
+const { save: saveLink } = useLinks();
 const toast = useToast();
 const form = reactive(linkForm(null));
 const errors = ref({});
@@ -33,8 +33,7 @@ async function save() {
     saving.value = true;
     const done = await toast.attempt(async () => {
         try {
-            const body = linkPayload(form);
-            await (props.link ? api.put(`/api/admin/links/${props.link.id}`, body) : api.post('/api/admin/links', body));
+            await saveLink(props.link, form);
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
