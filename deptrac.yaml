@@ -84,8 +84,17 @@ deptrac:
           value: src/Seo/Application/.*
     - name: Settings.Domain
       collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: src/Settings/Domain/.*
+          must_not:
+            - type: directory
+              value: src/Settings/Domain/(LegalKind|Section)\.php
+    - name: Settings.Enums
+      collectors:
         - type: directory
-          value: src/Settings/Domain/.*
+          value: src/Settings/Domain/(LegalKind|Section)\.php
     - name: Settings.Application
       collectors:
         - type: directory
@@ -154,7 +163,6 @@ deptrac:
       - Shared.Application
     Sales.Domain:
       - Shared.Domain
-      - Settings.Domain
     Sales.Application:
       - Sales.Domain
       - Shared.Domain
@@ -163,7 +171,7 @@ deptrac:
       - Lessons.Application
       - Production.Application
       - Settings.Application
-      - Settings.Domain
+      - Settings.Enums
     Seo.Domain:
       - Shared.Domain
     Seo.Application:
@@ -172,8 +180,12 @@ deptrac:
       - Shared.Application
     Settings.Domain:
       - Shared.Domain
+      - Settings.Enums
+    Settings.Enums:
+      - Shared.Domain
     Settings.Application:
       - Settings.Domain
+      - Settings.Enums
       - Shared.Domain
       - Shared.Application
     Infrastructure:
@@ -196,6 +208,7 @@ deptrac:
       - Seo.Domain
       - Seo.Application
       - Settings.Domain
+      - Settings.Enums
       - Settings.Application
       - Shared.Domain
       - Shared.Application
@@ -219,6 +232,7 @@ deptrac:
       - Seo.Domain
       - Seo.Application
       - Settings.Domain
+      - Settings.Enums
       - Settings.Application
       - Shared.Domain
       - Shared.Application
