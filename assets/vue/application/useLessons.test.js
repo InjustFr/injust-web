@@ -15,6 +15,7 @@ it('counts two quick moves of an offer', async () => {
         ref.value = { offers: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
     });
     api.put.mockImplementation(async (url, { ids }) => {
+        await new Promise((resolve) => setTimeout(resolve));
         target.value = { offers: ids.map((id) => ({ id })) };
     });
     const { load, moveOffer } = useLessons();
