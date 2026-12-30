@@ -135,7 +135,7 @@ def image_id(name):
 
 def surroundings(base, image):
     start = git("merge-base", base, "HEAD")[0]
-    return lambda name: [image, date.today().isoformat()] + [start] * (name in ("rules", "mutants"))
+    return lambda name: [image, date.today().isoformat()] + [start] * (name in ("crap-js", "mutation-js", "rules", "mutants"))
 
 
 def left_to_run(planned, prints, passed):
