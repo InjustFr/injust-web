@@ -3,10 +3,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
 import { useImageFraming } from '../../../../application/useImageFraming.js';
+import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
-import { imageUpload } from '../../../../infrastructure/api/images.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
@@ -17,22 +16,22 @@ const SLOTS = [
 
 defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { imageBody, uploadImage, removeImage } = useSettings();
 const toast = useToast();
 const framing = useImageFraming('hero', imageUrl);
 
 function upload({ name, field, framed }, event) {
-    const body = imageUpload(event.target.files);
+    const body = imageBody(event.target.files);
     event.target.value = '';
     if (!body) return;
     toast.attempt(async () => {
-        const settings = await api.post(`/api/admin/settings/images/${name}`, body);
+        const settings = await uploadImage(name, body);
         if (framed) framing.uploaded(settings[field]);
     }, t('admin.settings.saved'));
 }
 
 function remove(slot) {
-    toast.attempt(() => api.del(`/api/admin/settings/images/${slot}`), t('admin.settings.saved'));
+    toast.attempt(() => removeImage(slot), t('admin.settings.saved'));
 }
 </script>
 

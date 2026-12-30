@@ -8,28 +8,27 @@ import EmptyState from '../../ui/EmptyState.vue';
 import IconButton from '../../ui/IconButton.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useLinks } from '../../../application/useLinks.js';
 import { useToast } from '../../../application/useToast.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import LinkModal from '../components/links/LinkModal.vue';
 import PublicUrl from '../components/links/PublicUrl.vue';
 import OrderButtons from '../components/shared/OrderButtons.vue';
-import { hostOf, linkPayload } from '../../../domain/linksForm.js';
-import { moveId } from '../../../domain/forms.js';
+import { hostOf } from '../../../domain/linksForm.js';
 
 const { t, locale } = useI18n();
-const api = useApi();
+const { load, change, move, remove: removeLink } = useLinks();
 const toast = useToast();
 const links = ref([]);
 const editing = ref(null);
 const modal = ref(false);
-await api.load('/api/admin/links', links);
+await load(links);
 
 const name = (link) => link.label[locale.value] || link.label.fr || link.label.en;
 const edit = (link) => { editing.value = link; modal.value = true; };
-const patch = (link, changes) => toast.attempt(() => api.put(`/api/admin/links/${link.id}`, linkPayload({ ...link, icon: link.icon ?? '', ...changes })));
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/links/order', { ids: moveId(links.value.map((item) => item.id), id, delta) }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/links/${id}`), t('admin.links.saved'));
+const patch = (link, changes) => toast.attempt(() => change(link, changes));
+const reorder = (id, delta) => toast.attempt(() => move(links.value, id, delta));
+const remove = (id) => toast.attempt(() => removeLink(id), t('admin.links.saved'));
 </script>
 
 <template>
