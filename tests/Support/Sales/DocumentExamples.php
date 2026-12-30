@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\InvoiceView;
-use App\Application\Sales\OrderView;
-use App\Application\Settings\LegalDocumentView;
-use App\Application\Settings\SettingsQueries;
-use App\Application\Settings\SettingsView;
-use App\Domain\Sales\Customer;
-use App\Domain\Sales\Invoice;
-use App\Domain\Sales\Order;
-use App\Domain\Sales\Purchasable;
-use App\Domain\Sales\Seller;
-use App\Domain\Settings\LegalDocument;
-use App\Domain\Settings\LegalIdentity;
-use App\Domain\Settings\LegalKind;
-use App\Domain\Settings\Settings;
-use App\Domain\Settings\VatMentions;
-use App\Domain\Shared\Exception\NotFound;
-use App\Domain\Shared\LocalizedText;
+use App\Sales\Application\InvoiceView;
+use App\Sales\Application\OrderView;
+use App\Sales\Domain\Customer;
+use App\Sales\Domain\Invoice;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\Purchasable;
+use App\Sales\Domain\Seller;
+use App\Settings\Application\LegalDocumentView;
+use App\Settings\Application\SettingsQueries;
+use App\Settings\Application\SettingsView;
+use App\Settings\Domain\LegalDocument;
+use App\Settings\Domain\LegalIdentity;
+use App\Settings\Domain\LegalKind;
+use App\Settings\Domain\Settings;
+use App\Shared\Domain\Exception\NotFound;
+use App\Shared\Domain\LocalizedText;
+use App\Shared\Domain\VatMentions;
 
 final class DocumentExamples
 {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Fixtures;
 
-use App\Application\Music\MusicQueries;
 use App\Fixtures\AppFixtures;
+use App\Music\Application\MusicQueries;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Clock;

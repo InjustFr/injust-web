@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Payments;
 
-use App\Infrastructure\Payments\StripeObject;
-use App\Presentation\Web\Webhooks\StripeSignature;
+use App\Sales\Infrastructure\Payments\StripeObject;
+use App\Sales\Presentation\Web\Webhooks\StripeSignature;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpClient\DecoratorTrait;

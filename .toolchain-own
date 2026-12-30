@@ -1,3 +1,4 @@
 bin/check.py
 bin/ci_plan.py
 .github/workflows/pr.yml
+deptrac.yaml

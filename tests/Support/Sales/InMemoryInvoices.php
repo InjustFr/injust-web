@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Domain\Sales\Invoice;
-use App\Domain\Sales\InvoiceRepository;
+use App\Sales\Domain\Invoice;
+use App\Sales\Domain\InvoiceRepository;
 use Symfony\Component\Uid\Ulid;
 
 final class InMemoryInvoices implements InvoiceRepository

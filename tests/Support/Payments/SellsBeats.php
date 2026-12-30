@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Payments;
 
-use App\Application\Shared\PrivateFileStorage;
-use App\Domain\Beats\Beat;
-use App\Domain\Beats\BeatDetails;
-use App\Domain\Beats\BeatFile;
-use App\Domain\Beats\Deliverable;
-use App\Domain\Beats\LicenceTier;
-use App\Domain\Beats\LicenceTierDetails;
-use App\Domain\Beats\MusicalKey;
-use App\Domain\Sales\Order;
-use App\Domain\Shared\LocalizedText;
-use App\Domain\Shared\Price;
+use App\Beats\Domain\Beat;
+use App\Beats\Domain\BeatDetails;
+use App\Beats\Domain\BeatFile;
+use App\Beats\Domain\LicenceTier;
+use App\Beats\Domain\LicenceTierDetails;
+use App\Beats\Domain\MusicalKey;
+use App\Sales\Domain\Order;
+use App\Shared\Application\PrivateFileStorage;
+use App\Shared\Domain\Deliverable;
+use App\Shared\Domain\LocalizedText;
+use App\Shared\Domain\Price;
 use Doctrine\ORM\EntityManagerInterface;
 
 trait SellsBeats

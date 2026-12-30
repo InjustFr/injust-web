@@ -2,7 +2,7 @@
 {% import 'site/_image.html.twig' as media %}
 
 {% set locale = app.request.locale %}
-{% set locales = constant('App\\Presentation\\LocaleListener::LOCALES') %}
+{% set locales = constant('App\\Shared\\Presentation\\LocaleListener::LOCALES') %}
 {% set route = app.request.attributes.get('_route') %}
 {% set params = app.request.attributes.get('_route_params') %}
 {% set alternates = {} %}

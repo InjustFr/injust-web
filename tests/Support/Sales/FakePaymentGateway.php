@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Sales;
 
-use App\Application\Sales\CheckoutRequest;
-use App\Application\Sales\CheckoutSession;
-use App\Application\Sales\PaymentGateway;
-use App\Application\Sales\StripeRefund;
-use App\Domain\Sales\PaymentDetails;
+use App\Sales\Application\CheckoutRequest;
+use App\Sales\Application\CheckoutSession;
+use App\Sales\Application\PaymentGateway;
+use App\Sales\Application\StripeRefund;
+use App\Sales\Domain\PaymentDetails;
 
 final class FakePaymentGateway implements PaymentGateway
 {
