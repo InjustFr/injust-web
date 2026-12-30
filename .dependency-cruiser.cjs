@@ -16,7 +16,6 @@ const packages = '(^|/)node_modules/';
 const testRunner = '(^|/)node_modules/(vitest|@vitest)/';
 
 const componentsUsingInfrastructure = [
-    'components/music/|pages/MusicPage\\.vue$',
     'components/beats/|pages/BeatsPage\\.vue$',
     'components/lessons/|pages/LessonsPage\\.vue$',
     'components/production/|pages/ProductionPage\\.vue$',
