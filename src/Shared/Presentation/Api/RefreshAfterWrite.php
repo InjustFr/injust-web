@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 #[AsEventListener(event: KernelEvents::RESPONSE, priority: -10)]
 final readonly class RefreshAfterWrite
@@ -19,8 +20,10 @@ final readonly class RefreshAfterWrite
 
     private const int MAX_URLS = 12;
 
-    public function __construct(private ApiPreload $preload)
-    {
+    public function __construct(
+        private ApiPreload $preload,
+        private AuthorizationCheckerInterface $authorization,
+    ) {
     }
 
     public function __invoke(ResponseEvent $event): void
@@ -47,7 +50,7 @@ final readonly class RefreshAfterWrite
     {
         $header = $request->headers->get(self::REQUEST_HEADER);
         $urls = null === $header ? null : json_decode($header, true);
-        if (!\is_array($urls)) {
+        if (!\is_array($urls) || !$this->authorization->isGranted('ROLE_USER')) {
             return [];
         }
 
