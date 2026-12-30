@@ -52,7 +52,7 @@ Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`
 
 | Layer | Holds | May use |
 | --- | --- | --- |
-| Domain | Entities, value objects, enums, domain exceptions, repository interfaces | Its own context and `Shared/Domain` |
+| Domain | Entities, value objects, enums, domain exceptions, repository interfaces | Its own Domain and `Shared/Domain` |
 | Application | Use cases, queries, views and ports | Its own Domain and Application, `Shared` Domain and Application, and the links below |
 | Infrastructure | Adapters of the ports: Doctrine, mail, storage, HTTP clients, security | Its own layer, Domain and Application of any context |
 | Presentation | Controllers, payloads, console commands, Twig extensions | Its own layer, Domain and Application of any context |
