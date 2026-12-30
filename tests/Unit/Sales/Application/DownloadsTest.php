@@ -15,6 +15,7 @@ use App\Sales\Application\OrderView;
 use App\Sales\Application\SalesQueries;
 use App\Shared\Application\PrivateFileStorage;
 use App\Shared\Domain\Deliverable;
+use App\Shared\Domain\Exception\NotFound;
 use App\Tests\Support\Sales\SalesExamples;
 use PHPUnit\Framework\TestCase;
 
@@ -48,5 +49,18 @@ final class DownloadsTest extends TestCase
 
         self::assertNull($downloads->file($order, Deliverable::Mp3));
         self::assertNull($downloads->file($order, Deliverable::Wav));
+    }
+
+    public function testAFileMissingFromTheStorageIsNoFile(): void
+    {
+        $beat = Beat::add(new BeatDetails('Riot', 'riot', 90, MusicalKey::AMinor, [], true), 0);
+        $beat->useFile(Deliverable::Mp3, new BeatFile('01JCMP3000000000000000000A', 'a.mp3', 1, 'audio/mpeg'));
+        $beats = self::createStub(BeatRepository::class);
+        $beats->method('find')->willReturn($beat);
+        $storage = self::createStub(PrivateFileStorage::class);
+        $storage->method('path')->willThrowException(new NotFound('file', '01JCMP3000000000000000000A'));
+        $downloads = new Downloads(self::createStub(SalesQueries::class), new BeatStoredFiles($beats), $storage);
+
+        self::assertNull($downloads->file(OrderView::of(SalesExamples::order(SalesExamples::beat())), Deliverable::Mp3));
     }
 }
