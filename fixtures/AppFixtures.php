@@ -57,6 +57,7 @@ use App\Production\Domain\ServiceKind;
 use App\Sales\Application\ConfirmPayment\ConfirmPayment;
 use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
 use App\Sales\Application\OrderView;
+use App\Sales\Application\ProductTypeSettings;
 use App\Sales\Application\RefundOrder\RefundOrder;
 use App\Sales\Application\RefundOrder\RefundOrderHandler;
 use App\Sales\Application\RequestWithdrawal\RequestWithdrawal;
@@ -395,7 +396,7 @@ final class AppFixtures extends Fixture
 
     private function paidOrder(ProductType $type, string $productId, string $email, string $locale, ?string $tierId = null): OrderView
     {
-        $started = ($this->startCheckout)(new StartCheckout($type, $productId, $locale, $email, array_map(static fn (ConsentKind $kind) => $kind->value, $type->requiredConsents()), $this->settings->legalDocument($type->cgvKind())->version, $tierId, null === $tierId ? null : $this->settings->legalDocument(LegalKind::Licence)->version));
+        $started = ($this->startCheckout)(new StartCheckout($type, $productId, $locale, $email, array_map(static fn (ConsentKind $kind) => $kind->value, $type->requiredConsents()), $this->settings->legalDocument(ProductTypeSettings::termsOf($type))->version, $tierId, null === $tierId ? null : $this->settings->legalDocument(LegalKind::Licence)->version));
         $session = basename((string) parse_url($started->url, \PHP_URL_PATH));
         $this->httpClient->request('POST', 'https://api.stripe.com/v1/test_helpers/checkout/sessions/'.$session.'/pay')->getContent();
         ($this->confirmPayment)(new ConfirmPayment($session));

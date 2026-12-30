@@ -31,6 +31,7 @@ use Symfony\Component\Uid\Ulid;
 class Order
 {
     public const array LOCALES = ['fr', 'en'];
+    public const string ONLINE_FORMAT = 'online';
     public const string CURRENCY = 'eur';
     public const string REFERENCE_PREFIX = 'INJ-';
     public const int MAX_LABEL = 255;

@@ -165,8 +165,6 @@ deptrac:
       - Production.Application
       - Settings.Application
       - Beats.Domain
-      - Lessons.Domain
-      - Production.Domain
       - Settings.Domain
     Seo.Domain:
       - Shared.Domain

@@ -28,7 +28,10 @@ use App\Production\Domain\ProductionServiceDetails;
 use App\Production\Domain\ServiceKind;
 use App\Sales\Application\CheckoutProducts;
 use App\Sales\Application\CheckoutRequest;
+use App\Sales\Application\StartCheckout\CheckoutChecks;
+use App\Sales\Application\StartCheckout\CheckoutConsents;
 use App\Sales\Application\StartCheckout\CheckoutStarted;
+use App\Sales\Application\StartCheckout\DocumentSnapshot;
 use App\Sales\Application\StartCheckout\StartCheckout;
 use App\Sales\Application\StartCheckout\StartCheckoutHandler;
 use App\Sales\Domain\Consent;
@@ -53,6 +56,7 @@ use App\Settings\Domain\LegalIdentity;
 use App\Settings\Domain\LegalKind;
 use App\Settings\Domain\Settings;
 use App\Shared\Application\LegalMarkdown;
+use App\Shared\Application\Transaction;
 use App\Shared\Domain\Deliverable;
 use App\Shared\Domain\LocalizedText;
 use App\Shared\Domain\Price;
@@ -262,6 +266,47 @@ final class StartCheckoutTest extends TestCase
         self::assertSame(['commit', 'commit'], $this->journal->entries);
     }
 
+    public function testTheOrderIsSavedBeforeThePaymentPageAndAgainWithItsSession(): void
+    {
+        $this->gateway->onStart = fn () => $this->journal->write('payment page');
+        $transaction = self::createStub(Transaction::class);
+        $transaction->method('commit')->willReturnCallback(fn () => $this->journal->write('save '.($this->onlyOrder()->checkoutSessionId() ?? 'without session')));
+
+        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), $transaction);
+
+        self::assertSame(['save without session', 'payment page', 'save cs_1'], $this->journal->entries);
+    }
+
+    public function testAClosedCheckoutIsReportedBeforeAClosedSection(): void
+    {
+        $this->settings->disableOnlineCheckout();
+        $this->settings->switchSections(false, true, true);
+
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), new CheckoutClosed());
+    }
+
+    public function testAClosedSectionIsReportedBeforeAnUnavailableProduct(): void
+    {
+        $this->settings->switchSections(false, true, true);
+
+        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 3), new SectionClosed());
+    }
+
+    public function testAnUnavailableProductIsReportedBeforeChangedTerms(): void
+    {
+        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 2), new ProductUnavailable());
+    }
+
+    public function testChangedTermsAreReportedBeforeAChangedLicence(): void
+    {
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 4, $this->tier->id, 1), new TermsChanged());
+    }
+
+    public function testAChangedLicenceIsReportedBeforeAMissingConsent(): void
+    {
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', [], 5, $this->tier->id, 1), new LicenceChanged());
+    }
+
     private function refused(StartCheckout $command, \Throwable $expected): void
     {
         try {
@@ -276,7 +321,7 @@ final class StartCheckoutTest extends TestCase
         self::assertSame([], $this->journal->entries);
     }
 
-    private function start(StartCheckout $command): CheckoutStarted
+    private function start(StartCheckout $command, ?Transaction $transaction = null): CheckoutStarted
     {
         $lessons = self::createStub(LessonsQueries::class);
         $lessons->method('offer')->willReturnCallback(fn (string $id): ?LessonOfferView => $id === $this->lesson->id ? $this->lesson : null);
@@ -301,17 +346,16 @@ final class StartCheckoutTest extends TestCase
             return LegalDocumentView::of($document);
         });
 
+        $snapshot = new DocumentSnapshot($settings, new LegalDocumentHtml(new LegalMarkdown()), 'https://injust.test');
+
         return new StartCheckoutHandler(
-            $settings,
-            new CheckoutProducts($lessons, $production, $beats),
-            new FakeConsentTexts(),
+            new CheckoutChecks($settings, new CheckoutProducts($lessons, $production, $beats), $snapshot),
+            new CheckoutConsents(new FakeConsentTexts()),
             new FakeCheckoutUrls(),
             $this->orders,
             $this->gateway,
             new MockClock('2026-11-10 10:00:00'),
-            new RecordingTransaction($this->journal),
-            new LegalDocumentHtml(new LegalMarkdown()),
-            'https://injust.test',
+            $transaction ?? new RecordingTransaction($this->journal),
         )($command);
     }
 
