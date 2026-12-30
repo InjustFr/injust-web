@@ -1,7 +1,7 @@
 <script setup>
 import { ExternalLink, Lock } from '@lucide/vue';
-import { computed, nextTick, reactive, ref } from 'vue';
-import { checkoutPayload, failure, ready, validEmail } from '../../../domain/checkoutForm.js';
+import { nextTick, ref } from 'vue';
+import { useCheckoutForm } from '../../../application/useCheckoutForm.js';
 
 const props = defineProps({
     endpoint: { type: String, required: true },
@@ -12,45 +12,19 @@ const props = defineProps({
     labels: { type: Object, required: true },
 });
 
-const form = reactive({ email: '', consents: [] });
-const emailError = ref('');
-const message = ref('');
-const sending = ref(false);
+const { form, emailError, message, sending, complete, checkEmail, submit: order } = useCheckoutForm(props);
 const status = ref(null);
 const email = ref(null);
 
-const complete = computed(() => ready(form, props.product.productType));
-
-function checkEmail() {
-    emailError.value = form.email.trim() === '' || validEmail(form.email) ? '' : props.labels.emailInvalid;
-}
-
 async function submit() {
-    if (!complete.value || sending.value) {
+    const url = await order();
+    if (url === null) {
         return;
     }
-    sending.value = true;
-    emailError.value = '';
-    message.value = '';
-    try {
-        const response = await fetch(props.endpoint, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'Accept-Language': props.product.locale },
-            body: JSON.stringify(checkoutPayload(form, props.product)),
-        });
-        const body = await response.json().catch(() => null);
-        if (response.ok && typeof body?.url === 'string') {
-            window.location.assign(body.url);
-            return;
-        }
-        const result = failure(response.ok ? 0 : response.status, body, props.labels);
-        emailError.value = result.fields.email ?? '';
-        message.value = result.message;
-    } catch {
-        message.value = failure(0, null, props.labels).message;
+    if (url !== '') {
+        window.location.assign(url);
+        return;
     }
-    sending.value = false;
     await nextTick();
     (emailError.value ? email.value : status.value)?.focus();
 }
