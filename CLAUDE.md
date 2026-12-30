@@ -169,10 +169,10 @@ Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`
 
 ## Frontend — `assets/`
 
-- `site.js` → public styles and islands (`vue/site/`).
-- `admin.js` → `vue/admin/AdminShell.vue` + `router.js` → `vue/admin/pages/*`.
-- `auth.js` → `vue/pages/auth/LoginPage.vue`.
-- Shared UI in `vue/components/ui/` (thin Reka UI wrappers, Lucide icons); `composables/` hold the API and state (`useApi`, `useSession`, `useToast`); admin tokens and base styles in `styles/`.
+- `site.js` → public styles and islands (`vue/presentation/site/islands/`, their rules in `vue/site/`).
+- `admin.js` → `vue/presentation/admin/AdminShell.vue` + `router.js` → `vue/presentation/admin/pages/*` (components in `vue/presentation/admin/components/<area>/`, the ones of several areas in `shared/`; rules in `vue/admin/`).
+- `auth.js` → `vue/presentation/auth/LoginPage.vue`.
+- Shared UI in `vue/presentation/ui/` (thin Reka UI wrappers, Lucide icons); `composables/` hold the API and state (`useApi`, `useSession`, `useToast`); admin tokens and base styles in `styles/`.
 - Never hardcode a user-visible string: `vue/i18n/<locale>/*.json`; `vue/i18n/locales.test.js` checks every key exists in both `en` and `fr`.
 
 ## Git
