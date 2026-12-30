@@ -289,6 +289,25 @@
     .beat-filter-tags { flex: 1 1 0; }
     .beat-col-play, .beat-cell-play { width: 4rem; }
     .beat-cell-tags { width: 15rem; }
+    .beat-title::after { content: ''; display: block; width: 12rem; }
+    .beat-tags { min-width: 9rem; }
+    .beat-tags li { white-space: normal; overflow-wrap: anywhere; }
+    .beat-price { white-space: normal; }
+    .beat-price::after { content: ''; display: block; width: 6rem; }
+    .beat-progress progress { width: 0; }
+}
+
+@media (min-width: 60rem) and (max-width: 74.99rem) {
+    .beat-table thead th, .beat-row > * { padding-inline: 0.5rem; }
+    .beat-title::after { width: 11rem; }
+    .beat-price { font-size: 0.875rem; }
+    .beat-action .button { padding-inline: 0.5rem; }
+}
+
+@media (min-width: 60rem) and (max-width: 63.99rem) {
+    .beat-table thead th, .beat-row > * { padding-inline: 0.375rem; }
+    .beat-title::after { width: 11.25rem; }
+    .beat-tags { min-width: 8rem; }
 }
 
 .tier-scroll { overflow-x: auto; border: 2px solid var(--steel); }

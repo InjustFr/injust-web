@@ -44,6 +44,40 @@ test('nothing is cut off in an open release and in the licence picker', async ({
     await expectCleanWidths(page, 'the licence picker');
 });
 
+test('a long beat title keeps a readable column on a tablet', async ({ page }) => {
+    await page.goto('/beats');
+    const row = page.locator('.beat-row', { hasText: site.beat.title });
+    const title = row.locator('.beat-title');
+    const keepsItsColumn = async () => {
+        for (const width of [1024, 960, 1440]) {
+            await page.setViewportSize({ width, height: 768 });
+            await expect.poll(async () => (await title.boundingBox()).width, { message: `title column at ${width}px` }).toBeGreaterThanOrEqual(192);
+            await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `sideways scroll at ${width}px` }).toBeLessThanOrEqual(0);
+        }
+    };
+    await keepsItsColumn();
+    await row.getByRole('button', { name: `Play “${site.beat.title}”` }).click();
+    await expect(row.locator('.beat-progress')).toBeVisible();
+    await keepsItsColumn();
+    await expectCleanWidths(page, 'a playing long beat');
+});
+
+test('a long beat does not scroll a French tablet page sideways without online checkout', async ({ page }) => {
+    await signIn(page);
+    const checkout = (enabled) => page.request.put('/api/admin/settings/checkout', { data: { enabled } });
+    expect((await checkout(false)).ok()).toBe(true);
+    try {
+        await page.setViewportSize({ width: 960, height: 768 });
+        await page.goto('/fr/beats');
+        await expect(page.locator('.beat-row', { hasText: site.beat.title })).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        await expect.poll(() => page.locator('.beat-table').evaluate((table) => table.getBoundingClientRect().right - table.parentElement.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
+    } finally {
+        await checkout(true);
+    }
+});
+
 test('nothing is cut off on a contact form for a long offer', async ({ page }) => {
     await expectCleanLayout(page, '/contact');
     await page.goto(`/contact?topic=lessons&offer=${site.lesson.id}`);
