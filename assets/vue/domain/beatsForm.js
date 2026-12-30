@@ -64,8 +64,6 @@ export const pageForm = (page) => ({ intro: pair(page.intro), faq: pair(page.faq
 
 export const pagePayload = (form) => ({ intro: trimmed(form.intro), faq: trimmed(form.faq) });
 
-export const fileUrl = (beatId, slot) => slot === 'preview' ? `/api/admin/beats/${beatId}/preview` : `/api/admin/beats/${beatId}/files/${slot}`;
-
 export const slotFile = (beat, slot) => slot === 'preview' ? beat.preview : beat.files[slot];
 
 export const fileChips = (beat) => FILE_SLOTS.map((slot) => ({ slot, present: slotFile(beat, slot) !== null }));

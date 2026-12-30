@@ -5,23 +5,21 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useFileUpload } from '../../../../application/useFileUpload.js';
+import { useBeatFile } from '../../../../application/useBeatFile.js';
 import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { FILE_ACCEPT, FILE_LIMITS, exceedsLimit, fileUrl, formatSize, slotFile } from '../../../../domain/beatsForm.js';
+import { FILE_ACCEPT, FILE_LIMITS, formatSize, slotFile } from '../../../../domain/beatsForm.js';
+import { audioUrl } from '../../../../domain/audioUrl.js';
 import { isBusy } from '../../../../domain/uploadState.js';
 
 const props = defineProps({ beat: { type: Object, required: true }, kind: { type: String, required: true } });
 const { t } = useI18n();
-const api = useApi();
 const toast = useToast();
 const input = ref(null);
 const over = ref(false);
-const url = computed(() => fileUrl(props.beat.id, props.kind));
 const file = computed(() => slotFile(props.beat, props.kind));
 const size = (bytes) => formatSize(bytes, intlLocale());
-const { state, start, cancel, reset } = useFileUpload(url.value, { onDone: () => api.refreshAll() });
+const { state, send, cancel, reset, remove: deleteFile } = useBeatFile(props.beat.id, props.kind);
 const busy = computed(() => isBusy(state.value));
 
 const warn = (event) => event.preventDefault();
@@ -31,27 +29,17 @@ onBeforeUnmount(() => {
     cancel();
 });
 
-function pick(files) {
-    const chosen = files[0];
-    if (!chosen || busy.value) return;
-    if (exceedsLimit(props.kind, chosen)) {
-        toast.error(t('admin.beats.files.tooLarge', { name: chosen.name, size: size(FILE_LIMITS[props.kind]) }));
-        return;
-    }
-    start(chosen);
-}
-
 function choose(event) {
-    pick(event.target.files);
+    send(event.target.files[0]);
     event.target.value = '';
 }
 
 function drop(event) {
     over.value = false;
-    pick(event.dataTransfer.files);
+    send(event.dataTransfer.files[0]);
 }
 
-const remove = () => toast.attempt(() => api.del(url.value), t('admin.beats.files.removed'));
+const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.removed'));
 </script>
 
 <template>
@@ -67,7 +55,7 @@ const remove = () => toast.attempt(() => api.del(url.value), t('admin.beats.file
             <ConfirmButton v-if="!busy" :label="t('admin.beats.remove')" @confirm="remove" />
         </div>
         <p v-else class="slot__empty">{{ t('admin.beats.files.empty') }}</p>
-        <audio v-if="kind === 'preview' && file" class="slot__audio" controls preload="none" :src="`/media/audio/${file.id}.mp3`" />
+        <audio v-if="kind === 'preview' && file" class="slot__audio" controls preload="none" :src="audioUrl(file.id)" />
 
         <div v-if="busy" class="slot__progress">
             <progress :value="state.percent" max="100" :aria-label="t(`admin.beats.slots.${kind}`)" />

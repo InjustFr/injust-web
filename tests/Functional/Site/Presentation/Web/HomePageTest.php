@@ -229,7 +229,9 @@ final class HomePageTest extends WebTestCase
         $crawler = $client->request('GET', '/fr');
 
         self::assertSame('Fuck the system', $crawler->filter('.hero-tagline')->text());
-        self::assertCount(0, $crawler->filter('#hooks, .hook'));
+        $page = (string) $client->getResponse()->getContent();
+        self::assertStringNotContainsString('Patriarchy needs to come down', $page);
+        self::assertStringNotContainsString('No gods, no bosses', $page);
         $manifesto = $crawler->filter('#manifesto .manifesto-body');
         self::assertSame('refusons', $manifesto->filter('strong')->text());
         self::assertCount(0, $manifesto->filter('script'));
@@ -246,7 +248,7 @@ final class HomePageTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertCount(0, $crawler->filter('#hooks, #releases, #videos, #manifesto, #links'));
+        self::assertCount(0, $crawler->filter('#releases, #videos, #manifesto, #links'));
         self::assertSame('New music on the way', $crawler->filter('.hero-release')->text());
     }
 

@@ -59,7 +59,7 @@ final class BeatFilesApiTest extends WebTestCase
         $stored = self::storedIds($id);
         self::assertCount(3, $stored);
         foreach ([json_encode($beat, \JSON_THROW_ON_ERROR), (string) $client->getResponse()->getContent()] as $json) {
-            self::assertStringNotContainsString((string) self::$kernel?->getShareDir(), $json);
+            self::assertStringNotContainsString((string) self::$kernel?->getShareDir(), str_replace('\\/', '/', $json));
             self::assertStringNotContainsString('private', $json);
             foreach ($stored as $file) {
                 self::assertStringNotContainsString($file, $json);

@@ -48,7 +48,8 @@ final class ConfirmPaymentPersistenceTest extends KernelTestCase
         try {
             $confirm($entityManager);
             self::fail('The mail failure was swallowed.');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $failure) {
+            self::assertSame('SMTP is down.', $failure->getMessage());
         }
         self::assertFalse($entityManager->isOpen());
         $entityManager = self::getContainer()->get(ManagerRegistry::class)->resetManager();
