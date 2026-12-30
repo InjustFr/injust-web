@@ -6,19 +6,18 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useBeats } from '../../../../application/useBeats.js';
 import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
 import { useToast } from '../../../../application/useToast.js';
-import { imageUpload } from '../../../../infrastructure/api/images.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
-import { KEYS, beatForm, beatPayload, keyLabel } from '../../../../domain/beatsForm.js';
+import { KEYS, beatForm, keyLabel } from '../../../../domain/beatsForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ beat: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
+const { save: saveBeat, coverBody, uploadCover, removeCover: deleteCover } = useBeats();
 const toast = useToast();
 const framing = useImageFraming('cover', imageUrl);
 const focus = useImageFocus();
@@ -38,8 +37,7 @@ async function save() {
     saving.value = true;
     const done = await toast.attempt(async () => {
         try {
-            const body = beatPayload(form);
-            await (props.beat ? api.put(`/api/admin/beats/${props.beat.id}`, body) : api.post('/api/admin/beats', body));
+            await saveBeat(props.beat, form);
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
@@ -50,12 +48,12 @@ async function save() {
 }
 
 function upload(event) {
-    const body = imageUpload(event.target.files);
+    const body = coverBody(event.target.files);
     event.target.value = '';
-    if (body) toast.attempt(async () => framing.uploaded((await api.post(`/api/admin/beats/${props.beat.id}/cover`, body)).cover), t('admin.beats.saved'));
+    if (body) toast.attempt(async () => framing.uploaded((await uploadCover(props.beat.id, body)).cover), t('admin.beats.saved'));
 }
 
-const removeCover = () => toast.attempt(() => api.del(`/api/admin/beats/${props.beat.id}/cover`), t('admin.beats.saved'));
+const removeCover = () => toast.attempt(() => deleteCover(props.beat.id), t('admin.beats.saved'));
 </script>
 
 <template>

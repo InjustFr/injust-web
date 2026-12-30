@@ -8,27 +8,26 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useBeats } from '../../../../application/useBeats.js';
 import { useToast } from '../../../../application/useToast.js';
-import { moveId } from '../../../../domain/forms.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import { useImageFocus } from '../../../../application/useImageFraming.js';
-import { beatForm, beatPayload, fileChips, keyLabel } from '../../../../domain/beatsForm.js';
+import { fileChips, keyLabel } from '../../../../domain/beatsForm.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import BeatModal from './BeatModal.vue';
 import FilesPanel from './FilesPanel.vue';
 
 const props = defineProps({ beats: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const beatActions = useBeats();
 const toast = useToast();
 const focus = useImageFocus();
 const editing = ref(null);
 const open = ref(false);
 const expanded = ref(new Set());
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/beats/order', { ids: moveId(props.beats.map((beat) => beat.id), id, delta) }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/beats/${id}`), t('admin.beats.saved'));
-const show = (beat, visible) => toast.attempt(() => api.put(`/api/admin/beats/${beat.id}`, beatPayload({ ...beatForm(beat), visible })));
+const reorder = (id, delta) => toast.attempt(() => beatActions.move(props.beats, id, delta));
+const remove = (id) => toast.attempt(() => beatActions.remove(id), t('admin.beats.saved'));
+const show = (beat, visible) => toast.attempt(() => beatActions.show(beat, visible));
 
 function edit(id) {
     editing.value = id;

@@ -30,13 +30,18 @@ test('deleting a link gives the keyboard focus to the same button of the link th
 
 test('a link moved to the end keeps the keyboard focus on its stopped arrow, which ignores Enter', async ({ page }) => {
     const down = button(page, NAMES[1], 'Move down');
+    const orders = [];
+    page.on('request', (request) => {
+        if (request.url().endsWith('/api/admin/links/order')) orders.push(request.method());
+    });
     await down.press('Enter');
 
     await expect(page.locator('.rows__item').last()).toContainText(NAMES[1]);
     await expect(down).toBeFocused();
     await expect(down).toBeDisabled();
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId('toast')).toHaveCount(0);
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+    expect(orders).toHaveLength(1);
 });
 
 test('a saved dialog gives the keyboard focus back to the button that opened it', async ({ page }) => {

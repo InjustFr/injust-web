@@ -10,7 +10,6 @@ import {
     capsOf,
     exceedsLimit,
     fileChips,
-    fileUrl,
     formatSize,
     keyLabel,
     pageForm,
@@ -177,11 +176,6 @@ describe('files', () => {
         expect(FILE_LIMITS).toEqual({ preview: 20971520, mp3: 52428800, wav: 524288000, stems: 2147483648 });
         expect(Object.keys(FILE_ACCEPT)).toEqual(FILE_SLOTS);
         expect(FILE_ACCEPT.stems).toContain('.zip');
-    });
-
-    it('builds the upload url of a slot', () => {
-        expect(fileUrl('b1', 'preview')).toBe('/api/admin/beats/b1/preview');
-        expect(fileUrl('b1', 'wav')).toBe('/api/admin/beats/b1/files/wav');
     });
 
     it('finds the file in a slot', () => {
