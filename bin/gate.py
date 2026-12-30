@@ -56,7 +56,7 @@ def package(root):
 
 def users_of(path, root):
     references = {}
-    for file in root.glob("e2e/tests/**/*.js"):
+    for file in root.glob("e2e/tests/**/*.[jt]s"):
         name = file.relative_to(root).as_posix()
         for target in RELATIVE_PATH.findall(file.read_text()):
             references.setdefault(posixpath.normpath(posixpath.join(posixpath.dirname(name), target)), set()).add(name)
@@ -80,20 +80,16 @@ def browser_specs(changed, settings, root):
 
 def tests_of(root, changed, settings):
     table = settings.get("testedBy", {})
-    tests = {path for path in changed if path.startswith("tests/") and path.endswith("Test.php")}
-    files = {str(file.relative_to(root)): set(file.read_text().splitlines()) for file in Path(root, "tests").rglob("*Test.php")}
-    for source in check.php(changed, "src/"):
-        imported = "use %s;" % ("App\\" + source[len("src/"):-len(".php")].replace("/", "\\"))
-        name = Path(source).stem + "Test.php"
-        tests.update(path for path, lines in files.items() if Path(path).name == name or imported in lines)
+    tests, found = check.tests_by_source(root, changed)
+    for source, matching in found.items():
+        tests.update(matching)
         context = rules.context_of(source)
         tests.update((context and rules.context_tests(root, context, table)) or {"tests"})
     if any(path.startswith(("templates/", "translations/")) for path in changed):
         tests.add("tests/Functional")
     if any(path.startswith("tests/") and path.endswith(".php") and not path.endswith("Test.php") for path in changed):
         tests.add("tests")
-    tests = {path for path in tests if Path(root, path).exists()}
-    return sorted(path for path in tests if not any(str(parent) in tests for parent in Path(path).parents))
+    return check.once({path for path in tests if Path(root, path).exists()})
 
 
 def steps(changed, checks, after, mutation, settings, base, processes="4", root=Path(".")):
@@ -191,9 +187,9 @@ def image_id(name):
     return subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", name], capture_output=True, text=True).stdout.strip()
 
 
-def surroundings(base, image):
+def surroundings(base, image, tests):
     start = check.git("merge-base", base, "HEAD")[0]
-    return lambda name: [image, date.today().isoformat()] + [start] * (name in COMPARES_WITH_BASE)
+    return lambda name: [image, date.today().isoformat()] + [start] * (name in COMPARES_WITH_BASE) + tests * (name == "phpunit")
 
 
 def left_to_run(planned, prints, passed):
@@ -227,6 +223,8 @@ def server_death():
     compose = ["docker", "compose", "--profile", "e2e"]
     listed = check.execute([*compose, "ps", "-a", "--format", "json", service]).stdout.splitlines()
     state = next((json.loads(line) for line in listed if line.startswith("{")), {})
+    if not state:
+        return None
     if state.get("State") == "running" and state.get("Health") != "unhealthy":
         if check.execute([*compose, "exec", "-T", service, "curl", "-s", "-o", "/dev/null", "-m", "10", "http://localhost/"]).returncode == 0:
             return None
@@ -324,7 +322,8 @@ def main(base="origin/main"):
     files = contents()
     passed = json.loads(PASSED.read_text()) if PASSED.is_file() else {}
     image = image_id(settings["image"])
-    prints = fingerprints(planned, files, extra, surroundings(base, image), settings)
+    tests = tests_of(".", changed, settings)
+    prints = fingerprints(planned, files, extra, surroundings(base, image, tests), settings)
     left = left_to_run(planned, prints, passed if image else {})
     names = [name for name, _, _ in left]
     print("%d files changed since %s" % (len(changed), base), flush=True)
@@ -336,7 +335,7 @@ def main(base="origin/main"):
     copied = any(name not in WITHOUT_COPY for name in names)
     try:
         if copied:
-            phase = start_stack(tests_of(".", changed, settings))
+            phase = start_stack(tests)
             if phase:
                 return failed(phase)
         if left:
@@ -348,7 +347,7 @@ def main(base="origin/main"):
     if not image:
         print("no Docker image %s (gate.image of rules.json): nothing is recorded, the next gate runs every step again" % settings["image"])
     elif contents() == files:
-        prints = fingerprints(planned, files, extra, surroundings(base, image), settings)
+        prints = fingerprints(planned, files, extra, surroundings(base, image, tests), settings)
         passed.update({name: prints[name] for name, result in results.items() if result and name in prints})
         PASSED.parent.mkdir(parents=True, exist_ok=True)
         PASSED.write_text(json.dumps(passed))

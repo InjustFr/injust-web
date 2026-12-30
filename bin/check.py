@@ -111,17 +111,28 @@ def mirrored_folders(root, source):
     return ["tests"]
 
 
-def related_tests(root, changed):
+def tests_by_source(root, changed):
     tests = {path for path in changed if path.startswith("tests/") and path.endswith("Test.php")}
     files = {str(file.relative_to(root)): set(file.read_text().splitlines()) for file in Path(root, "tests").rglob("*Test.php")}
+    found = {}
     for source in php(changed, "src/"):
         imported = "use App\\%s;" % source[len("src/"):-len(".php")].replace("/", "\\")
         name = Path(source).stem + "Test.php"
-        found = {path for path, lines in files.items() if Path(path).name == name or imported in lines}
-        tests.update(found or mirrored_folders(root, source))
+        found[source] = {path for path, lines in files.items() if Path(path).name == name or imported in lines}
+    return tests, found
+
+
+def once(tests):
+    return sorted(path for path in tests if not any(str(parent) in tests for parent in Path(path).parents))
+
+
+def related_tests(root, changed):
+    tests, found = tests_by_source(root, changed)
+    for source, matching in found.items():
+        tests.update(matching or mirrored_folders(root, source))
     if any(path.startswith("translations/") for path in changed):
         tests.add("tests/Functional")
-    return sorted(path for path in tests if not any(str(parent) in tests for parent in Path(path).parents))
+    return once(tests)
 
 
 def phpunit_config(source, tests):
@@ -145,6 +156,9 @@ def style_steps(changed, fixer):
 def unformatted_staged():
     staged = git("diff", "--cached", "--name-only", "--diff-filter=AMR")
     styled, found = php(staged, STYLED), []
+    if styled:
+        listed = execute(ONE_OFF_PHP + ["vendor/bin/php-cs-fixer", "list-files", "--config=.php-cs-fixer.dist.php"])
+        styled = [path for path in styled if listed.returncode or "./%s'" % path in listed.stdout]
     if styled:
         shutil.rmtree(STAGED, ignore_errors=True)
         git("checkout-index", "-f", "--prefix=%s/" % STAGED, "--", *styled)
