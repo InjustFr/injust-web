@@ -31,6 +31,8 @@
 .chip {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding: 0.45rem 0.75rem;
     border: 1px solid var(--steel);
     border-radius: 0;
@@ -286,7 +288,7 @@
 }
 
 @media (min-width: 60rem) {
-    .beat-filter-tags { flex: 1 1 0; }
+    .beat-filter-tags { flex: 1 1 16rem; }
     .beat-col-play, .beat-cell-play { width: 4rem; }
     .beat-cell-tags { width: 15rem; }
     .beat-title::after { content: ''; display: block; width: 12rem; }
