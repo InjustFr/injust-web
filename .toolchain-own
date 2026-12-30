@@ -1,4 +1,5 @@
-bin/check.py
-bin/ci_plan.py
 .github/workflows/pr.yml
+eslint.base.js
+vitest.setup.js
+phpunit.dist.xml
 deptrac.yaml
