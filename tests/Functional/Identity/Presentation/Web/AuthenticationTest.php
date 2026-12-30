@@ -113,7 +113,7 @@ final class AuthenticationTest extends WebTestCase
         $client->request('GET', '/login/check', ['state' => $this->authorizeQuery($client)['state'], 'code' => FakeAccounts::code(self::EDITOR)]);
         $remembered = $client->getCookieJar()->get('REMEMBERME');
         self::assertNotNull($remembered);
-        self::assertStringNotContainsString('SecurityUser', (string) base64_decode($remembered->getValue(), false));
+        self::assertStringStartsWith(':', (string) $remembered->getValue());
 
         $client->getCookieJar()->clear();
         $client->getCookieJar()->set($remembered);
