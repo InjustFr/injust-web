@@ -21,6 +21,10 @@ const componentsUsingInfrastructure = [
     'components/production/|pages/ProductionPage\\.vue$',
     'components/orders/|pages/OrdersPage\\.vue$',
     'components/messages/|pages/MessagesPage\\.vue$',
+    'components/links/|pages/LinksPage\\.vue$',
+    'components/seo/|pages/SeoPage\\.vue$',
+    'components/settings/|pages/SettingsPage\\.vue$',
+    'components/legal/|pages/LegalPage\\.vue$',
     'AdminShell\\.vue$|pages/DashboardPage\\.vue$',
 ].map((area) => `^assets/vue/presentation/admin/(${area})`);
 
