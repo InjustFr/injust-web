@@ -18,10 +18,10 @@ if (overHero) {
     toggle();
 }
 
-const islands = import.meta.glob('./vue/site/islands/*.vue');
+const islands = import.meta.glob('./vue/presentation/site/islands/*.vue');
 
 document.querySelectorAll('[data-island]').forEach(async (element) => {
-    const load = islands[`./vue/site/islands/${element.dataset.island}.vue`];
+    const load = islands[`./vue/presentation/site/islands/${element.dataset.island}.vue`];
     if (!load) {
         return;
     }
