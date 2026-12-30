@@ -1,7 +1,7 @@
 <script setup>
 import { X } from '@lucide/vue';
-import { computed, nextTick, reactive, ref } from 'vue';
-import { contactPayload, failure, validate } from '../../../domain/contactForm.js';
+import { computed, nextTick, ref } from 'vue';
+import { useContactForm } from '../../../application/useContactForm.js';
 
 const props = defineProps({
     endpoint: { type: String, required: true },
@@ -12,12 +12,8 @@ const props = defineProps({
     labels: { type: Object, required: true },
 });
 
-const form = reactive({ name: '', email: '', topic: props.topic, offer: props.offer?.id ?? null, body: '', website: '' });
+const { form, errors, message, sending, sent, submit: deliver } = useContactForm(props);
 const offer = ref(props.offer);
-const errors = ref({});
-const message = ref('');
-const sending = ref(false);
-const sent = ref(false);
 const root = ref(null);
 const status = ref(null);
 const done = ref(null);
@@ -46,34 +42,11 @@ async function focusFirstError() {
 }
 
 async function submit() {
-    const payload = contactPayload(form);
-    errors.value = validate(payload);
-    message.value = '';
-    if (Object.keys(errors.value).length > 0) {
-        message.value = props.labels.invalid;
-        await focusFirstError();
+    await deliver();
+    if (sent.value) {
+        await nextTick();
+        done.value?.focus();
         return;
-    }
-    sending.value = true;
-    try {
-        const response = await fetch(props.endpoint, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'Accept-Language': props.locale },
-            body: JSON.stringify(payload),
-        });
-        if (response.ok) {
-            sent.value = true;
-            await nextTick();
-            done.value?.focus();
-            return;
-        }
-        const problem = await response.json().catch(() => null);
-        ({ fields: errors.value, message: message.value } = failure(response.status, problem, props.labels));
-    } catch {
-        ({ fields: errors.value, message: message.value } = failure(0, null, props.labels));
-    } finally {
-        sending.value = false;
     }
     await focusFirstError();
 }
