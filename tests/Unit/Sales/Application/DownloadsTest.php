@@ -25,7 +25,11 @@ final class DownloadsTest extends TestCase
         $lesson = OrderView::of(SalesExamples::order());
         $sales = self::createStub(SalesQueries::class);
         $sales->method('order')->willReturnCallback(static fn (string $id): ?OrderView => [$beat->id => $beat, $lesson->id => $lesson][$id] ?? null);
-        $downloads = new Downloads($sales, self::createStub(BeatRepository::class), self::createStub(PrivateFileStorage::class));
+        $withStems = Beat::add(new BeatDetails('Riot', 'riot', 90, MusicalKey::AMinor, [], true), 0);
+        $withStems->useFile(Deliverable::Stems, new BeatFile('01JCSTEMS00000000000000000', 'stems.zip', 1, 'application/zip'));
+        $beats = self::createStub(BeatRepository::class);
+        $beats->method('find')->willReturn($withStems);
+        $downloads = new Downloads($sales, $beats, self::createStub(PrivateFileStorage::class));
 
         self::assertSame($beat, $downloads->order($beat->id));
         self::assertNull($downloads->order($lesson->id));

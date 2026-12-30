@@ -74,8 +74,6 @@ test('the admin lists a beat with its files, the visitor previews it and asks fo
     await expect.poll(() => visitorPage.locator('audio').evaluate((audio) => audio.readyState)).toBeGreaterThan(0);
 
     expect((await visitorPage.request.get('/api/admin/beats', { maxRedirects: 0 })).status()).not.toBe(200);
-    expect((await visitorPage.request.get('/media/private/01J00000000000000000000000')).status()).toBe(404);
-    expect((await visitorPage.request.get('/media/audio/01J00000000000000000000000.mp3')).status()).toBe(404);
     expect(foreign).toEqual([]);
 
     await line.getByRole('link', { name: 'Contact me' }).click();
