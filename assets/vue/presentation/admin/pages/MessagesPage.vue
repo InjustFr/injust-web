@@ -4,15 +4,15 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useMessages } from '../../../application/useMessages.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import MessageCard from '../components/messages/MessageCard.vue';
 import { groupByDate, visibleMessages } from '../../../domain/messagesList.js';
 
 const { t } = useI18n();
-const messages = ref(null);
+const { messages, loaded } = useMessages();
 const showHandled = ref(false);
-await useApi().load('/api/admin/messages?status=all', messages);
+await loaded;
 const groups = computed(() => groupByDate(visibleMessages(messages.value, showHandled.value)));
 const day = (date) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'full' }).format(new Date(`${date}T12:00:00`));
 </script>

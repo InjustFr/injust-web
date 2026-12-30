@@ -200,7 +200,7 @@ A new file goes in `src/<Context>/<Layer>/` of the context that owns the behavio
 - Layers of `vue/`, enforced by `make depcruise` (`.dependency-cruiser.cjs`):
   - `domain/` (rule files, flat, with their tests) imports `domain/` only.
   - `infrastructure/` (`http.js` transport; for the admin only, the response memory, `useApi`, `sendFile`, `useSession` and `api/`) imports `domain/`, its own folder and packages.
-  - `application/` (`useToast`, `useFileUpload`, `useImageFraming`, the text of an error) imports `infrastructure/`, `domain/`, `i18n/` and packages.
+  - `application/` (`useToast`, `useFileUpload`, `useImageFraming`, `useOrders`, `useOrder`, `useRefund`, `useMessages`, the text of an error) imports `infrastructure/`, `domain/`, `i18n/` and packages.
   - `presentation/` imports `application/`, `domain/` and `i18n/`, never `infrastructure/` (the components listed as exceptions per area in `.dependency-cruiser.cjs` still do, until their area is moved). `site/` and `admin/` never import each other, and `site/` never reaches the response memory or `vue-i18n`.
   - `i18n/` imports `domain/`, its own folder and packages.
 - Shared UI in `vue/presentation/ui/` (thin Reka UI wrappers, Lucide icons); `vue/presentation/composables/` holds DOM helpers; admin tokens and base styles in `styles/`.

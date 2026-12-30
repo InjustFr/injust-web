@@ -19,8 +19,6 @@ const componentsUsingInfrastructure = [
     'components/music/|pages/MusicPage\\.vue$',
     'components/lessons/|pages/LessonsPage\\.vue$',
     'components/production/|pages/ProductionPage\\.vue$',
-    'components/orders/|pages/OrdersPage\\.vue$',
-    'components/messages/|pages/MessagesPage\\.vue$',
     'components/links/|pages/LinksPage\\.vue$',
     'components/seo/|pages/SeoPage\\.vue$',
     'components/settings/|pages/SettingsPage\\.vue$',

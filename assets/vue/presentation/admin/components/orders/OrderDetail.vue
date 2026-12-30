@@ -4,27 +4,25 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useOrder } from '../../../../application/useOrder.js';
 import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { canRefund, formatMoney, hasConflict } from '../../../../domain/ordersView.js';
+import { formatMoney } from '../../../../i18n/money.js';
+import { canRefund, hasConflict } from '../../../../domain/ordersView.js';
 import RefundModal from './RefundModal.vue';
 
 const source = defineProps({ order: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
 const toast = useToast();
-const detail = ref(source.order);
-api.load(`/api/admin/orders/${source.order.id}`, detail).catch(() => {});
+const { detail, licenceUrl, invoiceUrl, creditNoteUrl, resendConfirmation, resendAcknowledgement } = useOrder(source.order);
 const order = computed(() => ({ refundedCents: 0, withdrawal: null, creditNotes: [], licence: null, downloads: [], exclusiveConflictAt: null, ...source.order, ...detail.value }));
 const refunding = ref(false);
-const money = (cents) => formatMoney(cents, intlLocale());
 const day = (value) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(value));
 const customer = computed(() => order.value.customer);
 const address = computed(() => customer.value && [customer.value.line1, customer.value.line2, `${customer.value.postalCode} ${customer.value.city}`.trim(), customer.value.state, customer.value.country].filter(Boolean).join(', '));
 const when = (value) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-const resendAcknowledgement = () => toast.attempt(() => api.post(`/api/admin/orders/${order.value.id}/withdrawal/resend`), t('admin.orders.detail.acknowledgementResent'));
-const resend = () => toast.attempt(() => api.post(`/api/admin/orders/${order.value.id}/resend`), t('admin.orders.detail.resent'));
+const acknowledgeAgain = () => toast.attempt(() => resendAcknowledgement(order.value.id), t('admin.orders.detail.acknowledgementResent'));
+const resend = () => toast.attempt(() => resendConfirmation(order.value.id), t('admin.orders.detail.resent'));
 const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url), t('admin.orders.detail.linkCopied'));
 </script>
 
@@ -39,7 +37,7 @@ const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url)
             <p>{{ t('admin.orders.detail.licenceBeat', { title: order.licence.beatTitle }) }}</p>
             <p>{{ t('admin.orders.detail.licenceTier', { tier: order.licence.tierName }) }} · {{ order.licence.exclusive ? t('admin.orders.detail.licenceExclusive') : t('admin.orders.detail.licenceNonExclusive') }}</p>
             <p>{{ t('admin.orders.detail.licenceFiles', { files: order.licence.deliverables.join(', ').toUpperCase() }) }}</p>
-            <BaseButton variant="ghost" :href="`/api/admin/orders/${order.id}/licence`"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.openLicence') }}</BaseButton>
+            <BaseButton variant="ghost" :href="licenceUrl(order.id)"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.openLicence') }}</BaseButton>
         </section>
         <section v-if="order.downloads.length > 0">
             <h3>{{ t('admin.orders.detail.downloads') }}</h3>
@@ -75,7 +73,7 @@ const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url)
             <h3>{{ t('admin.orders.detail.invoice') }}</h3>
             <p v-if="order.invoiceNumber">
                 {{ t('admin.orders.detail.invoiceNumber', { number: order.invoiceNumber }) }}
-                <BaseButton variant="ghost" :href="`/api/admin/orders/${order.id}/invoice`"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.openInvoice') }}</BaseButton>
+                <BaseButton variant="ghost" :href="invoiceUrl(order.id)"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.openInvoice') }}</BaseButton>
             </p>
             <p v-else class="order-detail__muted">{{ t('admin.orders.detail.noInvoice') }}</p>
             <template v-if="order.status === 'paid'">
@@ -89,15 +87,15 @@ const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url)
             <p v-if="order.withdrawal.name">{{ t('admin.orders.detail.withdrawalName', { name: order.withdrawal.name }) }}</p>
             <p v-if="order.withdrawal.reason">{{ t('admin.orders.detail.withdrawalReason', { reason: order.withdrawal.reason }) }}</p>
             <p class="order-detail__muted">{{ order.withdrawal.acknowledgedAt ? t('admin.orders.detail.withdrawalAcknowledged', { date: when(order.withdrawal.acknowledgedAt) }) : t('admin.orders.detail.withdrawalNotAcknowledged') }}</p>
-            <ConfirmButton :label="t('admin.orders.detail.resendAcknowledgement')" :message="t('admin.orders.detail.resendAcknowledgementMessage')" :confirm-label="t('admin.orders.detail.resendAcknowledgementAction')" @confirm="resendAcknowledgement" />
+            <ConfirmButton :label="t('admin.orders.detail.resendAcknowledgement')" :message="t('admin.orders.detail.resendAcknowledgementMessage')" :confirm-label="t('admin.orders.detail.resendAcknowledgementAction')" @confirm="acknowledgeAgain" />
         </section>
         <section v-if="order.invoiceNumber">
             <h3>{{ t('admin.orders.detail.creditNotes') }}</h3>
-            <p v-if="order.refundedCents > 0">{{ t('admin.orders.detail.refunded', { amount: money(order.refundedCents), total: money(order.amountCents) }) }}</p>
+            <p v-if="order.refundedCents > 0">{{ t('admin.orders.detail.refunded', { amount: formatMoney(order.refundedCents), total: formatMoney(order.amountCents) }) }}</p>
             <ul v-if="order.creditNotes.length > 0" class="order-detail__notes">
                 <li v-for="note in order.creditNotes" :key="note.id">
-                    <BaseButton variant="ghost" :href="`/api/admin/orders/${order.id}/credit-notes/${note.id}`"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.creditNote', { number: note.number }) }}</BaseButton>
-                    <span class="order-detail__muted">{{ t('admin.orders.detail.creditNoteDetail', { amount: money(note.amountCents), date: day(note.issuedAt) }) }}<template v-if="note.reason"> · {{ note.reason }}</template></span>
+                    <BaseButton variant="ghost" :href="creditNoteUrl(order.id, note.id)"><FileText size="1rem" aria-hidden="true" />{{ t('admin.orders.detail.creditNote', { number: note.number }) }}</BaseButton>
+                    <span class="order-detail__muted">{{ t('admin.orders.detail.creditNoteDetail', { amount: formatMoney(note.amountCents), date: day(note.issuedAt) }) }}<template v-if="note.reason"> · {{ note.reason }}</template></span>
                 </li>
             </ul>
             <p v-else class="order-detail__muted">{{ t('admin.orders.detail.noCreditNotes') }}</p>
