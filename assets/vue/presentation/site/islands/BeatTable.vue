@@ -1,7 +1,9 @@
 <script setup>
 import { X } from '@lucide/vue';
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
-import { filterBeats, formatBpm, formatDuration, idle, nextSort, player, progress, sortBeats } from '../../../domain/beatTable.js';
+import { computed, nextTick, ref } from 'vue';
+import { useBeatFilters } from '../../../application/useBeatFilters.js';
+import { useBeatPlayer } from '../../../application/useBeatPlayer.js';
+import { formatBpm, formatDuration } from '../../../domain/beatTable.js';
 import { capLabel, licenceOptions } from '../../../domain/licencePicker.js';
 
 const props = defineProps({
@@ -16,18 +18,12 @@ const props = defineProps({
     labels: { type: Object, required: true },
 });
 
-const chosenTags = ref([...props.filter.tags]);
-const key = ref(props.filter.key);
-const min = ref(props.filter.min ?? '');
-const max = ref(props.filter.max ?? '');
-const sort = ref({ by: 'position', direction: 'ascending' });
-const state = ref(idle);
-const time = ref(0);
-const duration = ref(0);
 const audio = ref(null);
 const picker = ref(null);
 const picked = ref(null);
 let opener = null;
+const { chosenTags, key, min, max, shown, toggleTag, reset, sortBy, ariaSort } = useBeatFilters(props.rows, props.filter);
+const { state, time, duration, played, toggle, ended, send, isPlaying } = useBeatPlayer(audio, props.rows, shown);
 
 const options = computed(() => (picked.value ? licenceOptions(picked.value, props.tiers) : []));
 const caps = computed(() => [
@@ -49,66 +45,12 @@ function closed() {
     opener = null;
 }
 
-const shown = computed(() => sortBeats(filterBeats(props.rows, { tags: chosenTags.value, key: key.value, min: min.value, max: max.value }), sort.value));
 const count = computed(() => props.labels.counts[shown.value.length]);
-const current = computed(() => props.rows.find((row) => row.id === state.value.current) ?? null);
-const played = computed(() => progress(time.value, duration.value));
 
 const columns = [
     { by: 'title', label: props.labels.columns.title },
     { by: 'bpm', label: props.labels.columns.bpm },
 ];
-
-function ariaSort(by) {
-    return sort.value.by === by ? sort.value.direction : 'none';
-}
-
-function toggleTag(tag) {
-    chosenTags.value = chosenTags.value.includes(tag) ? chosenTags.value.filter((chosen) => chosen !== tag) : [...chosenTags.value, tag];
-}
-
-function reset() {
-    chosenTags.value = [];
-    key.value = '';
-    min.value = '';
-    max.value = '';
-}
-
-function apply(next) {
-    const changed = next.current !== state.value.current;
-    state.value = next;
-    const element = audio.value;
-    if (next.current === null) {
-        element.pause();
-        time.value = 0;
-
-        return;
-    }
-    if (changed) {
-        time.value = 0;
-        duration.value = 0;
-        element.src = current.value.preview;
-    }
-    if (next.playing) {
-        element.play().catch(() => {});
-    } else {
-        element.pause();
-    }
-}
-
-function send(event) {
-    state.value = player(state.value, event);
-}
-
-function ended() {
-    apply(player(state.value, { type: 'ended', queue: shown.value.map((row) => row.id) }));
-}
-
-function isPlaying(row) {
-    return state.value.current === row.id && state.value.playing;
-}
-
-onBeforeUnmount(() => audio.value?.pause());
 </script>
 
 <template>
@@ -146,7 +88,7 @@ onBeforeUnmount(() => audio.value?.pause());
                 <th scope="col" class="beat-col-play"><span class="visually-hidden">{{ labels.columns.play }}</span></th>
                 <th scope="col" class="beat-col-cover"><span class="visually-hidden">{{ labels.columns.cover }}</span></th>
                 <th v-for="column in columns" :key="column.by" scope="col" :class="`beat-col-${column.by}`" :aria-sort="ariaSort(column.by)">
-                    <button type="button" class="beat-sort" :aria-label="labels.sort.replace('{column}', column.label)" @click="sort = nextSort(sort, column.by)">{{ column.label }}<span class="beat-sort-arrow" aria-hidden="true"></span></button>
+                    <button type="button" class="beat-sort" :aria-label="labels.sort.replace('{column}', column.label)" @click="sortBy(column.by)">{{ column.label }}<span class="beat-sort-arrow" aria-hidden="true"></span></button>
                 </th>
                 <th scope="col" class="beat-col-key">{{ labels.columns.key }}</th>
                 <th scope="col" class="beat-col-tags">{{ labels.columns.tags }}</th>
@@ -157,7 +99,7 @@ onBeforeUnmount(() => audio.value?.pause());
         <tbody>
             <tr v-for="beat in shown" :id="`beat-${beat.slug}`" :key="beat.id" class="beat-row" :class="{ 'is-current': state.current === beat.id, 'is-playing': isPlaying(beat) }">
                 <td class="beat-cell-play">
-                    <button type="button" class="beat-play" :aria-pressed="isPlaying(beat)" :aria-label="labels.play.replace('{title}', beat.title)" @click="apply(player(state, { type: 'toggle', id: beat.id }))"><span class="beat-play-icon" aria-hidden="true"></span></button>
+                    <button type="button" class="beat-play" :aria-pressed="isPlaying(beat)" :aria-label="labels.play.replace('{title}', beat.title)" @click="toggle(beat.id)"><span class="beat-play-icon" aria-hidden="true"></span></button>
                 </td>
                 <td class="beat-cover">
                     <img v-if="beat.cover" :class="beat.coverClass || undefined" :src="beat.cover" alt="" width="56" height="56" loading="lazy" decoding="async">
@@ -211,5 +153,5 @@ onBeforeUnmount(() => audio.value?.pause());
             <p class="licence-picker-foot"><a href="#tiers-title" @click="picker.close()">{{ labels.picker.compare }}</a></p>
         </div>
     </dialog>
-    <audio ref="audio" preload="none" @play="send({ type: 'play' })" @pause="send({ type: 'pause' })" @error="send({ type: 'pause' })" @ended="ended" @timeupdate="time = $event.target.currentTime" @durationchange="duration = $event.target.duration"></audio>
+    <audio ref="audio" preload="none" @play="send('play')" @pause="send('pause')" @error="send('pause')" @ended="ended" @timeupdate="time = $event.target.currentTime" @durationchange="duration = $event.target.duration"></audio>
 </template>
