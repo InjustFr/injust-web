@@ -8,6 +8,7 @@ use App\Sales\Application\CreditNoteView;
 use App\Sales\Application\DownloadLinks;
 use App\Sales\Application\InvoiceView;
 use App\Sales\Application\OrderView;
+use App\Sales\Application\ProductTypeSettings;
 use App\Sales\Application\SalesDocuments;
 use App\Sales\Application\SalesMails;
 use App\Sales\Application\WithdrawalRequestView;
@@ -38,7 +39,7 @@ final readonly class SymfonySalesMails implements SalesMails
     public function confirmation(OrderView $order, InvoiceView $invoice): void
     {
         $settings = $this->settings->current();
-        $terms = new LegalDocumentView(ProductType::from($order->productType)->cgvKind(), $order->terms->body, $order->terms->version, $order->terms->publishedAt);
+        $terms = new LegalDocumentView(ProductTypeSettings::termsOf(ProductType::from($order->productType)), $order->terms->body, $order->terms->version, $order->terms->publishedAt);
         $contactEmail = $this->contactEmail();
 
         $email = new TemplatedEmail()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sales\Presentation\Web;
 
 use App\Identity\Presentation\Web\Security\SecurityHeaders;
+use App\Sales\Application\ProductTypeSettings;
 use App\Sales\Application\SalesQueries;
 use App\Sales\Domain\ProductType;
 use App\Site\Presentation\SitePage;
@@ -30,7 +31,7 @@ final readonly class CheckoutCancelController
 
         $response = $this->page->render('site/checkout_cancel.html.twig', [
             'order' => $order,
-            'back' => ProductType::from($order->productType)->section(),
+            'back' => ProductTypeSettings::sectionOf(ProductType::from($order->productType)),
         ]);
         $response->headers->set('X-Robots-Tag', SecurityHeaders::NOINDEX);
 
