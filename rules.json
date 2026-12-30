@@ -37,17 +37,18 @@
             "e2e/tests/layout.spec.js",
             "e2e/tests/focus.spec.js"
         ],
-        "everySpecNeeds": [
-            "fixtures/*",
-            "resources/*",
-            ".env.test",
-            "tests/Support/EndToEndSessionStorageFactory.php",
-            "tests/Support/FakeAccounts.php",
-            "tests/Support/FakeErrorTransport.php",
-            "tests/Support/FakePlatforms.php",
-            "tests/Support/FakeYoutube.php",
-            "tests/Support/Payments/FakeStripe.php"
-        ]
+        "testedBy": {
+            "Sales": ["tests/Functional/Sales"],
+            "Settings": ["tests/Functional/Settings"],
+            "Site": ["tests/Functional/Site"],
+            "Download": ["tests/Functional/Sales/Presentation/Web/DownloadTest.php"],
+            "Identity": ["tests/Functional/Identity"],
+            "Security": ["tests/Functional/Identity/Presentation/Web/AuthenticationTest.php"],
+            "Contact": ["tests/Functional/Contact"],
+            "Music": ["tests/Functional/Music"],
+            "Links": ["tests/Functional/Links"],
+            "Doctrine": ["tests/Functional/Beats/Infrastructure/Persistence", "tests/Functional/Links/Infrastructure/Persistence", "tests/Functional/Music/Infrastructure/Persistence", "tests/Functional/Sales/Infrastructure/Persistence"]
+        }
     },
     "ci": {
         "crap": [
