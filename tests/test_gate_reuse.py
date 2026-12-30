@@ -59,6 +59,42 @@ class GateReuseTest(unittest.TestCase):
             [(name, after) for name, _, after in left],
         )
 
+    def test_the_hook_refuses_only_what_would_be_committed_unformatted(self):
+        hook = Path(__file__).parents[1] / ".githooks/pre-commit"
+        (self.root / "make").write_text("#!/bin/sh\n")
+        (self.root / "make").chmod(0o755)
+        env = {**os.environ, "PATH": "%s:%s" % (self.root, os.environ["PATH"])}
+        repository = self.root / "repository"
+        repository.mkdir()
+        previous = os.getcwd()
+        os.chdir(repository)
+        self.addCleanup(os.chdir, previous)
+        source = Path("A.php")
+
+        def fix(_):
+            source.write_text(source.read_text().replace("bad", "good"))
+            return True
+
+        def gated():
+            gate.record_fixed({})
+            with mock.patch.object(check, "run", fix):
+                gate.fix_style("base")
+            return subprocess.run(["sh", str(hook)], env=env, capture_output=True, text=True)
+
+        subprocess.run(["git", "init", "-q"], check=True)
+        Path(".gitignore").write_text("var/\n")
+        source.write_text("bad\n")
+        subprocess.run(["git", "add", "."], check=True)
+        for _ in range(2):
+            refused = gated()
+            self.assertEqual((1, True), (refused.returncode, "\nA.php\n" in refused.stdout))
+        subprocess.run(["git", "add", "A.php"], check=True)
+        source.write_text("good, then edited\n")
+        self.assertEqual(0, gated().returncode)
+        source.write_text("bad again\n")
+        self.assertEqual(1, gated().returncode)
+        self.assertEqual(0, gated().returncode)
+
     def test_a_gate_records_what_passed_on_a_checkout_nobody_edited(self):
         def run(results, edited=False):
             planned = [("rules", ["r"], ()), ("phpunit", ["p"], ())]

@@ -185,17 +185,18 @@ def install():
 
 
 def record_fixed(fixed):
-    if FIXED.is_file():
-        fixed |= set(FIXED.read_text().splitlines())
+    lines = FIXED.read_text().splitlines() if FIXED.is_file() else []
+    staged = {"%s %s" % (meta.split()[1], path) for meta, path in (line.split("\t", 1) for line in check.git(".", "ls-files", "-s"))}
+    entries = staged.intersection(lines) | {"%s %s" % (digest, path) for path, digest in fixed.items()}
     FIXED.parent.mkdir(parents=True, exist_ok=True)
-    FIXED.write_text("".join(path + "\n" for path in sorted(fixed & set(check.git(".", "diff", "--name-only")))))
+    FIXED.write_text("".join(entry + "\n" for entry in sorted(entries)))
 
 
 def fix_style(base):
     before = contents(".")
     passed = check.run(("style", [sys.executable, "bin/check.py", "--style", "--base", base]))
-    fixed = {path for path, digest in contents(".").items() if before.get(path) != digest}
-    record_fixed(fixed)
+    after = contents(".")
+    record_fixed({path: digest for path, digest in before.items() if after.get(path, digest) != digest})
     return passed
 
 
@@ -225,7 +226,7 @@ def main(base):
         print("make gate: FAILED (COMPOSE_PROJECT_NAME does not end in -gate: run `make gate`, the dev stack is left alone)")
         return 1
     os.environ.update(APP_SOURCE="app_source", POSTGRES_FSYNC="off")
-    record_fixed(set())
+    record_fixed({})
     changed = check.changed_files(".", base)
     if len(steps(changed, tests_of(".", changed), base)) > 1 or check.styled(changed):
         if not prepare(base):
