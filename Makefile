@@ -8,7 +8,7 @@ DEPLOY_FILES ?= deploy/compose.yaml deploy/compose.override.yaml deploy/.env.dis
 CI_BUNDLE ?= ci-build.tgz
 
 UP_SERVICES = php database node oidc mailpit
-CHECKS = cs phpstan deptrac depcruise audit crap crap-js mutation-js
+CHECKS = cs phpstan deptrac depcruise audit crap crap-js mutation-js $(if $(wildcard eslint.config.js),lint-js)
 MUTATION = mutation-changed
 MUTATION_BEFORE = db-test-threads $(filter crap,$(MAKECMDGOALS))
 BRANCH_CHECKS = check
@@ -21,8 +21,11 @@ E2E_SEED = $(E2E_CONSOLE) doctrine:fixtures:load --no-interaction --env=test && 
 BASE ?= $(or $(GATE_BASE),origin/main)
 JS_BASE ?= $(or $(BASE),origin/main)
 JS_CHANGED = $(shell git diff --no-renames --name-only --diff-filter=AM $$(git merge-base $(JS_BASE) HEAD); git ls-files --others --exclude-standard)
-GATE_JS = $(sort $(filter-out %.test.js assets/vue/composables/% assets/vue/i18n/% %/router.js,$(filter assets/vue/%.js,$(JS_CHANGED))))
-VITEST_COVERAGE = npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=var/coverage-js --coverage.include='assets/vue/**/*.js' --coverage.exclude='**/*.test.js' --coverage.exclude='assets/vue/composables/**' --coverage.exclude='assets/vue/i18n/**' --coverage.exclude='**/router.js'
+JS_SKIPPED = composables i18n presentation infrastructure application
+JS_RULES = $(filter-out %.test.js %.test.ts %.d.ts %/router.js %/router.ts $(JS_SKIPPED:%=assets/vue/%/%),$(filter assets/vue/%.js assets/vue/%.ts,$(JS_CHANGED)))
+TS_RUNS = ^(export[[:space:]]+)?(const|let|var|function|class|enum|async|abstract|default)([^[:alnum:]_]|$$)
+GATE_JS = $(sort $(filter %.js,$(JS_RULES)) $(if $(filter %.ts,$(JS_RULES)),$(shell grep -lE '$(TS_RUNS)' $(filter %.ts,$(JS_RULES)) /dev/null)))
+VITEST_COVERAGE = npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=var/coverage-js --coverage.include='assets/vue/**/*.{js,ts}' --coverage.exclude='**/*.test.{js,ts}' --coverage.exclude='**/*.d.ts' --coverage.exclude='**/router.{js,ts}' $(foreach layer,$(JS_SKIPPED),--coverage.exclude='assets/vue/$(layer)/**')
 
 GATE_ENV = COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME)-$(shell printf '%s' '$(CURDIR)' | cksum | cut -d' ' -f1)-gate HTTP_PORT=0 DATABASE_PORT=0 OIDC_PORT=0 MAILPIT_PORT=0 JS_BASE=$(or $(BASE),origin/main) RULES_BASE=$(or $(BASE),origin/main) GATE_OWN=1
 EMPTY :=
