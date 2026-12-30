@@ -7,10 +7,10 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { moveId } from '../../../../admin/forms.js';
+import { moveId } from '../../../../domain/forms.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import OfferModal from './OfferModal.vue';
 

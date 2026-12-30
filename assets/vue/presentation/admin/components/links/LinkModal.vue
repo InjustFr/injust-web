@@ -5,10 +5,10 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { linkForm, linkPayload } from '../../../../admin/linksForm.js';
-import { NETWORKS } from '../../../../admin/musicForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useToast } from '../../../../application/useToast.js';
+import { linkForm, linkPayload } from '../../../../domain/linksForm.js';
+import { NETWORKS } from '../../../../domain/musicForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ link: { type: Object, default: null } });

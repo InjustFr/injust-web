@@ -1,6 +1,7 @@
 import { ref } from 'vue';
-import { idle, isBusy, reduce } from '../shared/uploadState.js';
-import { UploadCancelled, sendFile } from './sendFile.js';
+import { idle, isBusy, reduce } from '../domain/uploadState.js';
+import { errorText } from './errorText.js';
+import { UploadCancelled, sendFile } from '../infrastructure/sendFile.js';
 
 export function useFileUpload(url, { onDone }) {
     const state = ref(idle());
@@ -14,7 +15,7 @@ export function useFileUpload(url, { onDone }) {
         try {
             await current.promise;
         } catch (error) {
-            dispatch(error instanceof UploadCancelled ? { type: 'cancel' } : { type: 'fail', error: error.message });
+            dispatch(error instanceof UploadCancelled ? { type: 'cancel' } : { type: 'fail', error: errorText(error) });
             return false;
         }
         dispatch({ type: 'done' });

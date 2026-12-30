@@ -3,7 +3,7 @@ vi.hoisted(() => {
     globalThis.document = { body: { dataset: {} }, getElementById: () => null, createElement: () => ({}) };
 });
 
-import { ApiError } from './useApi.js';
+import { ApiError } from './http.js';
 import { UploadCancelled, sendFile } from './sendFile.js';
 
 class FakeXhr {
@@ -83,7 +83,7 @@ describe('sendFile', () => {
         expect(error.fieldErrors).toEqual({ file: 'bad' });
     });
 
-    it('falls back to the title then to a generic message', async () => {
+    it('falls back to the title then to an empty text', async () => {
         const first = sendFile('/api/x', {}, () => {});
         FakeXhr.last.respond(413, { title: 'Too large' });
         expect((await first.promise.catch((e) => e)).message).toBe('Too large');
@@ -92,7 +92,7 @@ describe('sendFile', () => {
         const error = await second.promise.catch((e) => e);
         expect(error).toBeInstanceOf(ApiError);
         expect(error.status).toBe(502);
-        expect(error.message).not.toBe('');
+        expect(error.message).toBe('');
     });
 
     it('sends a signed-out admin to the login', async () => {

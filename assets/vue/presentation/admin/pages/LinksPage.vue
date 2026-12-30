@@ -8,14 +8,14 @@ import EmptyState from '../../ui/EmptyState.vue';
 import IconButton from '../../ui/IconButton.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useApi } from '../../../composables/useApi.js';
-import { useToast } from '../../../composables/useToast.js';
+import { useApi } from '../../../infrastructure/useApi.js';
+import { useToast } from '../../../application/useToast.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import LinkModal from '../components/links/LinkModal.vue';
 import PublicUrl from '../components/links/PublicUrl.vue';
 import OrderButtons from '../components/shared/OrderButtons.vue';
-import { hostOf, linkPayload } from '../../../admin/linksForm.js';
-import { moveId } from '../../../admin/forms.js';
+import { hostOf, linkPayload } from '../../../domain/linksForm.js';
+import { moveId } from '../../../domain/forms.js';
 
 const { t, locale } = useI18n();
 const api = useApi();

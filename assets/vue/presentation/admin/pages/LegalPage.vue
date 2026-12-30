@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
-import { useToast } from '../../../composables/useToast.js';
+import { useApi } from '../../../infrastructure/useApi.js';
+import { useToast } from '../../../application/useToast.js';
 import { currentLanguage, intlLocale } from '../../../i18n/locale.js';
 import LegalTabs from '../components/legal/LegalTabs.vue';
-import { formatDay, LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../admin/settingsForm.js';
+import { formatDay, LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.js';
 
 const { t } = useI18n();
 const api = useApi();

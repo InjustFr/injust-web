@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../composables/useApi.js';
+import { useApi } from '../../../infrastructure/useApi.js';
 import GeneralForm from '../components/settings/GeneralForm.vue';
 import IdentityForm from '../components/settings/IdentityForm.vue';
 import ImagesCard from '../components/settings/ImagesCard.vue';

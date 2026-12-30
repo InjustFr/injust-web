@@ -52,7 +52,7 @@
         "crap": [
             "resources/*",
             "public/*",
-            "assets/vue/admin/musicForm.js"
+            "assets/vue/domain/musicForm.js"
         ],
         "e2e": [
             "resources/*"

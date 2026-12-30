@@ -1,5 +1,5 @@
 <script setup>
-import { ignoreWhenUnavailable } from '../../composables/unavailableClick.js';
+import { ignoreWhenUnavailable } from '../composables/unavailableClick.js';
 
 defineProps({
     variant: { type: String, default: 'primary' },

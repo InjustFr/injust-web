@@ -5,11 +5,12 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../composables/useApi.js';
-import { useImageFraming } from '../../../../composables/useImageFraming.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { imageUpload, imageUrl } from '../../../../admin/settingsForm.js';
-import { textForm, textPayload } from '../../../../admin/musicForm.js';
+import { useApi } from '../../../../infrastructure/useApi.js';
+import { useImageFraming } from '../../../../application/useImageFraming.js';
+import { useToast } from '../../../../application/useToast.js';
+import { imageUpload } from '../../../../infrastructure/api/images.js';
+import { imageUrl } from '../../../../domain/imageUrl.js';
+import { textForm, textPayload } from '../../../../domain/musicForm.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const props = defineProps({ text: { type: Object, required: true } });

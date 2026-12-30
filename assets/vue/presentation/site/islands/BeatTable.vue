@@ -1,8 +1,8 @@
 <script setup>
 import { X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
-import { filterBeats, formatBpm, formatDuration, idle, nextSort, player, progress, sortBeats } from '../../../site/beatTable.js';
-import { capLabel, licenceOptions } from '../../../site/licencePicker.js';
+import { filterBeats, formatBpm, formatDuration, idle, nextSort, player, progress, sortBeats } from '../../../domain/beatTable.js';
+import { capLabel, licenceOptions } from '../../../domain/licencePicker.js';
 
 const props = defineProps({
     rows: { type: Array, required: true },
