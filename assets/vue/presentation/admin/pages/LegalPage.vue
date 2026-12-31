@@ -6,9 +6,10 @@ import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import { useLegal } from '../../../application/useLegal.js';
 import { useToast } from '../../../application/useToast.js';
-import { currentLanguage, intlLocale } from '../../../i18n/locale.js';
+import { formatDay } from '../../../i18n/day.js';
+import { currentLanguage } from '../../../i18n/locale.js';
 import LegalTabs from '../components/legal/LegalTabs.vue';
-import { formatDay, LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.js';
+import { LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.js';
 
 const { t } = useI18n();
 const { load, save: saveDocument } = useLegal();
@@ -38,7 +39,7 @@ async function save() {
         <form v-if="current" class="legal-page__form" @submit.prevent="save">
             <p class="legal-page__meta">
                 {{ t('admin.legal.version', { version: current.version }) }}
-                · {{ t('admin.legal.updated', { date: formatDay(current.updatedAt, intlLocale()) }) }}
+                · {{ t('admin.legal.updated', { date: formatDay(current.updatedAt) }) }}
                 · <a :href="legalPublicPath(kind, currentLanguage())" target="_blank" rel="noopener">{{ t('admin.legal.viewPublic') }}</a>
             </p>
             <p class="legal-page__meta">{{ t('admin.legal.placeholders') }}</p>

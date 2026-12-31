@@ -15,7 +15,7 @@
     "fileLimits": {
         "assets/vue/application/useImageFraming.test.js": 156,
         "assets/vue/domain/beatTable.test.js": 157,
-        "assets/vue/domain/beatsForm.test.js": 212,
+        "assets/vue/domain/beatsForm.test.js": 200,
         "assets/vue/domain/ordersView.test.js": 130,
         "src/Music/Domain/Release.php": 324,
         "src/Sales/Domain/Order.php": 403,

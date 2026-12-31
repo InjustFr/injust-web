@@ -6,7 +6,6 @@ import {
     identityForm,
     identityPayload,
     identityErrors,
-    formatDay,
     isSirenValid,
     legalDraft,
     legalDraftChanged,
@@ -91,11 +90,6 @@ test('the identity form flags a SIREN that fails the checksum, and accepts an em
     expect(identityErrors({ siren: ' 732829321 ' })).toEqual({ siren: 'admin.settings.identity.sirenInvalid' });
     expect(identityErrors({ siren: '732 829 320' })).toEqual({});
     expect(identityErrors({ siren: '  ' })).toEqual({});
-});
-
-test('a day is formatted for the given locale', () => {
-    expect(formatDay('2026-11-10T08:00:00+00:00', 'en-GB')).toBe('10 Nov 2026');
-    expect(formatDay('2026-11-10T08:00:00+00:00', 'fr-FR')).toBe('10 nov. 2026');
 });
 
 test('google verification token is kept, trimmed and always sent', () => {

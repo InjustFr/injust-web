@@ -10,7 +10,6 @@ import {
     capsOf,
     exceedsLimit,
     fileChips,
-    formatSize,
     keyLabel,
     pageForm,
     pagePayload,
@@ -197,16 +196,5 @@ describe('files', () => {
         expect(exceedsLimit('preview', { size: FILE_LIMITS.preview })).toBe(false);
         expect(exceedsLimit('preview', { size: FILE_LIMITS.preview + 1 })).toBe(true);
         expect(exceedsLimit('stems', { size: FILE_LIMITS.mp3 + 1 })).toBe(false);
-    });
-
-    it('formats sizes', () => {
-        expect(formatSize(0)).toBe('0 B');
-        expect(formatSize(512)).toBe('512 B');
-        expect(formatSize(1024)).toBe('1 KB');
-        expect(formatSize(1536)).toBe('1.5 KB');
-        expect(formatSize(5 * 1024 * 1024)).toBe('5 MB');
-        expect(formatSize(20971520 + 104858)).toBe('20.1 MB');
-        expect(formatSize(2147483648)).toBe('2 GB');
-        expect(formatSize(1536, 'fr')).toBe('1,5 KB');
     });
 });

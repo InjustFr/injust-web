@@ -1,30 +1,17 @@
 <script setup>
 import { CircleCheck, CircleDashed, Inbox } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useDashboard } from '../../../application/useDashboard.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import { launchChecklist, latestMessages, sectionRows } from '../../../domain/dashboard.js';
 
 const { t } = useI18n();
-const api = useApi();
-const settings = ref(null);
-const music = ref(null);
-const lessons = ref(null);
-const production = ref(null);
-const beats = ref(null);
-const messages = ref(null);
-await Promise.all([
-    api.load('/api/admin/settings', settings),
-    api.load('/api/admin/music', music),
-    api.load('/api/admin/lessons', lessons),
-    api.load('/api/admin/production', production),
-    api.load('/api/admin/beats', beats),
-    api.load('/api/admin/messages', messages),
-]);
+const { settings, music, lessons, production, beats, messages, loaded } = useDashboard();
+await loaded;
 
 const site = computed(() => ({ settings: settings.value, music: music.value, lessons: lessons.value, production: production.value, beats: beats.value }));
 const checklist = computed(() => launchChecklist(site.value));

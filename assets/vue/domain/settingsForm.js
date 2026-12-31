@@ -62,7 +62,3 @@ export function identityErrors(form) {
         ...(vat === '' || /^[A-Z]{2}[A-Z0-9]{2,12}$/.test(vat) ? {} : { vatNumber: 'admin.settings.identity.vatNumberInvalid' }),
     };
 }
-
-export function formatDay(iso, intl) {
-    return new Intl.DateTimeFormat(intl, { dateStyle: 'medium' }).format(new Date(iso));
-}

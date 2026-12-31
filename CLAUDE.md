@@ -198,11 +198,17 @@ A new file goes in `src/<Context>/<Layer>/` of the context that owns the behavio
 - `admin.js` → `vue/presentation/admin/AdminShell.vue` + `router.js` → `vue/presentation/admin/pages/*` (components in `vue/presentation/admin/components/<area>/`, the ones of several areas in `shared/`).
 - `auth.js` → `vue/presentation/auth/LoginPage.vue`.
 - Layers of `vue/`, enforced by `make depcruise` (`.dependency-cruiser.cjs`):
-  - `domain/` (rule files, flat, with their tests) imports `domain/` only.
-  - `infrastructure/` (`http.js` transport and `api/`; for the admin only, the response memory, `useApi`, `sendFile`, `useSession` and the `api/` files built on them; the requests of the public site go through `http.js`, `api/siteForms.js`, never `useApi`) imports `domain/`, its own folder and packages.
-  - `application/` (`useToast`, `useFileUpload`, `useImageFraming`, `useMusic` and `useReleases` for the music admin, `useOrders`, `useOrder`, `useRefund`, `useMessages`, `useLessons`, `useProduction`, the text of an error, the public site's forms `useCheckoutForm`, `useContactForm`, `useWithdrawalForm` and beat table `useBeatPlayer`, `useBeatFilters`) imports `infrastructure/`, `domain/`, `i18n/` and packages.
-  - `presentation/` imports `application/`, `domain/` and `i18n/`, never `infrastructure/` (the components listed as exceptions per area in `.dependency-cruiser.cjs` still do, until their area is moved). `site/` and `admin/` never import each other, and `site/` never reaches the response memory or `vue-i18n`.
-  - `i18n/` imports `domain/`, its own folder and packages.
+
+| Folder of `vue/` | Holds | May import |
+| --- | --- | --- |
+| `domain/` | Rule files, flat, with their tests | `domain/` |
+| `infrastructure/` | `http.js` transport and `api/`; for the admin only, the response memory, `useApi`, `sendFile`, `useSession` and the `api/` files built on them | `domain/`, its own folder, packages |
+| `application/` | Composables: the loads, actions and state of a page, a form or a player, the toasts, the text of an error | `application/`, `infrastructure/`, `domain/`, `i18n/`, packages |
+| `presentation/` | Components, pages, islands, DOM composables, styles | `presentation/`, `application/`, `domain/`, `i18n/`, packages |
+| `i18n/` | Translations and the formatters that follow the language of the page | `domain/`, its own folder, packages |
+
+A new file goes by what it does: a rule without Vue or network in `domain/`; a request in `infrastructure/api/<area>.js`; state or a use of those requests in `application/`; anything rendered or touching the DOM in `presentation/`; a text or a language-dependent format in `i18n/`. `site/` and `admin/` never import each other, and `site/` never reaches the response memory or `vue-i18n`: the requests of the public site go through `http.js`, `api/siteForms.js`, never `useApi`.
+
 - Shared UI in `vue/presentation/ui/` (thin Reka UI wrappers, Lucide icons); `vue/presentation/composables/` holds DOM helpers; admin tokens and base styles in `styles/`.
 - Never hardcode a user-visible string: `vue/i18n/<locale>/*.json`; `vue/i18n/locales.test.js` checks every key exists in both `en` and `fr`.
 

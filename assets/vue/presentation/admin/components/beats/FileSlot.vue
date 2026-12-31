@@ -7,8 +7,8 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import { useBeatFile } from '../../../../application/useBeatFile.js';
 import { useToast } from '../../../../application/useToast.js';
-import { intlLocale } from '../../../../i18n/locale.js';
-import { FILE_ACCEPT, FILE_LIMITS, formatSize, slotFile } from '../../../../domain/beatsForm.js';
+import { formatSize } from '../../../../i18n/size.js';
+import { FILE_ACCEPT, FILE_LIMITS, slotFile } from '../../../../domain/beatsForm.js';
 import { audioUrl } from '../../../../domain/audioUrl.js';
 import { isBusy } from '../../../../domain/uploadState.js';
 
@@ -18,7 +18,6 @@ const toast = useToast();
 const input = ref(null);
 const over = ref(false);
 const file = computed(() => slotFile(props.beat, props.kind));
-const size = (bytes) => formatSize(bytes, intlLocale());
 const { state, send, cancel, reset, remove: deleteFile } = useBeatFile(props.beat.id, props.kind);
 const busy = computed(() => isBusy(state.value));
 
@@ -46,12 +45,12 @@ const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.remo
     <div class="slot" :class="{ 'slot--over': over, 'slot--busy': busy }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="drop">
         <div class="slot__head">
             <span class="slot__name">{{ t(`admin.beats.slots.${kind}`) }}</span>
-            <span class="slot__hint">{{ t(kind === 'preview' ? 'admin.beats.files.public' : 'admin.beats.files.private') }} {{ t('admin.beats.files.limit', { size: size(FILE_LIMITS[kind]) }) }}</span>
+            <span class="slot__hint">{{ t(kind === 'preview' ? 'admin.beats.files.public' : 'admin.beats.files.private') }} {{ t('admin.beats.files.limit', { size: formatSize(FILE_LIMITS[kind]) }) }}</span>
         </div>
 
         <div v-if="file" class="slot__file">
             <span class="slot__filename">{{ file.originalName }}</span>
-            <span class="slot__size tabular">{{ size(file.size) }}</span>
+            <span class="slot__size tabular">{{ formatSize(file.size) }}</span>
             <ConfirmButton v-if="!busy" :label="t('admin.beats.remove')" @confirm="remove" />
         </div>
         <p v-else class="slot__empty">{{ t('admin.beats.files.empty') }}</p>
