@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageSection from '../../../ui/PageSection.vue';
@@ -7,20 +7,21 @@ import { useSettings } from '../../../../application/useSettings.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { checkoutBlocked } from '../../../../domain/settingsForm.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
+import type { Section, Settings } from '../../../../domain/settingsForm.ts';
 
-const SECTIONS = ['lessons', 'production', 'beats'];
+const SECTIONS: Section[] = ['lessons', 'production', 'beats'];
 
-const props = defineProps({ settings: { type: Object, required: true } });
+const props = defineProps<{ settings: Settings }>();
 const { t } = useI18n();
 const { switchSection: saveSection, switchCheckout: saveCheckout } = useSettings();
 const toast = useToast();
-const checkoutError = ref(null);
+const checkoutError = ref<string | null>(null);
 
-function switchSection(name, enabled) {
+function switchSection(name: Section, enabled: boolean) {
     return toast.attempt(() => saveSection(props.settings.sections, name, enabled), t('admin.settings.saved'));
 }
 
-async function switchCheckout(enabled) {
+async function switchCheckout(enabled: boolean) {
     checkoutError.value = null;
     try {
         await saveCheckout(enabled);

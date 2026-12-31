@@ -9,5 +9,5 @@ export const saveSections = (sections: Record<Section, boolean>) => put(`${SETTI
 export const saveCheckout = (enabled: boolean) => put(`${SETTINGS}/checkout`, { enabled });
 export const saveIdentity = (identity: IdentityForm) => put(`${SETTINGS}/legal-identity`, identity);
 export const saveGeneral = (general: unknown) => put(`${SETTINGS}/general`, general);
-export const uploadImage = (slot: SiteImage, body: FormData) => post(`${SETTINGS}/images/${slot}`, body);
+export const uploadImage = (slot: SiteImage, body: FormData) => post<Settings>(`${SETTINGS}/images/${slot}`, body);
 export const deleteImage = (slot: SiteImage) => del(`${SETTINGS}/images/${slot}`);

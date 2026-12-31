@@ -1,42 +1,41 @@
-<script setup>
+<script setup lang="ts">
 import { X } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 import { useBeatFilters } from '../../../application/useBeatFilters.ts';
 import { useBeatPlayer } from '../../../application/useBeatPlayer.ts';
 import { formatBpm, formatDuration } from '../../../domain/beatTable.ts';
+import type { BeatRow, BeatTableProps } from '../../../domain/beatTable.ts';
 import { capLabel, licenceOptions } from '../../../domain/licencePicker.ts';
 
-const props = defineProps({
-    rows: { type: Array, required: true },
-    tags: { type: Array, required: true },
-    keys: { type: Array, required: true },
-    bounds: { type: Object, required: true },
-    filter: { type: Object, required: true },
-    contact: { type: String, required: true },
-    checkout: { type: Boolean, required: true },
-    tiers: { type: Array, required: true },
-    labels: { type: Object, required: true },
-});
+const props = defineProps<BeatTableProps>();
 
-const audio = ref(null);
-const picker = ref(null);
-const picked = ref(null);
-let opener = null;
+const audio = ref<HTMLAudioElement | null>(null);
+const picker = ref<HTMLDialogElement | null>(null);
+const picked = ref<BeatRow | null>(null);
+let opener: HTMLElement | null = null;
 const { chosenTags, key, min, max, shown, toggleTag, reset, sortBy, ariaSort } = useBeatFilters(props.rows, props.filter);
 const { state, time, duration, played, toggle, ended, send, isPlaying } = useBeatPlayer(audio, props.rows, shown);
 
 const options = computed(() => (picked.value ? licenceOptions(picked.value, props.tiers) : []));
-const caps = computed(() => [
+const caps = computed((): { name: 'streams' | 'copies' | 'videos'; label: string }[] => [
     { name: 'streams', label: props.labels.picker.streams },
     { name: 'copies', label: props.labels.picker.copies },
     { name: 'videos', label: props.labels.picker.videos },
 ]);
 
-async function pick(beat, event) {
-    opener = event.currentTarget;
+async function pick(beat: BeatRow, event: Event) {
+    opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     picked.value = beat;
     await nextTick();
-    picker.value.showModal();
+    picker.value?.showModal();
+}
+
+function tick() {
+    if (audio.value) time.value = audio.value.currentTime;
+}
+
+function measure() {
+    if (audio.value) duration.value = audio.value.duration;
 }
 
 function closed() {
@@ -71,9 +70,9 @@ const columns = [
         <fieldset class="beat-filter beat-filter-bpm">
             <legend>{{ labels.filters.bpm }}</legend>
             <div class="bpm-range">
-                <label><span class="visually-hidden">{{ labels.filters.min }}</span><input v-model="min" type="number" name="bpm_min" inputmode="numeric" :min="bounds.min" :max="bounds.max" :placeholder="bounds.min"></label>
+                <label><span class="visually-hidden">{{ labels.filters.min }}</span><input v-model="min" type="number" name="bpm_min" inputmode="numeric" :min="bounds.min" :max="bounds.max" :placeholder="`${bounds.min}`"></label>
                 <span class="bpm-dash" aria-hidden="true">–</span>
-                <label><span class="visually-hidden">{{ labels.filters.max }}</span><input v-model="max" type="number" name="bpm_max" inputmode="numeric" :min="bounds.min" :max="bounds.max" :placeholder="bounds.max"></label>
+                <label><span class="visually-hidden">{{ labels.filters.max }}</span><input v-model="max" type="number" name="bpm_max" inputmode="numeric" :min="bounds.min" :max="bounds.max" :placeholder="`${bounds.max}`"></label>
             </div>
         </fieldset>
         <div class="beat-filter-actions">
@@ -128,12 +127,12 @@ const columns = [
         </tbody>
     </table>
     <p v-else class="beat-none">{{ labels.none }}</p>
-    <dialog ref="picker" class="licence-picker" aria-labelledby="licence-picker-title" @close="closed" @click.self="picker.close()">
+    <dialog ref="picker" class="licence-picker" aria-labelledby="licence-picker-title" @close="closed" @click.self="picker?.close()">
         <div v-if="picked" class="licence-picker-body">
             <header class="licence-picker-head">
                 <p class="licence-picker-beat">{{ picked.title }} <span>{{ formatBpm(picked.bpm) }} · {{ picked.keyLabel }}</span></p>
                 <h2 id="licence-picker-title" class="licence-picker-title">{{ labels.picker.title }}</h2>
-                <button type="button" class="licence-picker-close" :aria-label="labels.picker.close" @click="picker.close()"><X :size="20" aria-hidden="true" /></button>
+                <button type="button" class="licence-picker-close" :aria-label="labels.picker.close" @click="picker?.close()"><X :size="20" aria-hidden="true" /></button>
             </header>
             <ul class="licence-options">
                 <li v-for="option in options" :key="option.id" class="licence-option" :class="{ 'is-exclusive': option.exclusive, 'is-off': !option.url }">
@@ -150,8 +149,8 @@ const columns = [
                     <p v-else class="licence-option-reason">{{ labels.picker.unavailable }}</p>
                 </li>
             </ul>
-            <p class="licence-picker-foot"><a href="#tiers-title" @click="picker.close()">{{ labels.picker.compare }}</a></p>
+            <p class="licence-picker-foot"><a href="#tiers-title" @click="picker?.close()">{{ labels.picker.compare }}</a></p>
         </div>
     </dialog>
-    <audio ref="audio" preload="none" @play="send('play')" @pause="send('pause')" @error="send('pause')" @ended="ended" @timeupdate="time = $event.target.currentTime" @durationchange="duration = $event.target.duration"></audio>
+    <audio ref="audio" preload="none" @play="send('play')" @pause="send('pause')" @error="send('pause')" @ended="ended" @timeupdate="tick" @durationchange="measure"></audio>
 </template>

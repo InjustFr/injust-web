@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { CircleCheck, CircleDashed, Inbox } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,13 +13,15 @@ const { t } = useI18n();
 const { settings, music, lessons, production, beats, messages, loaded } = useDashboard();
 await loaded;
 
-const site = computed(() => ({ settings: settings.value, music: music.value, lessons: lessons.value, production: production.value, beats: beats.value }));
-const checklist = computed(() => launchChecklist(site.value));
+const site = computed(() => (settings.value && music.value && lessons.value && production.value && beats.value
+    ? { settings: settings.value, music: music.value, lessons: lessons.value, production: production.value, beats: beats.value }
+    : null));
+const checklist = computed(() => (site.value ? launchChecklist(site.value) : []));
 const doneCount = computed(() => checklist.value.filter((item) => item.done).length);
-const sections = computed(() => sectionRows(site.value));
-const inbox = computed(() => latestMessages(messages.value));
-const openCount = computed(() => messages.value.filter((message) => !message.handled).length);
-const received = (date) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));
+const sections = computed(() => (site.value ? sectionRows(site.value) : []));
+const inbox = computed(() => latestMessages(messages.value ?? []));
+const openCount = computed(() => (messages.value ?? []).filter((message) => !message.handled).length);
+const received = (date: string) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));
 </script>
 
 <template>

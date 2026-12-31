@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
@@ -10,15 +10,16 @@ import { useToast } from '../../../application/useToast.ts';
 import { formatDay } from '../../../i18n/day.ts';
 import { currentLanguage } from '../../../i18n/locale.ts';
 import LegalTabs from '../components/legal/LegalTabs.vue';
-import { LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.ts';
+import { legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.ts';
+import type { LegalDocument, LegalKind } from '../../../domain/settingsForm.ts';
 
 const { t } = useI18n();
 const { load, save: saveDocument } = useLegal();
 const toast = useToast();
-const documents = ref([]);
+const documents = ref<LegalDocument[]>([]);
 await load(documents);
 
-const kind = ref(LEGAL_KINDS[0]);
+const kind = ref<LegalKind>('mentions');
 const current = computed(() => documents.value.find((document) => document.kind === kind.value));
 const { form: draft, save: saveDraft } = useDraft(() => current.value, legalDraft, (document) => document?.kind);
 const saving = ref(false);

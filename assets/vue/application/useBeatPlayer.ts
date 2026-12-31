@@ -3,7 +3,7 @@ import { idle, player, progress } from '../domain/beatTable.ts';
 import type { PlayerState } from '../domain/beatTable.ts';
 import type { Ref } from 'vue';
 
-type PlayableBeat = { id: string; preview: string };
+type PlayableBeat = { id: string; preview: string | null };
 type Audio = { src: string; play: () => Promise<void>; pause: () => void };
 
 export function useBeatPlayer(audio: Readonly<Ref<Audio | null>>, rows: PlayableBeat[], shown: Readonly<Ref<{ id: string }[]>>) {

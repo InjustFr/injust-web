@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Copy } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,6 +9,10 @@ const { t } = useI18n();
 const toast = useToast();
 const manual = ref(false);
 const publicUrl = `${window.location.origin}/#links`;
+
+function selectAll({ target }: Event) {
+    if (target instanceof HTMLInputElement) target.select();
+}
 
 async function copy() {
     try {
@@ -25,7 +29,7 @@ async function copy() {
     <div class="public-url">
         <a :href="publicUrl" target="_blank" rel="noopener" class="public-url__link">{{ publicUrl }}</a>
         <BaseButton type="button" variant="secondary" @click="copy"><Copy size="1rem" aria-hidden="true" />{{ t('admin.links.copy') }}</BaseButton>
-        <input v-if="manual" class="public-url__manual" type="text" readonly :value="publicUrl" :aria-label="t('admin.links.publicUrl')" @focus="$event.target.select()" />
+        <input v-if="manual" class="public-url__manual" type="text" readonly :value="publicUrl" :aria-label="t('admin.links.publicUrl')" @focus="selectAll" />
     </div>
 </template>
 

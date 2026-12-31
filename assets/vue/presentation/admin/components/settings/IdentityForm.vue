@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -8,18 +8,19 @@ import { useSettings } from '../../../../application/useSettings.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { identityErrors, identityForm, identityPayload } from '../../../../domain/settingsForm.ts';
 import { mergeUntouched } from '../../../../domain/forms.ts';
+import type { IdentityForm, Settings } from '../../../../domain/settingsForm.ts';
 
-const props = defineProps({ settings: { type: Object, required: true } });
+const props = defineProps<{ settings: Settings }>();
 const { t } = useI18n();
 const { saveIdentity } = useSettings();
 const toast = useToast();
 const form = reactive(identityForm(props.settings.legal));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
 
 watch(() => props.settings.legal, (legal, previous) => mergeUntouched(form, identityForm(previous), identityForm(legal)));
 
-const FIELDS = [
+const FIELDS: { name: keyof IdentityForm; type: string }[] = [
     { name: 'name', type: 'text' },
     { name: 'businessForm', type: 'text' },
     { name: 'siren', type: 'text' },
@@ -46,7 +47,7 @@ async function save() {
             await nextTick();
             mergeUntouched(form, sent, identityForm(props.settings.legal));
         } catch (error) {
-            errors.value = error.fieldErrors ?? {};
+            errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
     }, t('admin.settings.saved'));

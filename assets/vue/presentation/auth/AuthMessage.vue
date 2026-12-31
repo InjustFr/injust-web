@@ -1,7 +1,5 @@
-<script setup>
-defineProps({
-    variant: { type: String, default: 'error' },
-});
+<script setup lang="ts">
+withDefaults(defineProps<{ variant?: 'error' | 'success' }>(), { variant: 'error' });
 </script>
 
 <template>

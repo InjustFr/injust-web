@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Eye, EyeOff, Link, Pencil, Plus, Star, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -15,20 +15,21 @@ import LinkModal from '../components/links/LinkModal.vue';
 import PublicUrl from '../components/links/PublicUrl.vue';
 import OrderButtons from '../components/shared/OrderButtons.vue';
 import { hostOf } from '../../../domain/linksForm.ts';
+import type { BioLink, LinkForm } from '../../../domain/linksForm.ts';
 
 const { t, locale } = useI18n();
 const { load, change, move, remove: removeLink } = useLinks();
 const toast = useToast();
-const links = ref([]);
-const editing = ref(null);
+const links = ref<BioLink[]>([]);
+const editing = ref<BioLink | null>(null);
 const modal = ref(false);
 await load(links);
 
-const name = (link) => link.label[locale.value] || link.label.fr || link.label.en;
-const edit = (link) => { editing.value = link; modal.value = true; };
-const patch = (link, changes) => toast.attempt(() => change(link, changes));
-const reorder = (id, delta) => toast.attempt(() => move(links.value, id, delta));
-const remove = (id) => toast.attempt(() => removeLink(id), t('admin.links.saved'));
+const name = (link: BioLink) => link.label[locale.value === 'en' ? 'en' : 'fr'] || link.label.fr || link.label.en;
+const edit = (link: BioLink | null) => { editing.value = link; modal.value = true; };
+const patch = (link: BioLink, changes: Partial<LinkForm>) => toast.attempt(() => change(link, changes));
+const reorder = (id: string, delta: number) => toast.attempt(() => move(links.value, id, delta));
+const remove = (id: string) => toast.attempt(() => removeLink(id), t('admin.links.saved'));
 </script>
 
 <template>

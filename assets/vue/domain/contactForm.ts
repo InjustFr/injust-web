@@ -1,4 +1,5 @@
 import { EMAIL, failure, length } from './siteForms.ts';
+import type { FailureLabels } from './siteForms.ts';
 
 export { failure };
 
@@ -40,3 +41,15 @@ export function validate(payload: { name: string; email: string; body: string })
     return Object.fromEntries(Object.entries(errors).flatMap(([field, error]) => (error === null ? [] : [[field, error]])));
 }
 
+export type ContactOffer = { id: string; label: string };
+
+export type ContactFormProps = {
+    endpoint: string;
+    locale: string;
+    topic: ContactTopic;
+    offer: ContactOffer | null;
+    topics: { value: ContactTopic; label: string }[];
+    labels: FailureLabels
+        & Record<'name' | 'email' | 'topic' | 'offer' | 'removeOffer' | 'body' | 'website' | 'required' | 'send' | 'sending' | 'sentTitle' | 'sentBody', string>
+        & { errors: Record<'name' | 'email' | 'body', Record<string, string>> };
+};

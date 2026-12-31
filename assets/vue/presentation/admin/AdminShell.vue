@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { AudioLines, ExternalLink, FileText, GraduationCap, Inbox, LayoutDashboard, Link, Search, LogOut, Music, Settings, ShoppingBag, SlidersHorizontal } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { computed } from 'vue';
@@ -47,14 +47,14 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
                         <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.nav.site') }}
                     </a>
                     <form method="post" action="/logout">
-                        <input type="hidden" name="_csrf_token" :value="session.logoutToken" />
-                        <button class="admin__sign-out" type="submit" :title="session.email">
+                        <input type="hidden" name="_csrf_token" :value="session?.logoutToken" />
+                        <button class="admin__sign-out" type="submit" :title="session?.email">
                             <LogOut size="0.9rem" aria-hidden="true" />{{ t('admin.nav.signOut') }}
                         </button>
                     </form>
                 </div>
             </header>
-            <main id="main" class="admin__main" tabindex="-1" :class="{ 'admin__main--wide': $route.meta.wide }">
+            <main id="main" class="admin__main" tabindex="-1" :class="{ 'admin__main--wide': $route.meta['wide'] }">
                 <RouterView v-slot="{ Component }">
                     <Suspense><component :is="Component" /></Suspense>
                 </RouterView>

@@ -1,3 +1,7 @@
+import type { Deliverable } from './beatsForm.ts';
+import type { Cents } from './cents.ts';
+import type { TierColumn } from './licencePicker.ts';
+
 export type PlayerState = Readonly<{ current: string | null; playing: boolean }>;
 export type PlayerEvent =
     | { type: 'toggle'; id: string }
@@ -96,3 +100,46 @@ export function player(state: PlayerState, event: PlayerEvent): PlayerState {
             return state;
     }
 }
+
+export type BeatRow = {
+    id: string;
+    slug: string;
+    title: string;
+    bpm: number;
+    key: string;
+    keyLabel: string;
+    tags: string[];
+    cover: string | null;
+    coverClass: string;
+    preview: string | null;
+    price: string | null;
+    cents: Cents | null;
+    licences: Record<string, string | null> | never[];
+    buy: string | null;
+};
+
+export type BeatTableLabels = {
+    caption: string;
+    columns: Record<'play' | 'cover' | 'title' | 'bpm' | 'key' | 'tags' | 'price' | 'action', string>;
+    sort: string;
+    play: string;
+    onRequest: string;
+    contact: string;
+    buy: string;
+    picker: Record<'locale' | 'title' | 'close' | 'unavailable' | 'files' | 'streams' | 'copies' | 'videos' | 'exclusive' | 'unlimited' | 'compare', string> & { deliverables: Record<Deliverable, string> };
+    filters: Record<'label' | 'tags' | 'key' | 'anyKey' | 'bpm' | 'min' | 'max' | 'reset', string>;
+    counts: string[];
+    none: string;
+};
+
+export type BeatTableProps = {
+    rows: BeatRow[];
+    tags: string[];
+    keys: { value: string; label: string }[];
+    bounds: { min: number; max: number };
+    filter: BeatFilter;
+    contact: string;
+    checkout: boolean;
+    tiers: TierColumn[];
+    labels: BeatTableLabels;
+};
