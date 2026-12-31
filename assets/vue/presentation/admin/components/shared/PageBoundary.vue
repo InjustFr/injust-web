@@ -14,9 +14,10 @@ const failed = ref(false);
 
 watch(() => route.path, () => { failed.value = false; });
 
-onErrorCaptured((_error, instance) => {
+onErrorCaptured((error, instance) => {
     if (instance?.$.type !== props.page.type || instance.$.isMounted) return true;
     failed.value = true;
+    console.error(error);
     return false;
 });
 </script>
