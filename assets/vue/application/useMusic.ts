@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from 'vue';
+import { ref } from 'vue';
 import { moveId } from '../domain/forms.ts';
 import { imageUrl } from '../domain/imageUrl.ts';
 import { textForm, textPayload } from '../domain/musicForm.ts';
@@ -10,6 +10,7 @@ import {
     createSocialLink, createVideo, deletePortrait, deleteSocialLink, deleteVideo, loadMusic,
     orderSocialLinks, orderVideos, saveText, uploadPortrait,
 } from '../infrastructure/api/music.ts';
+import { useDraft } from './useDraft.ts';
 import { useImageFraming } from './useImageFraming.ts';
 import { useToast } from './useToast.ts';
 
@@ -88,10 +89,8 @@ export function useSocialLinks() {
 
 export function useTexts(text: () => MusicText) {
     const framing = useImageFraming('portrait', imageUrl);
-    const form = reactive(textForm(text()));
+    const { form, save } = useDraft(text, textForm);
     const { errors, saving: busy, submit } = useSubmit();
-
-    watch(text, (saved) => Object.assign(form, textForm(saved)));
 
     function upload(files: ArrayLike<Blob>) {
         const body = imageUpload(files);
@@ -104,7 +103,7 @@ export function useTexts(text: () => MusicText) {
         saving: busy,
         framing,
         upload,
-        save: () => submit(() => saveText(textPayload(form))),
+        save: () => save(() => submit(() => saveText(textPayload(form)))),
         removePortrait: () => saving(deletePortrait),
     };
 }

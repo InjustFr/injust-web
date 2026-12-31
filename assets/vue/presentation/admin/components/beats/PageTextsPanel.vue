@@ -1,36 +1,35 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useBeats } from '../../../../application/useBeats.ts';
 import { useToast } from '../../../../application/useToast.ts';
+import { useDraft } from '../../../../application/useDraft.ts';
 import { pageForm } from '../../../../domain/beatsForm.ts';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();
 const { savePage } = useBeats();
 const toast = useToast();
-const form = reactive(pageForm(props.page));
+const { form, save: saveDraft } = useDraft(() => props.page, pageForm);
 const errors = ref({});
 const saving = ref(false);
 const FIELDS = ['intro', 'faq'];
 const LANGUAGES = ['fr', 'en'];
 
-watch(() => props.page, (page) => Object.assign(form, pageForm(page)));
-
 async function save() {
     errors.value = {};
     saving.value = true;
-    await toast.attempt(async () => {
+    await saveDraft(() => toast.attempt(async () => {
         try {
             await savePage(form);
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;
         }
-    }, t('admin.beats.saved'));
+    }, t('admin.beats.saved')));
     saving.value = false;
 }
 </script>

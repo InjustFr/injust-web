@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick, ref } from 'vue';
 const api = vi.hoisted(() => {
     Object.assign(globalThis, { document: { body: { dataset: {} }, getElementById: () => null, createElement: () => ({}) } });
     return { load: vi.fn(), post: vi.fn(), put: vi.fn(), del: vi.fn() };
@@ -6,9 +7,9 @@ const api = vi.hoisted(() => {
 vi.mock('../infrastructure/useApi.ts', () => ({ useApi: () => api }));
 
 import { ApiError } from '../infrastructure/http.ts';
-import { useMusic, useSocialLinks, useVideos } from './useMusic.ts';
+import { useMusic, useSocialLinks, useTexts, useVideos } from './useMusic.ts';
 import { useToast } from './useToast.ts';
-import type { MusicAdmin } from '../domain/musicForm.ts';
+import type { MusicAdmin, MusicText } from '../domain/musicForm.ts';
 
 const ids = (body: { ids: string[] }) => body.ids.join('');
 const listed = (order: string) => [...order].map((id) => ({ id }));
@@ -93,5 +94,19 @@ describe('adding', () => {
         expect(links.errors.value).toEqual({ url: 'Https only' });
         expect(links.form.value.url).toBe('http://x');
         expect(links.saving.value).toBe(false);
+    });
+});
+
+describe('texts', () => {
+    it('keeps the typed text when the music data is refreshed', async () => {
+        const blank = { fr: '', en: '' };
+        const saved: MusicText = { tagline: blank, manifesto: blank, bio: blank, hooks: [], portrait: null };
+        const text = ref(saved);
+        const { form } = useTexts(() => text.value);
+        form.tagline.fr = 'Typed';
+        text.value = { ...saved, bio: { fr: 'New bio', en: '' }, portrait: '01X' };
+        await nextTick();
+        expect(form.tagline.fr).toBe('Typed');
+        expect(form.bio.fr).toBe('New bio');
     });
 });
