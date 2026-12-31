@@ -8,6 +8,7 @@ use App\Sales\Application\CheckoutProducts;
 use App\Sales\Application\ProductTypeSettings;
 use App\Sales\Domain\Exception\CheckoutClosed;
 use App\Sales\Domain\Exception\LicenceChanged;
+use App\Sales\Domain\Exception\PriceChanged;
 use App\Sales\Domain\Exception\ProductUnavailable;
 use App\Sales\Domain\Exception\SectionClosed;
 use App\Sales\Domain\Exception\TermsChanged;
@@ -30,6 +31,9 @@ final readonly class CheckoutChecks
     public function check(StartCheckout $command): CheckedCheckout
     {
         $product = $this->product($command);
+        if ($product->price->cents !== $command->priceCents) {
+            throw new PriceChanged($product->price->cents);
+        }
         $terms = $this->terms($command);
 
         return new CheckedCheckout($product, $terms, null === $product->beat ? null : $this->licence($command, $product->beat));

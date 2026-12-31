@@ -49,6 +49,7 @@ sales:
     section_closed: 'Cette partie du site est fermée pour le moment : contactez-moi pour réserver.'
     product_unavailable: 'Cette offre ne peut pas être payée en ligne : elle a peut-être changé ou se fait sur devis. Contactez-moi pour la réserver.'
     missing_consent: 'Cochez toutes les cases ci-dessus pour passer la commande.'
+    price_changed: 'Le prix a changé pendant que cette page était ouverte : il est désormais de {price, number, ::currency/EUR}. Rechargez la page et commandez à nouveau.'
     terms_changed: 'Les conditions générales de vente ont changé pendant que cette page était ouverte : rechargez-la, relisez-les et commandez à nouveau.'
     licence_changed: 'Les conditions de la licence ont changé pendant que cette page était ouverte : rechargez-la, relisez-les et commandez à nouveau.'
     payment_unavailable: 'La page de paiement n’a pas pu s’ouvrir : réessayez dans quelques minutes.'

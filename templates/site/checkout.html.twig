@@ -61,7 +61,7 @@
         </section>
         <div class="checkout-form" data-island="CheckoutForm" data-props="{{ {
             endpoint: path('api_checkout_start'),
-            product: {productType: product.type.value, productId: product.id, locale: locale, cgvVersion: cgv.version}|merge(tier ? {tierId: tier.tierId, licenceVersion: licence.version} : {}),
+            product: {productType: product.type.value, productId: product.id, locale: locale, priceCents: product.price.cents, cgvVersion: cgv.version}|merge(tier ? {tierId: tier.tierId, licenceVersion: licence.version} : {}),
             consents: product.type.requiredConsents()|map(kind => {kind: kind.value, text: ('sales.consents.' ~ kind.value)|trans({version: kind.value == 'licence' ? licence.version : cgv.version})}),
             terms: {href: path('legal', {kind: cgv.kind.value}), label: 'site.checkout.terms_link'|trans({version: cgv.version})},
             licence: tier ? {href: path('legal', {kind: 'licence'}), label: 'site.checkout.licence_link'|trans} : null,

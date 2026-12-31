@@ -11,6 +11,7 @@ use App\Sales\Domain\Exception\OrderNotFound;
 use App\Sales\Domain\Exception\OrderNotPaid;
 use App\Sales\Domain\Exception\PaymentMismatch;
 use App\Sales\Domain\Exception\PaymentUnavailable;
+use App\Sales\Domain\Exception\PriceChanged;
 use App\Sales\Domain\Exception\ProductUnavailable;
 use App\Sales\Domain\Exception\RefundBeforePayment;
 use App\Sales\Domain\Exception\RefundUnavailable;
@@ -23,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SalesExceptionsTest extends TestCase
 {
-    /** @return iterable<string, array{\Closure(): DomainException, string, array<string, string>}> */
+    /** @return iterable<string, array{\Closure(): DomainException, string, array<string, float|string>}> */
     public static function exceptions(): iterable
     {
         yield 'checkout closed' => [static fn (): DomainException => new CheckoutClosed(), 'sales.checkout_closed', []];
@@ -31,6 +32,7 @@ final class SalesExceptionsTest extends TestCase
         yield 'product unavailable' => [static fn (): DomainException => new ProductUnavailable(), 'sales.product_unavailable', []];
         yield 'missing consent' => [static fn (): DomainException => new MissingConsent(), 'sales.missing_consent', []];
         yield 'terms changed' => [static fn (): DomainException => new TermsChanged(), 'sales.terms_changed', []];
+        yield 'price changed' => [static fn (): DomainException => new PriceChanged(4550), 'sales.price_changed', ['price' => 45.5]];
         yield 'payment unavailable' => [static fn (): DomainException => new PaymentUnavailable(), 'sales.payment_unavailable', []];
         yield 'payment mismatch' => [static fn (): DomainException => new PaymentMismatch('INJ-AAAAAA'), 'sales.payment_mismatch', ['reference' => 'INJ-AAAAAA']];
         yield 'order not paid' => [static fn (): DomainException => new OrderNotPaid('INJ-AAAAAA'), 'sales.order_not_paid', ['reference' => 'INJ-AAAAAA']];
@@ -43,7 +45,7 @@ final class SalesExceptionsTest extends TestCase
 
     /**
      * @param \Closure(): DomainException $raise
-     * @param array<string, string>       $parameters
+     * @param array<string, float|string> $parameters
      */
     #[DataProvider('exceptions')]
     public function testEachRefusalCarriesItsTranslationKeyAndParameters(\Closure $raise, string $key, array $parameters): void

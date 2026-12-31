@@ -31,6 +31,7 @@ export function checkoutPayload(form, product) {
         locale: product.locale,
         email: form.email.trim(),
         consents: requiredConsents(product.productType).filter((kind) => form.consents.includes(kind)),
+        priceCents: product.priceCents,
         cgvVersion: product.cgvVersion,
         ...(product.tierId ? { tierId: product.tierId, licenceVersion: product.licenceVersion } : {}),
     };

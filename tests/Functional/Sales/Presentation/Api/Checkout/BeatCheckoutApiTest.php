@@ -30,7 +30,7 @@ final class BeatCheckoutApiTest extends WebTestCase
         $tier = self::tier('Premium', 5900, [Deliverable::Mp3, Deliverable::Wav]);
         $beat = self::beatOnSale();
 
-        self::checkout($client, $beat->id()->toBase32(), ['productType' => 'beat', 'tierId' => $tier->id()->toBase32(), 'consents' => self::BEAT_CONSENTS, 'licenceVersion' => 1, 'locale' => 'en']);
+        self::checkout($client, $beat->id()->toBase32(), ['productType' => 'beat', 'tierId' => $tier->id()->toBase32(), 'consents' => self::BEAT_CONSENTS, 'licenceVersion' => 1, 'locale' => 'en', 'priceCents' => 5900]);
 
         self::assertResponseStatusCodeSame(201);
         $view = self::onlyOrder();
@@ -41,6 +41,21 @@ final class BeatCheckoutApiTest extends WebTestCase
         self::assertSame([$tier->id()->toBase32(), 'riot', [Deliverable::Mp3, Deliverable::Wav], 10000], [$licence->beat->tierId, $licence->beat->slug, $licence->beat->deliverables, $licence->beat->streamCap]);
         self::assertSame(['Licence accordée par Louis Injust', 'Licence granted by Louis Injust'], [$licence->terms->body->fr, $licence->terms->body->en]);
         self::assertSame('en:licence:v1', $order?->consents()[2]->text);
+    }
+
+    public function testThePriceOfAnotherTierDoesNotMatter(): void
+    {
+        $client = self::shop();
+        self::openShop(beats: true);
+        self::writeLegal(LegalKind::Licence, 'Licence', 'Licence');
+        $tier = self::tier('Basic', 2900, [Deliverable::Mp3]);
+        self::tier('Premium', 9900, [Deliverable::Mp3], false, 1);
+        $beat = self::beatOnSale();
+
+        self::checkout($client, $beat->id()->toBase32(), ['productType' => 'beat', 'tierId' => $tier->id()->toBase32(), 'consents' => self::BEAT_CONSENTS, 'licenceVersion' => 1, 'priceCents' => 2900]);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(2900, self::onlyOrder()->price->cents);
     }
 
     /** @param array<string, mixed> $overrides */
@@ -60,7 +75,7 @@ final class BeatCheckoutApiTest extends WebTestCase
             self::persist($beat);
         }
 
-        self::checkout($client, $beat->id()->toBase32(), ['productType' => 'beat', 'tierId' => $tiers['missing-file' === $case ? 'exclusive' : 'basic']->id()->toBase32(), 'consents' => self::BEAT_CONSENTS, 'licenceVersion' => 1, ...$overrides]);
+        self::checkout($client, $beat->id()->toBase32(), ['productType' => 'beat', 'tierId' => $tiers['missing-file' === $case ? 'exclusive' : 'basic']->id()->toBase32(), 'consents' => self::BEAT_CONSENTS, 'licenceVersion' => 1, 'priceCents' => 2900, ...$overrides]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame($detail, Json::string(Json::decode((string) $client->getResponse()->getContent()), 'detail'));
@@ -78,6 +93,7 @@ final class BeatCheckoutApiTest extends WebTestCase
         yield 'hidden beat' => [true, true, 'hidden', [], $unavailable];
         yield 'sold exclusively' => [true, true, 'sold', [], $unavailable];
         yield 'file of the tier missing' => [true, true, 'missing-file', [], $unavailable];
+        yield 'tier price changed since the page was shown' => [true, true, 'listed', ['priceCents' => 2500, 'licenceVersion' => 2], 'The price changed while this page was open: it is now €29.00. Reload the page and order again.'];
         yield 'licence edited since the page was shown' => [true, true, 'listed', ['licenceVersion' => 2], 'The licence terms changed while this page was open: reload it, read them and order again.'];
         yield 'licence version missing' => [true, true, 'listed', ['licenceVersion' => null], 'The licence terms changed while this page was open: reload it, read them and order again.'];
         yield 'licence not accepted' => [true, true, 'listed', ['consents' => ['terms', 'digital-waiver']], 'Tick every box above to place the order.'];
