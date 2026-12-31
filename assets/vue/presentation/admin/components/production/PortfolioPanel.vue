@@ -7,23 +7,18 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { moveId } from '../../../../domain/forms.js';
+import { useProduction } from '../../../../application/useProduction.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import { useImageFocus } from '../../../../application/useImageFraming.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import PortfolioModal from './PortfolioModal.vue';
 
-const props = defineProps({ items: { type: Array, required: true } });
+defineProps({ items: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { moveItem, removeItem } = useProduction();
 const focus = useImageFocus();
 const editing = ref(null);
 const open = ref(false);
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/production/portfolio/order', { ids: moveId(props.items.map((item) => item.id), id, delta) }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/production/portfolio/${id}`), t('admin.production.saved'));
 
 function edit(id) {
     editing.value = id;
@@ -45,9 +40,9 @@ function edit(id) {
                     {{ item.title }}
                     <span class="rows__sub">{{ item.artist }}<template v-if="item.year !== null"> · {{ item.year }}</template> · {{ item.roles.map((role) => t(`admin.production.kinds.${role}`)).join(', ') }}</span>
                 </span>
-                <OrderButtons :first="index === 0" :last="index === items.length - 1" @move="(delta) => reorder(item.id, delta)" />
+                <OrderButtons :first="index === 0" :last="index === items.length - 1" @move="(delta) => moveItem(item.id, delta)" />
                 <IconButton :icon="Pencil" :label="t('admin.production.edit')" @click="edit(item.id)" />
-                <ConfirmButton :icon="Trash2" :label="t('admin.production.delete')" @confirm="remove(item.id)" />
+                <ConfirmButton :icon="Trash2" :label="t('admin.production.delete')" @confirm="removeItem(item.id)" />
             </li>
         </ul>
         <PortfolioModal v-model:open="open" :item="items.find((item) => item.id === editing) ?? null" />

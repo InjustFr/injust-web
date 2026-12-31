@@ -5,15 +5,13 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { FORMATS, KINDS, offerForm, offerPayload, sessionsFor } from '../../../../domain/lessonsForm.js';
+import { useLessons } from '../../../../application/useLessons.js';
+import { FORMATS, KINDS, offerForm, sessionsFor } from '../../../../domain/lessonsForm.js';
 
 const props = defineProps({ offer: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { saveOffer } = useLessons();
 const form = reactive(offerForm(null));
 const errors = ref({});
 const saving = ref(false);
@@ -32,17 +30,10 @@ watch(() => form.kind, (kind) => { form.sessions = sessionsFor(kind, form.sessio
 async function save() {
     errors.value = {};
     saving.value = true;
-    const done = await toast.attempt(async () => {
-        try {
-            const body = offerPayload(form);
-            await (props.offer ? api.put(`/api/admin/lessons/offers/${props.offer.id}`, body) : api.post('/api/admin/lessons/offers', body));
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.lessons.saved'));
+    const result = await saveOffer(props.offer?.id, form);
+    errors.value = result.errors;
     saving.value = false;
-    if (done) open.value = false;
+    if (result.done) open.value = false;
 }
 </script>
 
