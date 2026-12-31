@@ -85,7 +85,7 @@ describe('useFileUpload', () => {
         const finished = start(new Blob());
         FakeXhr.last.respond(200);
         await expect(finished).resolves.toBe(false);
-        expect(state.value).toMatchObject({ status: 'failed', error: t('common.error') });
+        expect(state.value).toMatchObject({ status: 'failed', error: i18n.global.t('common.error') });
         expect(onDone).not.toHaveBeenCalled();
     });
 

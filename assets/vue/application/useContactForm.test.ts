@@ -22,8 +22,8 @@ describe('useContactForm', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it('is sent even when the answer has no readable body', async () => {
-        answer(201, '');
+    it('sends the message in the language of the page', async () => {
+        answer(201, {});
         const { sent, sending, submit } = filled();
         await submit();
         expect([sent.value, sending.value]).toEqual([true, false]);
