@@ -1,14 +1,13 @@
 <script setup>
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useLessons } from '../../../application/useLessons.js';
 import OffersPanel from '../components/lessons/OffersPanel.vue';
 import PageTextsPanel from '../components/lessons/PageTextsPanel.vue';
 
 const { t } = useI18n();
-const lessons = ref(null);
-await useApi().load('/api/admin/lessons', lessons);
+const { lessons, load } = useLessons();
+await load();
 </script>
 
 <template>

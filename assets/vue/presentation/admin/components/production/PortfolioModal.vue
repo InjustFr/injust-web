@@ -5,19 +5,16 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
 import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
-import { useToast } from '../../../../application/useToast.js';
-import { KINDS, portfolioForm, portfolioPayload } from '../../../../domain/productionForm.js';
-import { imageUpload } from '../../../../infrastructure/api/images.js';
+import { useProduction } from '../../../../application/useProduction.js';
+import { KINDS, portfolioForm } from '../../../../domain/productionForm.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const props = defineProps({ item: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { saveItem, addCover, removeCover } = useProduction();
 const framing = useImageFraming('cover', imageUrl);
 const focus = useImageFocus();
 const form = reactive(portfolioForm(null));
@@ -33,26 +30,16 @@ watch(open, (isOpen) => {
 async function save() {
     errors.value = {};
     saving.value = true;
-    const done = await toast.attempt(async () => {
-        try {
-            const body = portfolioPayload(form);
-            await (props.item ? api.put(`/api/admin/production/portfolio/${props.item.id}`, body) : api.post('/api/admin/production/portfolio', body));
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.production.saved'));
+    const result = await saveItem(props.item?.id, form);
+    errors.value = result.errors;
     saving.value = false;
-    if (done) open.value = false;
+    if (result.done) open.value = false;
 }
 
 function upload(event) {
-    const body = imageUpload(event.target.files);
+    addCover(props.item.id, event.target.files, framing);
     event.target.value = '';
-    if (body) toast.attempt(async () => framing.uploaded((await api.post(`/api/admin/production/portfolio/${props.item.id}/cover`, body)).cover), t('admin.production.saved'));
 }
-
-const removeCover = () => toast.attempt(() => api.del(`/api/admin/production/portfolio/${props.item.id}/cover`), t('admin.production.saved'));
 </script>
 
 <template>
@@ -86,7 +73,7 @@ const removeCover = () => toast.attempt(() => api.del(`/api/admin/production/por
                     <input class="visually-hidden" type="file" accept="image/*" name="cover" @change="upload" />
                 </label>
                 <BaseButton v-if="item.cover" variant="secondary" @click="framing.adjust(item.cover)">{{ t('admin.framing.adjust') }}</BaseButton>
-                <ConfirmButton v-if="item.cover" :label="t('admin.production.remove')" @confirm="removeCover" />
+                <ConfirmButton v-if="item.cover" :label="t('admin.production.remove')" @confirm="removeCover(item.id)" />
             </div>
 
             <BaseButton type="submit" :loading="saving">{{ t('admin.production.save') }}</BaseButton>
