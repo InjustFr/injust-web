@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, ref } from 'vue';
-import { youtubeEmbedUrl } from '../../../domain/embedUrls.js';
+import { youtubeEmbedUrl } from '../../../domain/embedUrls.ts';
 
 const props = defineProps({
     youtubeId: { type: String, required: true },

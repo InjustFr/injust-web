@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useSettings } from '../../../../application/useSettings.js';
-import { useToast } from '../../../../application/useToast.js';
-import { generalForm, generalPayload } from '../../../../domain/settingsForm.js';
-import { mergeUntouched } from '../../../../domain/forms.js';
+import { useSettings } from '../../../../application/useSettings.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { generalForm, generalPayload } from '../../../../domain/settingsForm.ts';
+import { mergeUntouched } from '../../../../domain/forms.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ settings: { type: Object, required: true } });

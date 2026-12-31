@@ -6,10 +6,10 @@ import BaseButton from '../../ui/BaseButton.vue';
 import BaseSelect from '../../ui/BaseSelect.vue';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useOrders } from '../../../application/useOrders.js';
+import { useOrders } from '../../../application/useOrders.ts';
 import OrdersTable from '../components/orders/OrdersTable.vue';
 import TotalsPanel from '../components/orders/TotalsPanel.vue';
-import { STATUSES, yearOptions } from '../../../domain/ordersView.js';
+import { STATUSES, yearOptions } from '../../../domain/ordersView.ts';
 
 const { t } = useI18n();
 const { year, status, orders, totals, exportUrl, loaded } = useOrders();

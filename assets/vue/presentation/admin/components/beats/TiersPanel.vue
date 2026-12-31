@@ -7,10 +7,10 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useLicences } from '../../../../application/useLicences.js';
-import { useToast } from '../../../../application/useToast.js';
-import { intlLocale } from '../../../../i18n/locale.js';
-import { capsOf } from '../../../../domain/beatsForm.js';
+import { useLicences } from '../../../../application/useLicences.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { intlLocale } from '../../../../i18n/locale.ts';
+import { capsOf } from '../../../../domain/beatsForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import TierModal from './TierModal.vue';
 

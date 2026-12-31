@@ -6,8 +6,8 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useVideos } from '../../../../application/useMusic.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useVideos } from '../../../../application/useMusic.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 
 defineProps({ videos: { type: Array, required: true } });

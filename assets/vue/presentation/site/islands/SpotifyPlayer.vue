@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, ref } from 'vue';
-import { spotifyEmbedUrl } from '../../../domain/embedUrls.js';
+import { spotifyEmbedUrl } from '../../../domain/embedUrls.ts';
 
 const props = defineProps({
     kind: { type: String, required: true },

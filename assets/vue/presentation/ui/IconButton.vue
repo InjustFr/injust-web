@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { TooltipArrow, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui';
-import { ignoreWhenUnavailable } from '../composables/unavailableClick.js';
+import type { Component } from 'vue';
+import { ignoreWhenUnavailable } from '../composables/unavailableClick.ts';
 
 defineOptions({ inheritAttrs: false });
 
-defineProps({
-    icon: { type: [Object, Function], required: true },
-    label: { type: String, required: true },
-    variant: { type: String, default: 'default' },
-    pressed: { type: Boolean, default: undefined },
-    disabled: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{
+    icon: Component;
+    label: string;
+    variant?: string;
+    pressed?: boolean | undefined;
+    disabled?: boolean;
+}>(), { variant: 'default', pressed: undefined });
 </script>
 
 <template>

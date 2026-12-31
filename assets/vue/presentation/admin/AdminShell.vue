@@ -4,9 +4,9 @@ import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../ui/ToastHost.vue';
-import { useAdminShell } from '../../application/useAdminShell.js';
-import { useKeptFocus } from '../composables/useKeptFocus.js';
-import { intlLocale } from '../../i18n/locale.js';
+import { useAdminShell } from '../../application/useAdminShell.ts';
+import { useKeptFocus } from '../composables/useKeptFocus.ts';
+import { intlLocale } from '../../i18n/locale.ts';
 
 const { t } = useI18n();
 const { session, open } = useAdminShell();

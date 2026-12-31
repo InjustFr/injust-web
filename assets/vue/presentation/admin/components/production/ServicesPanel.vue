@@ -7,8 +7,8 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useProduction } from '../../../../application/useProduction.js';
-import { intlLocale } from '../../../../i18n/locale.js';
+import { useProduction } from '../../../../application/useProduction.ts';
+import { intlLocale } from '../../../../i18n/locale.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ServiceModal from './ServiceModal.vue';
 

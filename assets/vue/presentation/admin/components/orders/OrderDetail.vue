@@ -4,11 +4,11 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
-import { useOrder } from '../../../../application/useOrder.js';
-import { useToast } from '../../../../application/useToast.js';
-import { intlLocale } from '../../../../i18n/locale.js';
-import { formatMoney } from '../../../../i18n/money.js';
-import { canRefund, hasConflict } from '../../../../domain/ordersView.js';
+import { useOrder } from '../../../../application/useOrder.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { intlLocale } from '../../../../i18n/locale.ts';
+import { formatMoney } from '../../../../i18n/money.ts';
+import { canRefund, hasConflict } from '../../../../domain/ordersView.ts';
 import RefundModal from './RefundModal.vue';
 
 const source = defineProps({ order: { type: Object, required: true } });

@@ -3,7 +3,7 @@ import { Copy } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
-import { useToast } from '../../../../application/useToast.js';
+import { useToast } from '../../../../application/useToast.ts';
 
 const { t } = useI18n();
 const toast = useToast();

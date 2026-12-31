@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatMoney } from '../../../../i18n/money.js';
-import { thresholdProgress, totalsTable } from '../../../../domain/ordersView.js';
+import { formatMoney } from '../../../../i18n/money.ts';
+import { thresholdProgress, totalsTable } from '../../../../domain/ordersView.ts';
 
 const props = defineProps({ totals: { type: Object, required: true }, year: { type: Number, required: true } });
 const { t } = useI18n();

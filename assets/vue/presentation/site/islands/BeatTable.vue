@@ -1,10 +1,10 @@
 <script setup>
 import { X } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
-import { useBeatFilters } from '../../../application/useBeatFilters.js';
-import { useBeatPlayer } from '../../../application/useBeatPlayer.js';
-import { formatBpm, formatDuration } from '../../../domain/beatTable.js';
-import { capLabel, licenceOptions } from '../../../domain/licencePicker.js';
+import { useBeatFilters } from '../../../application/useBeatFilters.ts';
+import { useBeatPlayer } from '../../../application/useBeatPlayer.ts';
+import { formatBpm, formatDuration } from '../../../domain/beatTable.ts';
+import { capLabel, licenceOptions } from '../../../domain/licencePicker.ts';
 
 const props = defineProps({
     rows: { type: Array, required: true },

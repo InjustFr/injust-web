@@ -6,12 +6,12 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useBeats } from '../../../../application/useBeats.js';
-import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
-import { useToast } from '../../../../application/useToast.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useBeats } from '../../../../application/useBeats.ts';
+import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
-import { KEYS, beatForm, keyLabel } from '../../../../domain/beatsForm.js';
+import { KEYS, beatForm, keyLabel } from '../../../../domain/beatsForm.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ beat: { type: Object, default: null } });

@@ -1,4 +1,4 @@
-const entries = '^assets/[^/]+\\.js$';
+const entries = '^assets/[^/]+\\.ts$';
 const domain = '^assets/vue/domain/';
 const infrastructure = '^assets/vue/infrastructure/';
 const application = '^assets/vue/application/';
@@ -9,9 +9,9 @@ const components = '^assets/vue/presentation/(ui/|auth/AuthMessage\\.vue$)';
 const pages = '^assets/vue/presentation/(admin/pages/|auth/LoginPage\\.vue$)';
 const islands = '^assets/vue/presentation/site/islands/';
 const composables = '^assets/vue/presentation/composables/';
-const site = '^assets/(site\\.js|vue/presentation/site/)';
-const admin = '^assets/(admin\\.js|vue/presentation/admin/)';
-const tests = '\\.test\\.js$';
+const site = '^assets/(site\\.ts|vue/presentation/site/)';
+const admin = '^assets/(admin\\.ts|vue/presentation/admin/)';
+const tests = '\\.test\\.ts$';
 const packages = '(^|/)node_modules/';
 const testRunner = '(^|/)node_modules/(vitest|@vitest)/';
 
@@ -46,7 +46,7 @@ module.exports = {
             name: 'site-never-reaches-memory-or-vue-i18n',
             severity: 'error',
             from: { path: site },
-            to: { path: ['^assets/vue/infrastructure/responseCache\\.js$', '(^|/)node_modules/vue-i18n/'], reachable: true },
+            to: { path: ['^assets/vue/infrastructure/responseCache\\.ts$', '(^|/)node_modules/vue-i18n/'], reachable: true },
         },
         {
             name: 'ui-is-leaf',
@@ -63,7 +63,7 @@ module.exports = {
         {
             name: 'pages-islands-only-from-entries',
             severity: 'error',
-            from: { pathNot: [entries, '^assets/vue/presentation/admin/router\\.js$', pages, islands, tests] },
+            from: { pathNot: [entries, '^assets/vue/presentation/admin/router\\.ts$', pages, islands, tests] },
             to: { path: [pages, islands] },
         },
         {
@@ -90,6 +90,7 @@ module.exports = {
     options: {
         doNotFollow: { path: 'node_modules' },
         moduleSystems: ['es6'],
-        enhancedResolveOptions: { extensions: ['.js', '.vue', '.json'] },
+        tsPreCompilationDeps: true,
+        enhancedResolveOptions: { extensions: ['.ts', '.js', '.vue', '.json'] },
     },
 };

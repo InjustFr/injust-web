@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { Check, ChevronDown } from '@lucide/vue';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
@@ -8,20 +8,20 @@ const { t } = useI18n();
 
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps({
-    options: { type: Array, required: true },
-    placeholder: { type: String, default: undefined },
-});
-const model = defineModel({ type: [String, Number, null], default: '' });
+const props = defineProps<{
+    options: { value: string | number | null; label: string; color?: string }[];
+    placeholder?: string;
+}>();
+const model = defineModel<string | number | null>({ default: '' });
 
 const NONE = '__none__';
-const toItemValue = (value) => (value === '' || value === null ? NONE : String(value));
+const toItemValue = (value: string | number | null) => (value === '' || value === null ? NONE : String(value));
 
 const items = computed(() => props.options.map((option) => ({ ...option, itemValue: toItemValue(option.value) })));
 
 const selected = computed({
     get: () => items.value.find((option) => option.value === model.value)?.itemValue ?? '',
-    set: (itemValue) => {
+    set: (itemValue: string) => {
         model.value = items.value.find((option) => option.itemValue === itemValue)?.value ?? null;
     },
 });

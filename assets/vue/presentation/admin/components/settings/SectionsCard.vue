@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageSection from '../../../ui/PageSection.vue';
-import { errorText } from '../../../../application/errorText.js';
-import { useSettings } from '../../../../application/useSettings.js';
-import { useToast } from '../../../../application/useToast.js';
-import { checkoutBlocked } from '../../../../domain/settingsForm.js';
+import { errorText } from '../../../../application/errorText.ts';
+import { useSettings } from '../../../../application/useSettings.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { checkoutBlocked } from '../../../../domain/settingsForm.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const SECTIONS = ['lessons', 'production', 'beats'];

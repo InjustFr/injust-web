@@ -1,30 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
-import { keyFocus, objectPosition, pointerFocus } from '../../domain/focusPoint.js';
+import { keyFocus, objectPosition, pointerFocus } from '../../domain/focusPoint.ts';
+import type { Focus } from '../../domain/focusPoint.ts';
 
-defineProps({
-    src: { type: String, required: true },
-    label: { type: String, required: true },
-    valueText: { type: String, required: true },
-    frames: { type: Array, required: true },
-});
-const focus = defineModel({ type: Object, required: true });
+defineProps<{
+    src: string;
+    label: string;
+    valueText: string;
+    frames: { label: string; ratio: number }[];
+}>();
+const focus = defineModel<Focus>({ required: true });
 const position = computed(() => objectPosition(focus.value));
 
-function point(event) {
-    focus.value = pointerFocus(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect());
+function point(event: PointerEvent) {
+    focus.value = pointerFocus(event.clientX, event.clientY, (event.currentTarget as Element).getBoundingClientRect());
 }
 
-function press(event) {
-    event.currentTarget.setPointerCapture(event.pointerId);
+function press(event: PointerEvent) {
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
     point(event);
 }
 
-function drag(event) {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event);
+function drag(event: PointerEvent) {
+    if ((event.currentTarget as Element).hasPointerCapture(event.pointerId)) point(event);
 }
 
-function key(event) {
+function key(event: KeyboardEvent) {
     const moved = keyFocus(focus.value, event.key, event.shiftKey);
     if (!moved) return;
     event.preventDefault();

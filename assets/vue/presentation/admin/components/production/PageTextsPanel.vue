@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useProduction } from '../../../../application/useProduction.js';
-import { useDraft } from '../../../../application/useDraft.js';
-import { pageForm } from '../../../../domain/productionForm.js';
+import { useProduction } from '../../../../application/useProduction.ts';
+import { useDraft } from '../../../../application/useDraft.ts';
+import { pageForm } from '../../../../domain/productionForm.ts';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();

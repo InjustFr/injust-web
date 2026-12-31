@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useBeats } from '../../../application/useBeats.js';
+import { useBeats } from '../../../application/useBeats.ts';
 import BeatsPanel from '../components/beats/BeatsPanel.vue';
 import PageTextsPanel from '../components/beats/PageTextsPanel.vue';
 import TiersPanel from '../components/beats/TiersPanel.vue';

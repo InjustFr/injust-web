@@ -3,10 +3,10 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useImageFraming } from '../../../../application/useImageFraming.js';
-import { useSettings } from '../../../../application/useSettings.js';
-import { useToast } from '../../../../application/useToast.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useImageFraming } from '../../../../application/useImageFraming.ts';
+import { useSettings } from '../../../../application/useSettings.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const SLOTS = [

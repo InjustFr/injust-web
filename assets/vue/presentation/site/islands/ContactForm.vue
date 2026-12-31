@@ -1,7 +1,7 @@
 <script setup>
 import { X } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
-import { useContactForm } from '../../../application/useContactForm.js';
+import { useContactForm } from '../../../application/useContactForm.ts';
 
 const props = defineProps({
     endpoint: { type: String, required: true },

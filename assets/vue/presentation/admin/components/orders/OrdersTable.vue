@@ -3,9 +3,9 @@ import { ChevronDown, ChevronRight } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconButton from '../../../ui/IconButton.vue';
-import { intlLocale } from '../../../../i18n/locale.js';
-import { formatMoney } from '../../../../i18n/money.js';
-import { displayStatus, hasConflict } from '../../../../domain/ordersView.js';
+import { intlLocale } from '../../../../i18n/locale.ts';
+import { formatMoney } from '../../../../i18n/money.ts';
+import { displayStatus, hasConflict } from '../../../../domain/ordersView.ts';
 import OrderDetail from './OrderDetail.vue';
 
 defineProps({ orders: { type: Array, required: true } });

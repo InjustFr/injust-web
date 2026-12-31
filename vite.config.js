@@ -19,14 +19,14 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                site: './assets/site.js',
-                admin: './assets/admin.js',
-                auth: './assets/auth.js',
+                site: './assets/site.ts',
+                admin: './assets/admin.ts',
+                auth: './assets/auth.ts',
             },
         },
     },
     test: {
-        include: ['assets/**/*.test.js', 'bin/**/*.test.mjs'],
+        include: ['assets/**/*.test.ts', 'bin/**/*.test.mjs'],
         environment: 'node',
     },
 });

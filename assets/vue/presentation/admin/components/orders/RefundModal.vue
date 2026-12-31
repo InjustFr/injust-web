@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useRefund } from '../../../../application/useRefund.js';
-import { formatMoney } from '../../../../i18n/money.js';
-import { centsToEuros } from '../../../../domain/forms.js';
-import { REASON_MAX, proRataCents, refundPayload, remainingCents } from '../../../../domain/ordersView.js';
+import { useRefund } from '../../../../application/useRefund.ts';
+import { formatMoney } from '../../../../i18n/money.ts';
+import { centsToEuros } from '../../../../domain/forms.ts';
+import { REASON_MAX, proRataCents, refundPayload, remainingCents } from '../../../../domain/ordersView.ts';
 
 const props = defineProps({ order: { type: Object, required: true } });
 const open = defineModel('open', { type: Boolean, required: true });
