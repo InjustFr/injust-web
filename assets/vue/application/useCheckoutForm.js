@@ -22,7 +22,7 @@ export function useCheckoutForm({ endpoint, product, labels }) {
         message.value = '';
         try {
             const body = await postForm(endpoint, checkoutPayload(form, product), product.locale);
-            if (typeof body?.url === 'string') {
+            if (typeof body?.url === 'string' && body.url !== '') {
                 return body.url;
             }
             message.value = labels.error;

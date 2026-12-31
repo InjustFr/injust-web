@@ -44,7 +44,7 @@ const toggle = (id) => { openId.value = openId.value === id ? null : id; };
                     <td><span class="orders-table__chip" :class="`orders-table__chip--${displayStatus(order)}`">{{ t(`admin.orders.statuses.${displayStatus(order)}`) }}</span> <span v-if="hasConflict(order)" class="orders-table__chip orders-table__chip--conflict">{{ t('admin.orders.detail.conflictBadge') }}</span></td>
                 </tr>
                 <tr v-if="openId === order.id">
-                    <td colspan="8"><OrderDetail :order="order" /></td>
+                    <td colspan="8"><OrderDetail class="orders-table__detail" :order="order" /></td>
                 </tr>
             </tbody>
         </table>
@@ -52,12 +52,13 @@ const toggle = (id) => { openId.value = openId.value === id ? null : id; };
 </template>
 
 <style scoped>
-.orders-table { overflow-x: auto; border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
+.orders-table { container-type: inline-size; overflow-x: auto; border: 0.0625rem solid var(--color-border); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md); }
 th, td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; white-space: nowrap; }
 th { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 600; }
 tbody { border-top: 0.0625rem solid var(--color-border); }
 .orders-table__amount { text-align: right; }
+.orders-table__detail { position: sticky; left: var(--space-3); box-sizing: border-box; width: calc(100cqi - 2 * var(--space-3)); }
 .orders-table__product, .orders-table__customer { min-width: 12rem; white-space: normal; overflow-wrap: anywhere; }
 .orders-table__chip { padding: 0 var(--space-2); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); font-size: var(--font-size-sm); }
 .orders-table__chip--paid { border-color: var(--color-accent); color: var(--color-accent-strong); background: var(--color-accent-soft); }
