@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Download, ShoppingBag } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,7 +12,7 @@ import TotalsPanel from '../components/orders/TotalsPanel.vue';
 import { STATUSES, yearOptions } from '../../../domain/ordersView.ts';
 
 const { t } = useI18n();
-const { year, status, orders, totals, exportUrl, loaded } = useOrders();
+const { year, status, shownYear, orders, totals, exportUrl, loaded } = useOrders();
 const years = yearOptions(year.value).map((value) => ({ value, label: String(value) }));
 const statuses = computed(() => [{ value: '', label: t('admin.orders.allStatuses') }, ...STATUSES.map((value) => ({ value, label: t(`admin.orders.statuses.${value}`) }))]);
 
@@ -28,7 +28,7 @@ await loaded;
             <label class="orders-page__filter">{{ t('admin.orders.year') }}<BaseSelect v-model="year" :options="years" name="year" /></label>
             <label class="orders-page__filter">{{ t('admin.orders.status') }}<BaseSelect v-model="status" :options="statuses" name="status" /></label>
         </div>
-        <TotalsPanel v-if="totals" :totals="totals" :year="year" />
+        <TotalsPanel v-if="totals" :totals="totals" :year="shownYear" />
         <EmptyState v-if="orders.length === 0" :icon="ShoppingBag" :title="t('admin.orders.empty')" />
         <OrdersTable v-else :orders="orders" />
     </div>

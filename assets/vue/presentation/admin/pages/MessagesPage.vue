@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Inbox } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,8 +13,8 @@ const { t } = useI18n();
 const { messages, loaded } = useMessages();
 const showHandled = ref(false);
 await loaded;
-const groups = computed(() => groupByDate(visibleMessages(messages.value, showHandled.value)));
-const day = (date) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'full' }).format(new Date(`${date}T12:00:00`));
+const groups = computed(() => groupByDate(visibleMessages(messages.value ?? [], showHandled.value)));
+const day = (date: string) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'full' }).format(new Date(`${date}T12:00:00`));
 </script>
 
 <template>

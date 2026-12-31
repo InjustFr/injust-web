@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
 import { useProduction } from '../../../application/useProduction.ts';
@@ -14,9 +14,11 @@ await load();
 <template>
     <div class="production-page">
         <PageHeader :title="t('admin.production.title')" :subtitle="t('admin.production.subtitle')" />
-        <ServicesPanel :services="production.services" />
-        <PortfolioPanel :items="production.portfolio" />
-        <PageTextsPanel :page="production.page" />
+        <template v-if="production">
+            <ServicesPanel :services="production.services" />
+            <PortfolioPanel :items="production.portfolio" />
+            <PageTextsPanel :page="production.page" />
+        </template>
     </div>
 </template>
 

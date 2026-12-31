@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Pencil, Plus, SlidersHorizontal, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,22 +8,22 @@ import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useProduction } from '../../../../application/useProduction.ts';
-import { intlLocale } from '../../../../i18n/locale.ts';
+import { formatMoney } from '../../../../i18n/money.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ServiceModal from './ServiceModal.vue';
+import type { ProductionService } from '../../../../domain/productionForm.ts';
 
-defineProps({ services: { type: Array, required: true } });
+defineProps<{ services: ProductionService[] }>();
 const { t } = useI18n();
 const { moveService, removeService } = useProduction();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
-const euros = (cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
-const priceLabel = (service) => {
-    if (service.pricing === 'fixed') return euros(service.price.cents);
-    return service.price.cents === 0 ? t('admin.production.services.onQuote') : t('admin.production.services.from', { price: euros(service.price.cents) });
+const priceLabel = (service: ProductionService) => {
+    if (service.pricing === 'fixed') return formatMoney(service.price.cents);
+    return service.price.cents === 0 ? t('admin.production.services.onQuote') : t('admin.production.services.from', { price: formatMoney(service.price.cents) });
 };
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }
