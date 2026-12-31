@@ -55,7 +55,7 @@ class FakeXhr {
 beforeEach(() => {
     vi.stubGlobal('XMLHttpRequest', FakeXhr);
     vi.stubGlobal('FormData', class { append(name: string, value: unknown) { Object.assign(this, { [name]: value }); } });
-    vi.stubGlobal('window', { location: { assign: vi.fn() } });
+    vi.stubGlobal('window', { addEventListener: () => {}, location: { assign: vi.fn() } });
 });
 
 afterEach(() => vi.unstubAllGlobals());

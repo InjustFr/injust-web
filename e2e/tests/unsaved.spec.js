@@ -22,6 +22,12 @@ test('leaving a page with unsaved text asks first, by a link and by Back', async
     await expect(section(page, 'Music')).toBeFocused();
     await expect(page).toHaveURL('/admin/lessons');
 
+    await page.getByRole('button', { name: 'New offer' }).click();
+    await back(page);
+    await answer(page, 'Keep editing');
+    await expect(page.getByRole('dialog', { name: 'New offer' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
     await intro.focus();
     await back(page);
     await expect(question(page)).toBeVisible();

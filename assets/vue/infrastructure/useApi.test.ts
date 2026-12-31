@@ -23,7 +23,7 @@ beforeEach(async () => {
     calls = [];
     preload = null;
     assign = vi.fn();
-    vi.stubGlobal('window', { location: { assign } });
+    vi.stubGlobal('window', { addEventListener: () => {}, location: { assign } });
     vi.stubGlobal('document', { getElementById: () => (preload ? { textContent: JSON.stringify(preload), remove: () => { preload = null; } } : null) });
     vi.stubGlobal('fetch', vi.fn((url: string, options: RequestInit & { headers: Record<string, string> }) => new Promise<Response>((resolve) => { calls.push({ url, ...options, resolve }); })));
     api = (await import('./useApi.ts')).useApi();

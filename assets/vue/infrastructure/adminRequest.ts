@@ -7,6 +7,7 @@ export const sessionOver = () => over;
 export function signedOut<T>(error: T): T {
     if ((error as { status?: number }).status === 401) {
         over = true;
+        window.addEventListener('pagehide', () => { over = false; }, { once: true });
         window.location.assign('/login');
     }
     return error;

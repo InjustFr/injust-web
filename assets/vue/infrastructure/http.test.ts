@@ -32,7 +32,7 @@ describe('request', () => {
 
     it('has an empty text when the server gave none, and never navigates', async () => {
         const assign = vi.fn();
-        vi.stubGlobal('window', { location: { assign } });
+        vi.stubGlobal('window', { addEventListener: () => {}, location: { assign } });
         answer(502, '<html></html>');
         expect(await failed()).toMatchObject({ message: '', status: 502 });
         answer(401, '{}');

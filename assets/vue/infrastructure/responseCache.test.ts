@@ -21,7 +21,7 @@ beforeEach(async () => {
     vi.resetModules();
     calls = [];
     assign = vi.fn();
-    vi.stubGlobal('window', { location: { assign } });
+    vi.stubGlobal('window', { addEventListener: () => {}, location: { assign } });
     vi.stubGlobal('document', { getElementById: () => null });
     vi.stubGlobal('fetch', vi.fn((url: string, options: RequestInit & { headers: Record<string, string> }) => new Promise<Response>((resolve) => { calls.push({ url, ...options, resolve }); })));
     api = (await import('./useApi.ts')).useApi();

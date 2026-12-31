@@ -18,7 +18,7 @@ async function shell() {
 beforeEach(async () => {
     vi.resetModules();
     assign = vi.fn();
-    vi.stubGlobal('window', { location: { assign } });
+    vi.stubGlobal('window', { addEventListener: () => {}, location: { assign } });
     vi.stubGlobal('document', {
         body: { dataset: {} },
         getElementById: (id: string) => (id === 'app-session' ? { textContent: '{"email":"a@injust.test","logoutToken":"t"}' } : null),

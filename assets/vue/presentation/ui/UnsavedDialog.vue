@@ -9,22 +9,13 @@ import {
     AlertDialogRoot,
     AlertDialogTitle,
 } from 'reka-ui';
-import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { hasUnsaved, useLeaveQuestion } from '../../application/useUnsaved.ts';
 import BaseButton from './BaseButton.vue';
 
 const { t } = useI18n();
 const { asking, discard, keep } = useLeaveQuestion();
-
-let opener: Element | null = null;
-watch(asking, (open) => { if (open) opener = document.activeElement; }, { flush: 'sync' });
-
-function giveFocusBack(event: Event) {
-    event.preventDefault();
-    const target = opener instanceof HTMLElement && opener.isConnected && opener !== document.body ? opener : document.getElementById('main');
-    target?.focus({ preventScroll: true });
-}
 
 const warn = (event: Event) => { if (hasUnsaved()) event.preventDefault(); };
 onMounted(() => window.addEventListener('beforeunload', warn));
@@ -34,8 +25,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warn));
 <template>
     <AlertDialogRoot :open="asking" @update:open="(open) => !open && keep()">
         <AlertDialogPortal>
-            <AlertDialogOverlay class="modal">
-                <AlertDialogContent class="modal__panel" @close-auto-focus="giveFocusBack">
+            <AlertDialogOverlay class="modal unsaved-dialog">
+                <AlertDialogContent class="modal__panel">
                     <AlertDialogTitle class="modal__title">{{ t('ui.unsaved.title') }}</AlertDialogTitle>
                     <AlertDialogDescription class="unsaved-dialog__message">{{ t('ui.unsaved.message') }}</AlertDialogDescription>
                     <div class="actions-row">
@@ -49,5 +40,6 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warn));
 </template>
 
 <style scoped>
+:global(.modal.unsaved-dialog) { z-index: calc(var(--z-modal) + 1); }
 .unsaved-dialog__message { margin: 0; color: var(--color-muted); }
 </style>
