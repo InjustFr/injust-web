@@ -1,16 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import { youtubeEmbedUrl } from '../../../domain/embedUrls.ts';
+import type { VideoFacadeProps } from '../../../domain/embedUrls.ts';
 
-const props = defineProps({
-    youtubeId: { type: String, required: true },
-    title: { type: String, required: true },
-    thumbnail: { type: String, default: null },
-    play: { type: String, required: true },
-});
+const props = defineProps<VideoFacadeProps>();
 
 const playing = ref(false);
-const frame = ref(null);
+const frame = ref<HTMLIFrameElement | null>(null);
 
 async function start() {
     playing.value = true;

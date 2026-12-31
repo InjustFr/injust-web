@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ChevronDown, ChevronRight } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -7,12 +7,13 @@ import { intlLocale } from '../../../../i18n/locale.ts';
 import { formatMoney } from '../../../../i18n/money.ts';
 import { displayStatus, hasConflict } from '../../../../domain/ordersView.ts';
 import OrderDetail from './OrderDetail.vue';
+import type { Order } from '../../../../domain/ordersView.ts';
 
-defineProps({ orders: { type: Array, required: true } });
+defineProps<{ orders: Order[] }>();
 const { t } = useI18n();
-const openId = ref(null);
-const date = (value) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(value));
-const toggle = (id) => { openId.value = openId.value === id ? null : id; };
+const openId = ref<string | null>(null);
+const date = (value: string) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(value));
+const toggle = (id: string) => { openId.value = openId.value === id ? null : id; };
 </script>
 
 <template>

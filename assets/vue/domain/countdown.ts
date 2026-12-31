@@ -14,3 +14,8 @@ export function remaining(now: Date | number | string, target: Date | number | s
         done: left === 0,
     };
 }
+
+export type CountdownProps = {
+    target: string;
+    labels: Record<'days' | 'hours' | 'minutes' | 'seconds' | 'done', string>;
+};

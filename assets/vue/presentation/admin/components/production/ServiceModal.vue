@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,15 +7,16 @@ import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
 import { useProduction } from '../../../../application/useProduction.ts';
 import { KINDS, PRICINGS, serviceForm } from '../../../../domain/productionForm.ts';
+import type { ProductionService } from '../../../../domain/productionForm.ts';
 
-const props = defineProps({ service: { type: Object, default: null } });
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ service: ProductionService | null }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const { saveService } = useProduction();
 const form = reactive(serviceForm(null));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const LANGUAGES = ['fr', 'en'];
+const LANGUAGES = ['fr', 'en'] as const;
 const kinds = KINDS.map((value) => ({ value, label: t(`admin.production.kinds.${value}`) }));
 const pricings = PRICINGS.map((value) => ({ value, label: t(`admin.production.pricings.${value}`) }));
 
@@ -38,25 +39,25 @@ async function save() {
 <template>
     <BaseModal v-model:open="open" :title="service ? t('admin.production.services.edit') : t('admin.production.services.new')">
         <form class="service" @submit.prevent="save">
-            <FormField :label="t('admin.production.services.kind')" as="div" :error="errors.kind ?? null">
+            <FormField :label="t('admin.production.services.kind')" as="div" :error="errors['kind'] ?? null">
                 <BaseSelect v-model="form.kind" :options="kinds" name="kind" />
             </FormField>
-            <FormField v-for="language in LANGUAGES" :key="`title-${language}`" :label="t('admin.production.services.titleField', { language: language.toUpperCase() })" :error="errors[`title.${language}`] ?? errors.title ?? null">
+            <FormField v-for="language in LANGUAGES" :key="`title-${language}`" :label="t('admin.production.services.titleField', { language: language.toUpperCase() })" :error="errors[`title.${language}`] ?? errors['title'] ?? null">
                 <input v-model="form.title[language]" type="text" :name="`title-${language}`" maxlength="200" />
             </FormField>
             <FormField v-for="language in LANGUAGES" :key="`description-${language}`" :label="t('admin.production.services.description', { language: language.toUpperCase() })" :error="errors[`description.${language}`] ?? null">
                 <textarea v-model="form.description[language]" :name="`description-${language}`" rows="2" />
             </FormField>
-            <FormField :label="t('admin.production.services.pricing')" as="div" :error="errors.pricing ?? null">
+            <FormField :label="t('admin.production.services.pricing')" as="div" :error="errors['pricing'] ?? null">
                 <BaseSelect v-model="form.pricing" :options="pricings" name="pricing" />
             </FormField>
-            <FormField :label="form.pricing === 'fixed' ? t('admin.production.services.price') : t('admin.production.services.priceFrom')" :hint="form.pricing === 'fixed' ? t('admin.production.services.priceHint') : t('admin.production.services.priceFromHint')" :error="errors['price.cents'] ?? errors.price ?? null">
+            <FormField :label="form.pricing === 'fixed' ? t('admin.production.services.price') : t('admin.production.services.priceFrom')" :hint="form.pricing === 'fixed' ? t('admin.production.services.priceHint') : t('admin.production.services.priceFromHint')" :error="errors['price.cents'] ?? errors['price'] ?? null">
                 <input v-model="form.price" type="text" inputmode="decimal" name="price" :required="form.pricing === 'fixed'" />
             </FormField>
-            <FormField :label="t('admin.production.services.deliveryDays')" :hint="t('admin.production.services.deliveryDaysHint')" :error="errors.deliveryDays ?? null">
+            <FormField :label="t('admin.production.services.deliveryDays')" :hint="t('admin.production.services.deliveryDaysHint')" :error="errors['deliveryDays'] ?? null">
                 <input v-model="form.deliveryDays" type="number" name="deliveryDays" min="1" max="120" />
             </FormField>
-            <FormField :label="t('admin.production.services.revisions')" :hint="t('admin.production.services.revisionsHint')" :error="errors.revisions ?? null">
+            <FormField :label="t('admin.production.services.revisions')" :hint="t('admin.production.services.revisionsHint')" :error="errors['revisions'] ?? null">
                 <input v-model="form.revisions" type="number" name="revisions" min="0" max="10" />
             </FormField>
             <BaseButton type="submit" :loading="saving">{{ t('admin.production.save') }}</BaseButton>

@@ -1,5 +1,6 @@
 import { EMAIL, failure, length } from './siteForms.ts';
 import type { Cents } from './cents.ts';
+import type { FailureLabels } from './siteForms.ts';
 
 export { failure };
 
@@ -63,3 +64,13 @@ export function checkoutPayload(form: CheckoutFields, product: CheckoutProduct):
     };
 }
 
+type CheckoutLink = { href: string; label: string };
+
+export type CheckoutFormProps = {
+    endpoint: string;
+    product: CheckoutProduct;
+    consents: { kind: ConsentKind; text: string }[];
+    terms: CheckoutLink;
+    licence: CheckoutLink | null;
+    labels: FailureLabels & Record<'email' | 'emailHint' | 'emailInvalid' | 'required' | 'consents' | 'submit' | 'submitting' | 'incomplete', string>;
+};

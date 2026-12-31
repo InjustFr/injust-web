@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
@@ -6,15 +6,16 @@ import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
 import { useSeo } from '../../../application/useSeo.ts';
 import SeoCard from '../components/seo/SeoCard.vue';
+import type { SeoAdmin } from '../../../domain/seoForm.ts';
 
 const { t } = useI18n();
 const { load } = useSeo();
-const seo = ref(null);
+const seo = ref<SeoAdmin | null>(null);
 await load(seo);
 </script>
 
 <template>
-    <div class="seo-page">
+    <div v-if="seo" class="seo-page">
         <PageHeader :title="t('admin.seo.title')" :subtitle="t('admin.seo.subtitle')" />
         <PageSection :title="t('admin.seo.pages.home')">
             <p class="seo-page__home">{{ t('admin.seo.homeHint') }}</p>

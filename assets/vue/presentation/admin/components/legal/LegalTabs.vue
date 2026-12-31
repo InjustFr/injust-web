@@ -1,9 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { LEGAL_KINDS } from '../../../../domain/settingsForm.ts';
+import type { LegalKind } from '../../../../domain/settingsForm.ts';
 
 const { t } = useI18n();
-const kind = defineModel({ type: String, required: true });
+const kind = defineModel<LegalKind>({ required: true });
 </script>
 
 <template>

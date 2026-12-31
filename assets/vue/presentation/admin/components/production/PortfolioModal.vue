@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -10,15 +10,16 @@ import { useProduction } from '../../../../application/useProduction.ts';
 import { KINDS, portfolioForm } from '../../../../domain/productionForm.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
+import type { PortfolioItem } from '../../../../domain/productionForm.ts';
 
-const props = defineProps({ item: { type: Object, default: null } });
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ item: PortfolioItem | null }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const { saveItem, addCover, removeCover } = useProduction();
 const framing = useImageFraming('cover', imageUrl);
 const focus = useImageFocus();
 const form = reactive(portfolioForm(null));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
 
 watch(open, (isOpen) => {
@@ -36,19 +37,20 @@ async function save() {
     if (result.done) open.value = false;
 }
 
-function upload(event) {
-    addCover(props.item.id, event.target.files, framing);
-    event.target.value = '';
+function upload(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (props.item && input.files) addCover(props.item.id, input.files, framing);
+    input.value = '';
 }
 </script>
 
 <template>
     <BaseModal v-model:open="open" :title="item ? t('admin.production.portfolio.edit') : t('admin.production.portfolio.new')">
         <form class="item" @submit.prevent="save">
-            <FormField :label="t('admin.production.portfolio.titleField')" :error="errors.title ?? null">
+            <FormField :label="t('admin.production.portfolio.titleField')" :error="errors['title'] ?? null">
                 <input v-model="form.title" type="text" name="title" required maxlength="200" />
             </FormField>
-            <FormField :label="t('admin.production.portfolio.artist')" :error="errors.artist ?? null">
+            <FormField :label="t('admin.production.portfolio.artist')" :error="errors['artist'] ?? null">
                 <input v-model="form.artist" type="text" name="artist" required maxlength="120" />
             </FormField>
             <fieldset class="item__roles">
@@ -57,12 +59,12 @@ function upload(event) {
                     <input v-model="form.roles" type="checkbox" name="roles" :value="kind" />
                     {{ t(`admin.production.kinds.${kind}`) }}
                 </label>
-                <p v-if="errors.roles" class="item__error" role="alert">{{ errors.roles }}</p>
+                <p v-if="errors['roles']" class="item__error" role="alert">{{ errors['roles'] }}</p>
             </fieldset>
-            <FormField :label="t('admin.production.portfolio.year')" :error="errors.year ?? null">
+            <FormField :label="t('admin.production.portfolio.year')" :error="errors['year'] ?? null">
                 <input v-model="form.year" type="number" name="year" min="1990" max="2100" />
             </FormField>
-            <FormField :label="t('admin.production.portfolio.url')" :hint="t('admin.production.portfolio.urlHint')" :error="errors.url ?? null">
+            <FormField :label="t('admin.production.portfolio.url')" :hint="t('admin.production.portfolio.urlHint')" :error="errors['url'] ?? null">
                 <input v-model="form.url" type="url" name="url" maxlength="255" />
             </FormField>
 

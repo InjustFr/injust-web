@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { RotateCcw, Check, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
@@ -6,8 +6,9 @@ import IconButton from '../../../ui/IconButton.vue';
 import { useMessageActions } from '../../../../application/useMessages.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { replyHref } from '../../../../domain/messagesList.ts';
+import type { ContactMessage } from '../../../../domain/messagesList.ts';
 
-const props = defineProps({ message: { type: Object, required: true } });
+const props = defineProps<{ message: ContactMessage }>();
 const { t } = useI18n();
 const { setHandled, deleteMessage } = useMessageActions();
 const toast = useToast();

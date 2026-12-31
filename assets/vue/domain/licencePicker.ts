@@ -1,3 +1,16 @@
+import type { Deliverable } from './beatsForm.ts';
+
+export type TierColumn = {
+    id: string;
+    name: string;
+    price: string;
+    deliverables: Deliverable[];
+    streams: number | null;
+    copies: number | null;
+    videos: number | null;
+    exclusive: boolean;
+};
+
 export function licenceOptions<T extends { id: string }>(beat: { licences: Record<string, string | null> | never[] }, tiers: T[]) {
     const links = beat.licences as Record<string, string | null>;
 

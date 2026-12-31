@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -8,9 +8,10 @@ import { useRefund } from '../../../../application/useRefund.ts';
 import { formatMoney } from '../../../../i18n/money.ts';
 import { centsToEuros } from '../../../../domain/forms.ts';
 import { REASON_MAX, proRataCents, refundPayload, remainingCents } from '../../../../domain/ordersView.ts';
+import type { Order } from '../../../../domain/ordersView.ts';
 
-const props = defineProps({ order: { type: Object, required: true } });
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ order: Order }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const { sending, refund } = useRefund();
 const remaining = computed(() => remainingCents(props.order));
@@ -33,9 +34,10 @@ watch(open, (isOpen) => {
 });
 
 async function submit() {
-    failed.value = payload.value === null;
-    if (failed.value) return;
-    const sent = await refund(props.order.id, payload.value, t('admin.orders.refund.requested'));
+    const body = payload.value;
+    failed.value = body === null;
+    if (body === null) return;
+    const sent = await refund(props.order.id, body, t('admin.orders.refund.requested'));
     if (sent) open.value = false;
 }
 </script>
@@ -47,7 +49,7 @@ async function submit() {
             <p class="refund-form__muted">{{ t('admin.orders.refund.info') }}</p>
             <fieldset class="refund-form__helper">
                 <legend>{{ t('admin.orders.refund.proRata') }}</legend>
-                <label v-for="value in ['none', 'sessions', 'percent']" :key="value"><input v-model="mode" type="radio" name="mode" :value="value" /> {{ t(`admin.orders.refund.mode${value[0].toUpperCase()}${value.slice(1)}`) }}</label>
+                <label v-for="value in ['none', 'sessions', 'percent']" :key="value"><input v-model="mode" type="radio" name="mode" :value="value" /> {{ t(`admin.orders.refund.mode${value.charAt(0).toUpperCase()}${value.slice(1)}`) }}</label>
                 <template v-if="mode === 'sessions'">
                     <FormField :label="t('admin.orders.refund.done')"><input v-model.number="done" type="number" min="0" name="done" /></FormField>
                     <FormField :label="t('admin.orders.refund.total')"><input v-model.number="total" type="number" min="1" name="total" /></FormField>
