@@ -40,3 +40,8 @@ export function moveId<T>(ids: T[], id: T, delta: number): T[] {
     next.splice(to, 0, id);
     return next;
 }
+
+export function sortByIds(items: { id: string }[], ids: string[]): void {
+    const rank = (id: string) => (ids.includes(id) ? ids.indexOf(id) : ids.length);
+    items.sort((a, b) => rank(a.id) - rank(b.id));
+}

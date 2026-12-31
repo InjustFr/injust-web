@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { moveId } from '../domain/forms.ts';
+import { moveId, sortByIds } from '../domain/forms.ts';
 import { offerPayload, pagePayload } from '../domain/lessonsForm.ts';
 import type { LessonsAdmin, LessonsText, OfferForm } from '../domain/lessonsForm.ts';
 import { t } from '../i18n/index.ts';
@@ -33,7 +33,11 @@ export function useLessons() {
         savePage: (form: LessonsText) => save(() => updatePage(pagePayload(form))),
         removeOffer: (id: string) => attempt(() => deleteOffer(id)),
         moveOffer(id: string, delta: number) {
-            moving = moving.then(() => toast.attempt(() => orderOffers(moveId((lessons.value?.offers ?? []).map((offer) => offer.id), id, delta))));
+            moving = moving.then(() => toast.attempt(async () => {
+                const ids = moveId((lessons.value?.offers ?? []).map((offer) => offer.id), id, delta);
+                await orderOffers(ids);
+                sortByIds(lessons.value?.offers ?? [], ids);
+            }));
             return moving;
         },
     };

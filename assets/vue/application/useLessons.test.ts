@@ -29,3 +29,29 @@ it('counts two quick moves of an offer', async () => {
         ['/api/admin/lessons/offers/order', { ids: ['b', 'c', 'a'] }],
     ]);
 });
+
+it('keeps the first move when the page is left before it answers', async () => {
+    api.load.mockImplementation((url, ref) => {
+        ref.value = { offers: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+    });
+    api.put.mockReset();
+    const { load, moveOffer } = useLessons();
+    await load();
+
+    moveOffer('a', 1);
+    await moveOffer('a', 1);
+
+    expect(api.put.mock.calls[1]).toEqual(['/api/admin/lessons/offers/order', { ids: ['b', 'c', 'a'] }]);
+});
+
+it('computes the next move without a refused one when the page is left', async () => {
+    api.put.mockReset();
+    api.put.mockRejectedValueOnce(new Error('Refused.'));
+    const { load, moveOffer } = useLessons();
+    await load();
+
+    moveOffer('a', 1);
+    await moveOffer('a', 1);
+
+    expect(api.put.mock.calls[1]).toEqual(['/api/admin/lessons/offers/order', { ids: ['b', 'a', 'c'] }]);
+});
