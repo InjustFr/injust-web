@@ -7,21 +7,16 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
+import { useProduction } from '../../../../application/useProduction.js';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { moveId } from '../../../../domain/forms.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ServiceModal from './ServiceModal.vue';
 
-const props = defineProps({ services: { type: Array, required: true } });
+defineProps({ services: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { moveService, removeService } = useProduction();
 const editing = ref(null);
 const open = ref(false);
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/production/services/order', { ids: moveId(props.services.map((item) => item.id), id, delta) }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/production/services/${id}`), t('admin.production.saved'));
 const euros = (cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const priceLabel = (service) => {
     if (service.pricing === 'fixed') return euros(service.price.cents);
@@ -46,9 +41,9 @@ function edit(id) {
                     {{ service.title.en || service.title.fr }}
                     <span class="rows__sub">{{ t(`admin.production.kinds.${service.kind}`) }} · {{ priceLabel(service) }}<template v-if="service.deliveryDays !== null"> · {{ t('admin.production.services.days', { count: service.deliveryDays }) }}</template></span>
                 </span>
-                <OrderButtons :first="index === 0" :last="index === services.length - 1" @move="(delta) => reorder(service.id, delta)" />
+                <OrderButtons :first="index === 0" :last="index === services.length - 1" @move="(delta) => moveService(service.id, delta)" />
                 <IconButton :icon="Pencil" :label="t('admin.production.edit')" @click="edit(service.id)" />
-                <ConfirmButton :icon="Trash2" :label="t('admin.production.delete')" @confirm="remove(service.id)" />
+                <ConfirmButton :icon="Trash2" :label="t('admin.production.delete')" @confirm="removeService(service.id)" />
             </li>
         </ul>
         <ServiceModal v-model:open="open" :service="services.find((service) => service.id === editing) ?? null" />

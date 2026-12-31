@@ -16,8 +16,6 @@ const packages = '(^|/)node_modules/';
 const testRunner = '(^|/)node_modules/(vitest|@vitest)/';
 
 const componentsUsingInfrastructure = [
-    'components/lessons/|pages/LessonsPage\\.vue$',
-    'components/production/|pages/ProductionPage\\.vue$',
     'AdminShell\\.vue$|pages/DashboardPage\\.vue$',
 ].map((area) => `^assets/vue/presentation/admin/(${area})`);
 
