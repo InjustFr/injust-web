@@ -93,6 +93,35 @@ for (const next of ['Links', 'SEO']) {
     });
 }
 
+function loggedStacks(page) {
+    const stacks = [];
+    page.on('console', async (message) => {
+        if (message.type() !== 'error' || message.args().length === 0) return;
+        const stack = await message.args()[0].evaluate((value) => (value instanceof Error ? value.stack : null));
+        if (stack) stacks.push(stack);
+    });
+
+    return stacks;
+}
+
+for (const [cause, response, stack] of [
+    ['a failed request', { status: 500, contentType: 'application/problem+json', body: '{"title":"Boom"}' }, /^Error: Boom\n\s+at /],
+    ['a programming mistake', { status: 200, contentType: 'application/json', body: 'null' }, /^TypeError: .*\n\s+at /],
+]) {
+    test(`the console shows the error of ${cause}, once per failure screen`, async ({ page }) => {
+        const stacks = loggedStacks(page);
+        await page.route('**/api/admin/links', (route) => route.fulfill(response));
+        await page.goto('/admin/links');
+        await expectFailure(page);
+        await expect.poll(() => stacks).toEqual([expect.stringMatching(stack)]);
+
+        await retry(page).click();
+        await expect.poll(() => stacks.length).toBe(2);
+        await expectFailure(page);
+        expect(stacks).toEqual([expect.stringMatching(stack), expect.stringMatching(stack)]);
+    });
+}
+
 test('a failed save keeps the page', async ({ page }) => {
     await page.goto('/admin/legal');
     await expectPage(page);
