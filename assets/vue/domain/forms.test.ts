@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centsToEuros, eurosToCents, mergeUntouched, moveId, optionalInt, pair, trimmed } from './forms.ts';
+import { centsToEuros, eurosToCents, mergeUntouched, moveId, optionalInt, pair, sortByIds, trimmed } from './forms.ts';
 import { cents } from './cents.ts';
 
 describe('euros', () => {
@@ -87,5 +87,13 @@ describe('moveId', () => {
     it('does not mutate its input', () => {
         moveId(ids, 'b', 1);
         expect(ids).toEqual(['a', 'b', 'c']);
+    });
+});
+
+describe('sortByIds', () => {
+    it('follows the ids and leaves unknown entries at the end', () => {
+        const items = [{ id: 'new' }, { id: 'a' }, { id: 'b' }];
+        sortByIds(items, ['b', 'gone', 'a']);
+        expect(items).toEqual([{ id: 'b' }, { id: 'a' }, { id: 'new' }]);
     });
 });

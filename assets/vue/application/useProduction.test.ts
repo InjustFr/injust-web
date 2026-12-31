@@ -120,4 +120,11 @@ describe.each([
         expect(stored()).toEqual(['b', 'a', 'c']);
         expect(lastToast()?.message).toBe('Refused.');
     });
+
+    it('counts both when the page is left before the first answers', async () => {
+        api.put.mockReset();
+        useProduction()[method as 'moveItem' | 'moveService']('a', 1);
+        await useProduction()[method as 'moveItem' | 'moveService']('a', 1);
+        expect(api.put.mock.calls[1]).toEqual([url, { ids: ['b', 'c', 'a'] }]);
+    });
 });

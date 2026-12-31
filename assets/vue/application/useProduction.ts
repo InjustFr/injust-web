@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { moveId } from '../domain/forms.ts';
+import { moveId, sortByIds } from '../domain/forms.ts';
 import { pagePayload, portfolioPayload, servicePayload } from '../domain/productionForm.ts';
 import type { PortfolioForm, ProductionAdmin, ProductionText, ServiceForm } from '../domain/productionForm.ts';
 import type { useImageFraming } from './useImageFraming.ts';
@@ -32,7 +32,12 @@ export function useProduction() {
     }
 
     function move(list: 'services' | 'portfolio', order: (ids: string[]) => Promise<unknown>, id: string, delta: number) {
-        moving = moving.then(() => toast.attempt(() => order(moveId(((production.value?.[list] ?? []) as { id: string }[]).map((entry) => entry.id), id, delta))));
+        const entries = (): { id: string }[] => production.value?.[list] ?? [];
+        moving = moving.then(() => toast.attempt(async () => {
+            const ids = moveId(entries().map((entry) => entry.id), id, delta);
+            await order(ids);
+            sortByIds(entries(), ids);
+        }));
         return moving;
     }
 
