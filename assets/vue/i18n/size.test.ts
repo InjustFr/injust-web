@@ -11,7 +11,7 @@ it('formats a size with the unit that fits', () => {
         .toEqual(['0 B', '512 B', '1 KB', '1.5 KB', '5 MB', '20.1 MB', '2 GB']);
 });
 
-it('follows the language of the page', () => {
+it('uses the French units on a French page', () => {
     inLocale('fr');
-    expect(formatSize(1536)).toBe('1,5 KB');
+    expect([512, 1536, 20971520, 2147483648].map(formatSize)).toEqual(['512 o', '1,5 Ko', '20 Mo', '2 Go']);
 });
