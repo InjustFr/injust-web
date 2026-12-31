@@ -37,15 +37,15 @@ ifneq ($(TEST_TOKEN),)
 PHP = $(EXEC) -e TEST_TOKEN=$(TEST_TOKEN) php
 endif
 
-.PHONY: var-share-tmp git-hooks db-test-threads depcruise coverage-js js-base crap-js mutation-js ci-mutants ci-bundle ci-unbundle
+.PHONY: var-share-tmp unset-git-hooks db-test-threads depcruise coverage-js js-base crap-js mutation-js ci-mutants ci-bundle ci-unbundle
 
 var-share-tmp:
 	mkdir -p var/share/tmp
 
-git-hooks:
-	@git config core.hooksPath .githooks
+unset-git-hooks:
+	@git config --local --unset-all core.hooksPath '^\.githooks$$' || [ $$? = 5 ]
 
-up: var-share-tmp git-hooks
+up: var-share-tmp unset-git-hooks
 ci-up: var-share-tmp
 e2e-run: var-share-tmp
 
