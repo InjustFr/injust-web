@@ -5,5 +5,11 @@
     },
     "toast": {
         "label": "Notifications"
+    },
+    "unsaved": {
+        "title": "Modifications non enregistrées",
+        "message": "Vos modifications non enregistrées seront perdues.",
+        "keep": "Continuer la saisie",
+        "discard": "Abandonner les modifications"
     }
 }

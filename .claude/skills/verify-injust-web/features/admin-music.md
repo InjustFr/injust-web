@@ -13,6 +13,8 @@
 - `mus-portrait` "Portrait" upload, "Adjust framing", "Remove".
 - `mus-socials` "Social links" list with add form ("Network", "URL", "Label", "Add").
 
+- `mus-unsaved` another tab asks first while the texts or an add form hold unsaved text (`adm-unsaved` in `admin-frame.md`).
+
 ## How to get to it (user POV)
 
 - Top tab Music; the star and pencil on a row; the public address copy button; the dashboard checklist links.

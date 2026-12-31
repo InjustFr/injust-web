@@ -4,6 +4,7 @@ import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../ui/ToastHost.vue';
+import UnsavedDialog from '../ui/UnsavedDialog.vue';
 import PageBoundary from './components/shared/PageBoundary.vue';
 import { useAdminShell } from '../../application/useAdminShell.ts';
 import { useKeptFocus } from '../composables/useKeptFocus.ts';
@@ -62,6 +63,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
             </main>
         </div>
         <ToastHost />
+        <UnsavedDialog />
         </TooltipProvider>
     </ConfigProvider>
 </template>

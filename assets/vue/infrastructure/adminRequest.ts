@@ -1,7 +1,14 @@
 import { request } from './http.ts';
 
+let over = false;
+
+export const sessionOver = () => over;
+
 export function signedOut<T>(error: T): T {
-    if ((error as { status?: number }).status === 401) window.location.assign('/login');
+    if ((error as { status?: number }).status === 401) {
+        over = true;
+        window.location.assign('/login');
+    }
     return error;
 }
 

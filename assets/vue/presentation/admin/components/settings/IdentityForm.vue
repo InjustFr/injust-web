@@ -1,24 +1,22 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, watch } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
+import { useDraft } from '../../../../application/useDraft.ts';
 import { useSettings } from '../../../../application/useSettings.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { identityErrors, identityForm, identityPayload } from '../../../../domain/settingsForm.ts';
-import { mergeUntouched } from '../../../../domain/forms.ts';
 import type { IdentityForm, Settings } from '../../../../domain/settingsForm.ts';
 
 const props = defineProps<{ settings: Settings }>();
 const { t } = useI18n();
 const { saveIdentity } = useSettings();
 const toast = useToast();
-const form = reactive(identityForm(props.settings.legal));
+const { form, save: saveDraft } = useDraft(() => props.settings.legal, identityForm);
 const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-
-watch(() => props.settings.legal, (legal, previous) => mergeUntouched(form, identityForm(previous), identityForm(legal)));
 
 const FIELDS: { name: keyof IdentityForm; type: string }[] = [
     { name: 'name', type: 'text' },
@@ -40,19 +38,15 @@ async function save() {
     errors.value = Object.fromEntries(Object.entries(identityErrors(form)).map(([field, key]) => [field, t(key)]));
     if (Object.keys(errors.value).length > 0) return;
     saving.value = true;
-    const saved = await toast.attempt(async () => {
+    await saveDraft(() => toast.attempt(async () => {
         try {
-            const sent = identityForm(form);
             await saveIdentity(identityPayload(form));
-            await nextTick();
-            mergeUntouched(form, sent, identityForm(props.settings.legal));
         } catch (error) {
             errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
-    }, t('admin.settings.saved'));
+    }, t('admin.settings.saved')));
     saving.value = false;
-    return saved;
 }
 </script>
 

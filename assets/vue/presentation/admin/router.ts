@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { confirmLeave, hasUnsaved } from '../../application/useUnsaved.ts';
 import DashboardPage from './pages/DashboardPage.vue';
 import LessonsPage from './pages/LessonsPage.vue';
 import LegalPage from './pages/LegalPage.vue';
@@ -28,4 +29,17 @@ export const router = createRouter({
         { path: '/legal', name: 'legal', component: LegalPage },
         { path: '/:path(.*)*', name: 'not-found', component: NotFoundPage },
     ],
+});
+
+let position = 0;
+
+router.beforeEach((to) => {
+    if (!hasUnsaved()) return true;
+    const delta = (window.history.state?.position ?? position) - position;
+    confirmLeave(() => (delta ? router.go(delta) : router.push(to.fullPath)));
+    return false;
+});
+
+router.afterEach((_to, _from, failure) => {
+    if (!failure) position = window.history.state.position;
 });

@@ -5,5 +5,11 @@
     },
     "toast": {
         "label": "Notifications"
+    },
+    "unsaved": {
+        "title": "Unsaved changes",
+        "message": "Your unsaved changes will be lost.",
+        "keep": "Keep editing",
+        "discard": "Discard changes"
     }
 }

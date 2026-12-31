@@ -289,3 +289,16 @@ test('nothing is cut off on the links and videos tabs of the music page', async 
         await expectCleanWidths(page, `the tab ${tab} of the music page`);
     }
 });
+
+test.describe('in French', () => {
+    test.use({ locale: 'fr-FR' });
+
+    test('nothing is cut off in the unsaved changes question', async ({ page }) => {
+        await signIn(page);
+        await page.goto('/admin/legal');
+        await page.locator('textarea[name="body-fr"]').fill('Brouillon');
+        await page.getByRole('tab').nth(1).click();
+        await expect(page.getByRole('alertdialog', { name: 'Modifications non enregistrées' })).toBeVisible();
+        await expectCleanWidths(page, 'the unsaved changes question');
+    });
+});

@@ -7,6 +7,7 @@ import PageHeader from '../../ui/PageHeader.vue';
 import { useDraft } from '../../../application/useDraft.ts';
 import { useLegal } from '../../../application/useLegal.ts';
 import { useToast } from '../../../application/useToast.ts';
+import { confirmLeave } from '../../../application/useUnsaved.ts';
 import { formatDay } from '../../../i18n/day.ts';
 import { currentLanguage } from '../../../i18n/locale.ts';
 import LegalTabs from '../components/legal/LegalTabs.vue';
@@ -25,6 +26,10 @@ const { form: draft, save: saveDraft } = useDraft(() => current.value, legalDraf
 const saving = ref(false);
 const changed = computed(() => legalDraftChanged(current.value, draft));
 
+function show(name: LegalKind) {
+    if (name !== kind.value) confirmLeave(() => { kind.value = name; });
+}
+
 async function save() {
     saving.value = true;
     await saveDraft(() => toast.attempt(() => saveDocument(kind.value, { fr: draft.fr, en: draft.en }), t('admin.legal.saved')));
@@ -35,7 +40,7 @@ async function save() {
 <template>
     <div class="legal-page">
         <PageHeader :title="t('admin.legal.title')" :subtitle="t('admin.legal.subtitle')" />
-        <LegalTabs v-model="kind" />
+        <LegalTabs :model-value="kind" @update:model-value="show" />
         <form v-if="current" class="legal-page__form" @submit.prevent="save">
             <p class="legal-page__meta">
                 {{ t('admin.legal.version', { version: current.version }) }}
