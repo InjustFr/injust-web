@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { moveId } from '../domain/forms.ts';
+import { mergeUntouched, moveId } from '../domain/forms.ts';
 import { imageUrl } from '../domain/imageUrl.ts';
 import { textForm, textPayload } from '../domain/musicForm.ts';
 import type { MusicAdmin, MusicText, Network } from '../domain/musicForm.ts';
@@ -13,6 +13,7 @@ import {
 import { useDraft } from './useDraft.ts';
 import { useImageFraming } from './useImageFraming.ts';
 import { useToast } from './useToast.ts';
+import { trackUnsaved } from './useUnsaved.ts';
 
 let page: Ref<MusicAdmin | null> = ref(null);
 
@@ -62,8 +63,13 @@ const moveSocialLink = mover('socialLinks', orderSocialLinks);
 function useAddForm<T extends object>(blank: () => T, create: (form: T) => unknown) {
     const form = ref(blank()) as Ref<T>;
     const { errors, saving: busy, submit } = useSubmit();
+    trackUnsaved({
+        dirty: () => Object.entries(form.value).some(([key, value]) => key !== 'network' && value !== ''),
+        discard: () => { form.value = blank(); },
+    });
     async function add() {
-        if (await submit(() => create(form.value))) form.value = blank();
+        const sent = { ...form.value };
+        if (await submit(() => create(sent))) mergeUntouched(form.value, sent, blank());
     }
     return { form, errors, saving: busy, add };
 }

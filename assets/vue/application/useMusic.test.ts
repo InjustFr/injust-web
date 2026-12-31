@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 const api = vi.hoisted(() => {
     Object.assign(globalThis, { document: { body: { dataset: {} }, getElementById: () => null, createElement: () => ({}) } });
     return { load: vi.fn(), post: vi.fn(), put: vi.fn(), del: vi.fn() };
@@ -9,6 +9,7 @@ vi.mock('../infrastructure/useApi.ts', () => ({ useApi: () => api }));
 import { ApiError } from '../infrastructure/http.ts';
 import { useMusic, useSocialLinks, useTexts, useVideos } from './useMusic.ts';
 import { useToast } from './useToast.ts';
+import { hasUnsaved } from './useUnsaved.ts';
 import type { MusicAdmin, MusicText } from '../domain/musicForm.ts';
 
 const ids = (body: { ids: string[] }) => body.ids.join('');
@@ -77,6 +78,20 @@ describe('moves', () => {
 });
 
 describe('adding', () => {
+    it('counts a typed link as unsaved, not a picked network, and keeps what was typed while adding', async () => {
+        const scope = effectScope();
+        const links = scope.run(() => useSocialLinks()) as ReturnType<typeof useSocialLinks>;
+        links.form.value.network = 'tiktok';
+        expect(hasUnsaved()).toBe(false);
+        links.form.value.url = 'https://a.test';
+        expect(hasUnsaved()).toBe(true);
+        api.post.mockImplementation(async () => { links.form.value.label = 'next'; });
+        await links.add();
+        expect(links.form.value).toEqual({ network: 'instagram', url: '', label: 'next' });
+        expect(hasUnsaved()).toBe(true);
+        scope.stop();
+    });
+
     it('empties the form after a video is added', async () => {
         api.post.mockResolvedValue({});
         const videos = useVideos();

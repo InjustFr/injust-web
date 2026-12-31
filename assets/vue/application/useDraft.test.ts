@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 import { legalDraft } from '../domain/settingsForm.ts';
 import { useDraft } from './useDraft.ts';
+import { confirmLeave, hasUnsaved, useLeaveQuestion } from './useUnsaved.ts';
 
 const doc = (kind: string, fr: string, en = 'en') => ({ kind, body: { fr, en } });
 
@@ -9,6 +10,27 @@ function draft(saved = doc('privacy', 'old')) {
     const source = ref(saved);
     return { source, ...useDraft(() => source.value, legalDraft, (document) => document?.kind) };
 }
+
+describe('unsaved', () => {
+    it('counts typed text until it is saved, put back or discarded', async () => {
+        const scope = effectScope();
+        const { source, form, save } = scope.run(() => draft()) as ReturnType<typeof draft>;
+        expect(hasUnsaved()).toBe(false);
+        form.fr = 'typed ';
+        await save(async () => false);
+        expect(hasUnsaved()).toBe(true);
+        await save(async () => {
+            source.value = doc('privacy', 'typed');
+            return true;
+        });
+        expect(hasUnsaved()).toBe(false);
+        form.fr = 'more';
+        confirmLeave(() => {});
+        useLeaveQuestion().discard();
+        expect(form.fr).toBe('typed');
+        scope.stop();
+    });
+});
 
 describe('refresh', () => {
     it('keeps the changed field and updates the one left alone', async () => {

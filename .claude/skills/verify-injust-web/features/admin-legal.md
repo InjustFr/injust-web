@@ -8,6 +8,8 @@
 - `leg-version` each shows its version and "View public page".
 - `leg-form` a French and an English Markdown box and "Save"; every save creates a new version (the terms accepted by past buyers stay attached to their orders).
 
+- `leg-unsaved` another document asks first while the text is unsaved (`adm-unsaved` in `admin-frame.md`).
+
 ## How to get to it (user POV)
 
 - Top tab Legal texts; defaults are installed from the repository by `app:legal:install-defaults` (run by `up` and `reset`).

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, watch } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
+import { useDraft } from '../../../../application/useDraft.ts';
 import { useSettings } from '../../../../application/useSettings.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { generalForm, generalPayload } from '../../../../domain/settingsForm.ts';
-import { mergeUntouched } from '../../../../domain/forms.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 import type { Settings, VatMentions } from '../../../../domain/settingsForm.ts';
 
@@ -15,11 +15,9 @@ const props = defineProps<{ settings: Settings }>();
 const { t } = useI18n();
 const { saveGeneral } = useSettings();
 const toast = useToast();
-const form = reactive(generalForm(props.settings));
+const { form, save: saveDraft } = useDraft(() => props.settings, generalForm);
 const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-
-watch(() => props.settings, (settings, previous) => mergeUntouched(form, generalForm(previous), generalForm(settings)));
 
 const VAT: (keyof VatMentions)[] = ['consumer', 'euBusiness', 'nonEuBusiness'];
 const LANGUAGES = ['fr', 'en'] as const;
@@ -27,17 +25,14 @@ const LANGUAGES = ['fr', 'en'] as const;
 async function save() {
     errors.value = {};
     saving.value = true;
-    await toast.attempt(async () => {
+    await saveDraft(() => toast.attempt(async () => {
         try {
-            const sent = generalForm(form);
             await saveGeneral(generalPayload(form));
-            await nextTick();
-            mergeUntouched(form, sent, generalForm(props.settings));
         } catch (error) {
             errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
-    }, t('admin.settings.saved'));
+    }, t('admin.settings.saved')));
     saving.value = false;
 }
 </script>
