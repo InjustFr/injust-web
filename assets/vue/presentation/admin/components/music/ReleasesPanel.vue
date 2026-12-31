@@ -7,30 +7,23 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { moveId } from '../../../../domain/forms.js';
+import { useReleases } from '../../../../application/useReleases.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import { useImageFocus } from '../../../../application/useImageFraming.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ReleaseModal from './ReleaseModal.vue';
 
-const props = defineProps({ releases: { type: Array, required: true }, finders: { type: Array, required: true } });
+defineProps({ releases: { type: Array, required: true }, finders: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
+const { move, feature, remove } = useReleases();
 const focus = useImageFocus();
 const editing = ref(null);
 const open = ref(false);
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/music/releases/order', { ids: moveId(props.releases.map((item) => item.id), id, delta) }));
 
 function edit(id) {
     editing.value = id;
     open.value = true;
 }
-
-const feature = (release) => toast.attempt(() => api.put(`/api/admin/music/releases/${release.id}/featured`, { featured: !release.featured }));
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/music/releases/${id}`), t('admin.music.saved'));
 </script>
 
 <template>
@@ -48,7 +41,7 @@ const remove = (id) => toast.attempt(() => api.del(`/api/admin/music/releases/${
                     <span class="rows__sub">{{ t(`admin.music.releases.types.${release.type}`) }} · {{ release.releaseDate }}<template v-if="release.upcoming"> · {{ t('admin.music.releases.upcoming') }}</template></span>
                 </span>
                 <IconButton :icon="Star" :label="t('admin.music.releases.featured')" :pressed="release.featured" @click="feature(release)" />
-                <OrderButtons :first="index === 0" :last="index === releases.length - 1" @move="(delta) => reorder(release.id, delta)" />
+                <OrderButtons :first="index === 0" :last="index === releases.length - 1" @move="(delta) => move(release.id, delta)" />
                 <IconButton :icon="Pencil" :label="t('admin.music.edit')" @click="edit(release.id)" />
                 <ConfirmButton :icon="Trash2" :label="t('admin.music.delete')" @confirm="remove(release.id)" />
             </li>
