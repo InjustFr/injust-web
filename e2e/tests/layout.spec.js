@@ -190,6 +190,38 @@ test('nothing is cut off in the files of a long beat', async ({ page }) => {
     await expectCleanWidths(page, 'the files of a beat');
 });
 
+test('the toast of a long file name stays inside its box and closes', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/beats');
+    const row = page.locator('.beat-row', { hasText: site.beat.title });
+    await row.getByRole('button', { name: 'Show files' }).click();
+    const toast = page.locator('[data-test="toast"]');
+    const close = toast.getByRole('button', { name: 'Close' });
+    const tooLarge = { name: `${longName('take', 76)}.mp3`, mimeType: 'audio/mpeg', buffer: Buffer.alloc(21 * 1024 * 1024) };
+    const overflow = () => toast.evaluate((box) => {
+        const edge = box.getBoundingClientRect();
+        const inside = [...box.children].every((child) => {
+            const { left, right, top, bottom } = child.getBoundingClientRect();
+            return left >= edge.left && right <= edge.right && top >= edge.top && bottom <= edge.bottom && child.scrollWidth <= child.clientWidth + 1;
+        });
+        return inside && edge.left >= 0 && edge.right <= document.documentElement.clientWidth ? 0 : 1;
+    });
+    const refuse = () => row.locator('input[name="file-preview"]').setInputFiles(tooLarge);
+
+    await refuse();
+    await toast.hover();
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+        await page.setViewportSize(viewport);
+        await expect.poll(overflow, { message: `toast at ${viewport.width}px`, timeout: 2000 }).toBe(0);
+    }
+    await close.click();
+    await expect(toast).toHaveCount(0);
+
+    await refuse();
+    await close.press('Enter');
+    await expect(toast).toHaveCount(0);
+});
+
 test('nothing is cut off on the links and videos tabs of the music page', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/music');
