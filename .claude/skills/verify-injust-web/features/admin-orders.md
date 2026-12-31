@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `ord-export` "Export revenue book (CSV)".
-- `ord-filters` "Year" and "Status" filters.
+- `ord-filters` "Year" and "Status" filters; the list and the revenue change together, and a choice that fails to load puts both fields back to what is on screen with an error toast.
 - `ord-totals` "Revenue {year}" table by country and product type, then the EU threshold bars ("Digital sales to EU consumers outside France", "Online lessons to EU consumers outside France").
 - `ord-table` columns Reference, Paid on, Product, Customer, Country, Amount, Status chip (Paid, Withdrawn, Refunded...).
 - `ord-detail` chevron "Show details": exclusive conflict alert, Licence, Download links, Customer (email, address, company, VAT ID, card country, lesson format in words), Consents, Invoice, Withdrawal, Credit notes.
