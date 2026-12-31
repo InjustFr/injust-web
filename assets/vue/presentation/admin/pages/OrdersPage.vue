@@ -28,7 +28,7 @@ await loaded;
             <label class="orders-page__filter">{{ t('admin.orders.year') }}<BaseSelect v-model="year" :options="years" name="year" /></label>
             <label class="orders-page__filter">{{ t('admin.orders.status') }}<BaseSelect v-model="status" :options="statuses" name="status" /></label>
         </div>
-        <TotalsPanel v-if="totals" :totals="totals" :year="shownYear" />
+        <TotalsPanel v-if="totals && shownYear !== undefined" :totals="totals" :year="shownYear" />
         <EmptyState v-if="orders.length === 0" :icon="ShoppingBag" :title="t('admin.orders.empty')" />
         <OrdersTable v-else :orders="orders" />
     </div>
