@@ -11,7 +11,7 @@
         "@stryker-mutator/vitest-runner": "^10.1.1",
         "@types/node": "^22.20.8",
         "@vitejs/plugin-vue": "^6.1.2",
-        "@vitest/coverage-v8": "5.1.0",
+        "@vitest/coverage-v8": "5.1.2",
         "dependency-cruiser": "^18.7.2",
         "eslint": "^10.17.0",
         "eslint-plugin-vue": "^10.14.0",
