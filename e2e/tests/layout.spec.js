@@ -2,10 +2,10 @@ import { expect, test } from './support/test.js';
 import { expectCleanLayout, expectCleanWidths, openDrawn, outsideOrdersTable, SIZES } from './support/layout.js';
 import { measureLayout } from './support/measure.js';
 import { closeLongSite, longName, openLongSite } from './support/long-names.js';
+import { ADMIN_PAGES } from './support/admin-pages.js';
 import { signIn } from './support/session.js';
 
 const SITE = ['/', '/fr', '/beats', '/lessons', '/production', '/contact', '/withdrawal', '/legal/mentions', '/no-such-page'];
-const ADMIN = ['/admin/', '/admin/music', '/admin/lessons', '/admin/production', '/admin/beats', '/admin/links', '/admin/seo', '/admin/messages', '/admin/orders', '/admin/settings', '/admin/legal'];
 
 let site;
 
@@ -23,7 +23,7 @@ for (const path of SITE) {
     });
 }
 
-for (const path of ADMIN) {
+for (const path of ADMIN_PAGES) {
     test(`nothing is cut off on ${path}`, async ({ page }) => {
         await signIn(page);
         await expectCleanLayout(page, path);

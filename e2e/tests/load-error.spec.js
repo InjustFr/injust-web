@@ -1,8 +1,8 @@
 import { expect, test } from './support/test.js';
+import { ADMIN_PAGES } from './support/admin-pages.js';
 import { signIn } from './support/session.js';
 
 const API = '**/api/admin/**';
-const PAGES = ['/admin/', '/admin/music', '/admin/lessons', '/admin/production', '/admin/beats', '/admin/links', '/admin/seo', '/admin/messages', '/admin/orders', '/admin/settings', '/admin/legal'];
 
 const answer500 = (route) => route.fulfill({ status: 500, body: '' });
 const title = (page) => page.locator('#main h1');
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 
 test('every admin page that cannot load says so and offers to try again', async ({ page }) => {
     await page.route(API, answer500);
-    for (const path of PAGES) {
+    for (const path of ADMIN_PAGES) {
         await page.goto(path);
         await expectFailure(page);
         await expect(retry(page)).toBeVisible();
