@@ -1,9 +1,10 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
+import { useDraft } from '../../../application/useDraft.js';
 import { useLegal } from '../../../application/useLegal.js';
 import { useToast } from '../../../application/useToast.js';
 import { formatDay } from '../../../i18n/day.js';
@@ -19,15 +20,13 @@ await load(documents);
 
 const kind = ref(LEGAL_KINDS[0]);
 const current = computed(() => documents.value.find((document) => document.kind === kind.value));
-const draft = reactive(legalDraft(current.value));
+const { form: draft, save: saveDraft } = useDraft(() => current.value, legalDraft, (document) => document?.kind);
 const saving = ref(false);
 const changed = computed(() => legalDraftChanged(current.value, draft));
 
-watch(current, (document) => Object.assign(draft, legalDraft(document)));
-
 async function save() {
     saving.value = true;
-    await toast.attempt(() => saveDocument(kind.value, { fr: draft.fr, en: draft.en }), t('admin.legal.saved'));
+    await saveDraft(() => toast.attempt(() => saveDocument(kind.value, { fr: draft.fr, en: draft.en }), t('admin.legal.saved')));
     saving.value = false;
 }
 </script>
