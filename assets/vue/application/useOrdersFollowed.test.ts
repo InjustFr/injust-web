@@ -88,7 +88,7 @@ describe('the orders addresses a save asks for', () => {
         await choose(state.year, year - 1);
         await answer(listUrl(year - 1), {}, 500);
         await answer(totalsUrl(year - 1), 'totals before');
-        expect(await save()).toEqual([totalsUrl(year - 1), listUrl(year)]);
+        expect(await save()).toEqual([totalsUrl(year), listUrl(year)]);
     });
 
     it('include again a filter chosen a second time', async () => {

@@ -4,39 +4,39 @@ import type { Order, OrderStatus, Totals } from '../domain/ordersView.ts';
 import { useToast } from './useToast.ts';
 import { exportUrl, loadOrders, loadTotals } from '../infrastructure/api/orders.ts';
 
-function lastChoice<T, C>(initial: T, load: (choice: C, target: Ref<T | null>) => Promise<T>) {
-    const owner = effectScope();
-    const source: { value: unknown } = shallowRef(ref(initial));
-    let shown: EffectScope | undefined;
-    let wanted: EffectScope | undefined;
-    return {
-        value: computed(() => (source.value as Ref<T>).value),
-        async show(choice: C) {
-            if (wanted !== shown) wanted?.stop();
-            const scope = owner.run(() => effectScope()) as EffectScope;
-            const target = ref(null) as Ref<T | null>;
-            wanted = scope;
-            try {
-                target.value ??= await (scope.run(() => load(choice, target)) as Promise<T>);
-            } catch (error) {
-                scope.stop();
-                throw error;
-            }
-            if (wanted !== scope) return;
-            source.value = target;
-            shown?.stop();
-            shown = scope;
-        },
-    };
-}
+type Shown = { year: number; status: OrderStatus | ''; orders: Ref<Order[] | null>; totals: Ref<Totals | null> };
 
 export function useOrders() {
     const toast = useToast();
     const year = ref(new Date().getFullYear());
     const status = ref<OrderStatus | ''>('');
-    const orders = lastChoice<Order[], { status: OrderStatus | ''; year: number }>([], loadOrders);
-    const totals = lastChoice<Totals | null, number>(null, loadTotals);
-    const show = () => Promise.all([orders.show({ status: status.value, year: year.value }), totals.show(year.value)]);
+    const owner = effectScope();
+    const source = shallowRef<Shown>();
+    let shown: EffectScope | undefined;
+    let wanted: EffectScope | undefined;
+
+    async function show() {
+        if (wanted !== shown) wanted?.stop();
+        const scope = owner.run(() => effectScope()) as EffectScope;
+        const next: Shown = { year: year.value, status: status.value, orders: ref(null), totals: ref(null) };
+        wanted = scope;
+        try {
+            await scope.run(() => Promise.all([loadOrders(next, next.orders), loadTotals(next.year, next.totals)]));
+        } catch (error) {
+            scope.stop();
+            if (wanted !== scope) return;
+            if (source.value) ({ year: year.value, status: status.value } = source.value);
+            throw error;
+        }
+        if (wanted !== scope) return;
+        source.value = next;
+        shown?.stop();
+        shown = scope;
+    }
+
     watch([year, status], () => toast.attempt(show));
-    return { year, status, orders: orders.value, totals: totals.value, exportUrl, loaded: show() };
+    const shownYear = computed(() => source.value?.year);
+    const orders = computed(() => source.value?.orders.value ?? []);
+    const totals = computed(() => source.value?.totals.value ?? null);
+    return { year, status, shownYear, orders, totals, exportUrl, loaded: show() };
 }
