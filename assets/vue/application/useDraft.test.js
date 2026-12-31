@@ -62,9 +62,12 @@ describe('save', () => {
     });
 
     it('does not go back to the previous text when no fresh data came', async () => {
-        const { form, save } = draft();
-        form.fr = 'sent';
+        const { source, form, save } = draft();
+        form.fr = ' sent ';
         await save(async () => true);
+        expect(form.fr).toBe(' sent ');
+        source.value = doc('privacy', 'sent');
+        await nextTick();
         expect(form.fr).toBe('sent');
     });
 

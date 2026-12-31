@@ -2,11 +2,14 @@ import { nextTick, reactive, toRaw, watch } from 'vue';
 import { mergeUntouched } from '../domain/forms.js';
 
 export function useDraft(source, build, identity = () => undefined) {
+    let base = build(source());
     const form = reactive(build(source()));
 
     watch(source, (next, previous) => {
-        if (identity(next) === identity(previous)) mergeUntouched(form, build(previous), build(next));
-        else Object.assign(form, build(next));
+        const saved = build(next);
+        if (identity(next) === identity(previous)) mergeUntouched(form, base, saved);
+        else Object.assign(form, saved);
+        base = build(next);
     });
 
     async function save(send) {
@@ -15,7 +18,8 @@ export function useDraft(source, build, identity = () => undefined) {
         const done = await send();
         await nextTick();
         const after = source();
-        if (done && after !== before && identity(after) === identity(before)) mergeUntouched(form, sent, build(after));
+        if (done && after === before) base = sent;
+        else if (done && identity(after) === identity(before)) mergeUntouched(form, sent, build(after));
         return done;
     }
 
