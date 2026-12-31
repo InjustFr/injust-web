@@ -9,7 +9,7 @@ const tiers = [
 
 describe('licenceOptions', () => {
     it('lists every tier in order with the checkout link of the ones this beat can be bought as', () => {
-        const beat = { licences: { exclusive: '/fr/checkout/beat/b1?tier=exclusive', basic: '/fr/checkout/beat/b1?tier=basic', premium: undefined } };
+        const beat = { licences: { exclusive: '/fr/checkout/beat/b1?tier=exclusive', basic: '/fr/checkout/beat/b1?tier=basic', premium: null } };
 
         expect(licenceOptions(beat, tiers)).toEqual([
             { ...tiers[0], url: '/fr/checkout/beat/b1?tier=basic' },
@@ -19,7 +19,7 @@ describe('licenceOptions', () => {
     });
 
     it('treats a tier the beat does not mention as unavailable, even when the server sent an empty list', () => {
-        expect(licenceOptions({ licences: {} }, tiers).map((option) => option.url)).toEqual([null, null, null]);
+        expect(licenceOptions({ licences: [] }, tiers).map((option) => option.url)).toEqual([null, null, null]);
     });
 });
 

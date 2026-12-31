@@ -1,5 +1,5 @@
 import { centsToEuros, eurosToCents, pair, trimmed } from './forms.ts';
-import type { LocalizedText, Price } from './cents.ts';
+import type { LocalizedText, Price, PricePayload } from './cents.ts';
 
 export type OfferKind = 'single' | 'pack';
 export type LessonFormat = 'at-home' | 'at-teacher' | 'online';
@@ -59,7 +59,7 @@ export function offerPayload(form: OfferForm) {
         sessions: sessionsFor(form.kind, form.sessions),
         format: form.format,
         minutes: Number(form.minutes),
-        price: { cents: eurosToCents(form.price) },
+        price: { cents: eurosToCents(form.price) } satisfies PricePayload,
     };
 }
 

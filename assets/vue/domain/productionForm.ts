@@ -1,5 +1,5 @@
 import { centsToEuros, eurosToCents, optionalInt, pair, trimmed } from './forms.ts';
-import { type LocalizedText, type Price, cents } from './cents.ts';
+import { type LocalizedText, type Price, type PricePayload, cents } from './cents.ts';
 
 export type ServiceKind = 'mix' | 'master' | 'mix-master' | 'production' | 'arrangement' | 'recording' | 'other';
 export type Pricing = 'fixed' | 'quote';
@@ -67,7 +67,7 @@ export function servicePayload(form: ServiceForm) {
         title: trimmed(form.title),
         description: trimmed(form.description),
         pricing: form.pricing,
-        price: { cents: blankQuote ? cents(0) : eurosToCents(form.price) },
+        price: { cents: blankQuote ? cents(0) : eurosToCents(form.price) } satisfies PricePayload,
         deliveryDays: optionalInt(form.deliveryDays),
         revisions: optionalInt(form.revisions),
     };

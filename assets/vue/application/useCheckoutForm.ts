@@ -1,6 +1,6 @@
 import { computed, reactive, ref } from 'vue';
 import { checkoutPayload, failure, ready, validEmail } from '../domain/checkoutForm.ts';
-import type { CheckoutProduct, CheckoutSession } from '../domain/checkoutForm.ts';
+import type { CheckoutProduct, CheckoutSession, CheckoutPayload } from '../domain/checkoutForm.ts';
 import type { FailureLabels, FormFailure } from '../domain/siteForms.ts';
 import { postForm } from '../infrastructure/api/siteForms.ts';
 
@@ -23,7 +23,7 @@ export function useCheckoutForm({ endpoint, product, labels }: { endpoint: strin
         emailError.value = '';
         message.value = '';
         try {
-            const body = await postForm<CheckoutSession>(endpoint, checkoutPayload(form, product), product.locale);
+            const body = await postForm<CheckoutSession, CheckoutPayload>(endpoint, checkoutPayload(form, product), product.locale);
             if (typeof body?.url === 'string' && body.url !== '') {
                 return body.url;
             }

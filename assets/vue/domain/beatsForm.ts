@@ -1,5 +1,5 @@
 import { centsToEuros, eurosToCents, optionalInt, pair, trimmed } from './forms.ts';
-import type { LocalizedText, Price } from './cents.ts';
+import type { LocalizedText, Price, PricePayload } from './cents.ts';
 
 export type Deliverable = 'mp3' | 'wav' | 'stems';
 export type FileSlot = 'preview' | Deliverable;
@@ -103,7 +103,7 @@ export const tierForm = (tier: LicenceTier | null | undefined): TierForm => tier
 export const tierPayload = (form: TierForm) => ({
     name: trimmed(form.name),
     summary: trimmed(form.summary),
-    price: { cents: eurosToCents(form.price) },
+    price: { cents: eurosToCents(form.price) } satisfies PricePayload,
     deliverables: DELIVERABLES.filter((deliverable) => form.deliverables.includes(deliverable)),
     exclusive: form.exclusive,
     streamCap: optionalInt(form.streamCap),

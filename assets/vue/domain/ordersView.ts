@@ -5,7 +5,7 @@ import type { ConsentKind, ProductType } from './checkoutForm.ts';
 
 export type OrderStatus = 'pending' | 'paid' | 'expired' | 'withdrawn' | 'refunded';
 export type Consent = { kind: ConsentKind; text: string; acceptedAt: string };
-export type Customer = { name: string; email: string; line1: string; line2: string; postalCode: string; city: string; country: string; vatNumber: string | null };
+export type Customer = { name: string; email: string; line1: string; line2: string; postalCode: string; city: string; country: string; state: string | null; company: string | null; vatId: string | null; cardCountry: string | null };
 export type Withdrawal = { receivedAt: string; name: string | null; reason: string | null; acknowledgedAt: string | null };
 export type CreditNote = { id: string; number: string; amountCents: Cents; issuedAt: string; reason: string | null };
 export type OrderLicence = { beatTitle: string; tierName: string; exclusive: boolean; deliverables: Deliverable[] };

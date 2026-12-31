@@ -15,6 +15,17 @@ export type CheckoutProduct = {
     tierId?: string | null;
     licenceVersion?: number | null;
 };
+export type CheckoutPayload = {
+    productType: ProductType;
+    productId: string;
+    locale: string;
+    email: string;
+    consents: ConsentKind[];
+    priceCents: Cents;
+    cgvVersion: number;
+    tierId?: string;
+    licenceVersion?: number | null;
+};
 export type CheckoutSession = { url?: string };
 
 const SERVICE: ConsentKind[] = ['terms', 'early-start', 'pro-rata'];
@@ -39,7 +50,7 @@ export function ready(form: CheckoutFields, productType: ProductType) {
     return kinds.length > 0 && validEmail(form.email) && kinds.every((kind) => form.consents.includes(kind));
 }
 
-export function checkoutPayload(form: CheckoutFields, product: CheckoutProduct) {
+export function checkoutPayload(form: CheckoutFields, product: CheckoutProduct): CheckoutPayload {
     return {
         productType: product.productType,
         productId: product.productId,
