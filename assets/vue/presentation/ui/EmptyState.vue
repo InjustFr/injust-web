@@ -1,11 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { Inbox } from '@lucide/vue';
+import type { Component } from 'vue';
 
-defineProps({
-    title: { type: String, required: true },
-    hint: { type: String, default: null },
-    icon: { type: [Object, Function], default: null },
-});
+withDefaults(defineProps<{
+    title: string;
+    hint?: string | null;
+    icon?: Component | null;
+}>(), { hint: null, icon: null });
 </script>
 
 <template>

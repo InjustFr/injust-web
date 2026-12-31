@@ -1,14 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import BaseSwitch from '../../../ui/BaseSwitch.vue';
 
-defineProps({
-    label: { type: String, required: true },
-    description: { type: String, default: null },
-    error: { type: String, default: null },
-    modelValue: { type: Boolean, required: true },
-    disabled: { type: Boolean, default: false },
-});
-defineEmits(['update:modelValue']);
+withDefaults(defineProps<{
+    label: string;
+    description?: string | null;
+    error?: string | null;
+    modelValue: boolean;
+    disabled?: boolean;
+}>(), { description: null, error: null });
+defineEmits<{ 'update:modelValue': [value: boolean] }>();
 </script>
 
 <template>

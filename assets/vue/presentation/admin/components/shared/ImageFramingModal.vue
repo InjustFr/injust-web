@@ -1,24 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FocusPicker from '../../../ui/FocusPicker.vue';
-import { useImageFocus } from '../../../../application/useImageFraming.js';
-import { useToast } from '../../../../application/useToast.js';
-import { CENTER } from '../../../../domain/focusPoint.js';
-import { SLOTS } from '../../../../domain/imageFraming.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useImageFocus } from '../../../../application/useImageFraming.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { CENTER } from '../../../../domain/focusPoint.ts';
+import type { Focus } from '../../../../domain/focusPoint.ts';
+import { SLOTS } from '../../../../domain/imageFraming.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
+import type { SlotKind } from '../../../../domain/imageFraming.ts';
 
-const props = defineProps({
-    imageId: { type: String, default: null },
-    kind: { type: String, required: true },
-});
-const open = defineModel('open', { type: Boolean, required: true });
+const props = withDefaults(defineProps<{
+    imageId?: string | null;
+    kind: SlotKind;
+}>(), { imageId: null });
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const toast = useToast();
 const focuses = useImageFocus();
-const focus = ref({ ...CENTER });
+const focus = ref<Focus>({ ...CENTER });
 const loaded = ref(false);
 const saving = ref(false);
 const frames = computed(() => SLOTS[props.kind].frames.map((frame) => ({ label: t(`admin.framing.frames.${frame.key}`), ratio: frame.ratio })));
@@ -27,14 +29,14 @@ watch(open, async (isOpen) => {
     if (!isOpen) return;
     loaded.value = false;
     await toast.attempt(async () => {
-        focus.value = { ...(await focuses.load(props.imageId)) };
+        focus.value = { ...(await focuses.load(props.imageId ?? '')) };
         loaded.value = true;
     });
 });
 
 async function save() {
     saving.value = true;
-    const done = await toast.attempt(() => focuses.save(props.imageId, focus.value), t('admin.framing.saved'));
+    const done = await toast.attempt(() => focuses.save(props.imageId ?? '', focus.value), t('admin.framing.saved'));
     saving.value = false;
     if (done) open.value = false;
 }

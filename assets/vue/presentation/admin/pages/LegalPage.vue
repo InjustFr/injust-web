@@ -4,12 +4,12 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useLegal } from '../../../application/useLegal.js';
-import { useToast } from '../../../application/useToast.js';
-import { formatDay } from '../../../i18n/day.js';
-import { currentLanguage } from '../../../i18n/locale.js';
+import { useLegal } from '../../../application/useLegal.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { formatDay } from '../../../i18n/day.ts';
+import { currentLanguage } from '../../../i18n/locale.ts';
 import LegalTabs from '../components/legal/LegalTabs.vue';
-import { LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.js';
+import { LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.ts';
 
 const { t } = useI18n();
 const { load, save: saveDocument } = useLegal();

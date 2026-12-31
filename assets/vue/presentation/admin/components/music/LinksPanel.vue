@@ -7,8 +7,8 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useSocialLinks } from '../../../../application/useMusic.js';
-import { NETWORKS } from '../../../../domain/musicForm.js';
+import { useSocialLinks } from '../../../../application/useMusic.ts';
+import { NETWORKS } from '../../../../domain/musicForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 
 defineProps({ links: { type: Array, required: true } });

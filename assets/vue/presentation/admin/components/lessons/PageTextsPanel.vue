@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useLessons } from '../../../../application/useLessons.js';
-import { pageForm } from '../../../../domain/lessonsForm.js';
+import { useLessons } from '../../../../application/useLessons.ts';
+import { pageForm } from '../../../../domain/lessonsForm.ts';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();

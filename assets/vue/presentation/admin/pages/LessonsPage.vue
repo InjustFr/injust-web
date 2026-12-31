@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useLessons } from '../../../application/useLessons.js';
+import { useLessons } from '../../../application/useLessons.ts';
 import OffersPanel from '../components/lessons/OffersPanel.vue';
 import PageTextsPanel from '../components/lessons/PageTextsPanel.vue';
 

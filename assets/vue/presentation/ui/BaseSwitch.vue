@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { SwitchRoot, SwitchThumb } from 'reka-ui';
 
-const model = defineModel({ type: Boolean, required: true });
+const model = defineModel<boolean>({ required: true });
 </script>
 
 <template>

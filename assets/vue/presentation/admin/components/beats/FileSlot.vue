@@ -5,12 +5,12 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useBeatFile } from '../../../../application/useBeatFile.js';
-import { useToast } from '../../../../application/useToast.js';
-import { formatSize } from '../../../../i18n/size.js';
-import { FILE_ACCEPT, FILE_LIMITS, slotFile } from '../../../../domain/beatsForm.js';
-import { audioUrl } from '../../../../domain/audioUrl.js';
-import { isBusy } from '../../../../domain/uploadState.js';
+import { useBeatFile } from '../../../../application/useBeatFile.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { formatSize } from '../../../../i18n/size.ts';
+import { FILE_ACCEPT, FILE_LIMITS, slotFile } from '../../../../domain/beatsForm.ts';
+import { audioUrl } from '../../../../domain/audioUrl.ts';
+import { isBusy } from '../../../../domain/uploadState.ts';
 
 const props = defineProps({ beat: { type: Object, required: true }, kind: { type: String, required: true } });
 const { t } = useI18n();

@@ -5,8 +5,8 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useLessons } from '../../../../application/useLessons.js';
-import { FORMATS, KINDS, offerForm, sessionsFor } from '../../../../domain/lessonsForm.js';
+import { useLessons } from '../../../../application/useLessons.ts';
+import { FORMATS, KINDS, offerForm, sessionsFor } from '../../../../domain/lessonsForm.ts';
 
 const props = defineProps({ offer: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });

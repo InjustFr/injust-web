@@ -8,13 +8,13 @@ import EmptyState from '../../ui/EmptyState.vue';
 import IconButton from '../../ui/IconButton.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useLinks } from '../../../application/useLinks.js';
-import { useToast } from '../../../application/useToast.js';
-import { intlLocale } from '../../../i18n/locale.js';
+import { useLinks } from '../../../application/useLinks.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { intlLocale } from '../../../i18n/locale.ts';
 import LinkModal from '../components/links/LinkModal.vue';
 import PublicUrl from '../components/links/PublicUrl.vue';
 import OrderButtons from '../components/shared/OrderButtons.vue';
-import { hostOf } from '../../../domain/linksForm.js';
+import { hostOf } from '../../../domain/linksForm.ts';
 
 const { t, locale } = useI18n();
 const { load, change, move, remove: removeLink } = useLinks();

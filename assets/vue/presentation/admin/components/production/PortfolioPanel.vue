@@ -7,9 +7,9 @@ import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useProduction } from '../../../../application/useProduction.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
-import { useImageFocus } from '../../../../application/useImageFraming.js';
+import { useProduction } from '../../../../application/useProduction.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
+import { useImageFocus } from '../../../../application/useImageFraming.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import PortfolioModal from './PortfolioModal.vue';
 

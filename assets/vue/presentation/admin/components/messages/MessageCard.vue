@@ -3,9 +3,9 @@ import { RotateCcw, Check, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useMessageActions } from '../../../../application/useMessages.js';
-import { useToast } from '../../../../application/useToast.js';
-import { replyHref } from '../../../../domain/messagesList.js';
+import { useMessageActions } from '../../../../application/useMessages.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { replyHref } from '../../../../domain/messagesList.ts';
 
 const props = defineProps({ message: { type: Object, required: true } });
 const { t } = useI18n();

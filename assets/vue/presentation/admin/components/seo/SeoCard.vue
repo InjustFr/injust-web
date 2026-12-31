@@ -5,11 +5,11 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useSeo } from '../../../../application/useSeo.js';
-import { useToast } from '../../../../application/useToast.js';
-import { counter, googlePreview, seoForm, seoPayload } from '../../../../domain/seoForm.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
-import { mergeUntouched } from '../../../../domain/forms.js';
+import { useSeo } from '../../../../application/useSeo.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { counter, googlePreview, seoForm, seoPayload } from '../../../../domain/seoForm.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
+import { mergeUntouched } from '../../../../domain/forms.ts';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();

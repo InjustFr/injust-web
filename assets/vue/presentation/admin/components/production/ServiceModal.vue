@@ -5,8 +5,8 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useProduction } from '../../../../application/useProduction.js';
-import { KINDS, PRICINGS, serviceForm } from '../../../../domain/productionForm.js';
+import { useProduction } from '../../../../application/useProduction.ts';
+import { KINDS, PRICINGS, serviceForm } from '../../../../domain/productionForm.ts';
 
 const props = defineProps({ service: { type: Object, default: null } });
 const open = defineModel('open', { type: Boolean, required: true });

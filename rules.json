@@ -8,15 +8,16 @@
     ],
     "comments": {
         ".js": 0,
+        ".ts": 0,
         ".vue": 0,
         ".css": 0,
         ".php": 0
     },
     "fileLimits": {
-        "assets/vue/application/useImageFraming.test.js": 156,
-        "assets/vue/domain/beatTable.test.js": 157,
-        "assets/vue/domain/beatsForm.test.js": 200,
-        "assets/vue/domain/ordersView.test.js": 130,
+        "assets/vue/application/useImageFraming.test.ts": 156,
+        "assets/vue/domain/beatTable.test.ts": 157,
+        "assets/vue/domain/beatsForm.test.ts": 200,
+        "assets/vue/domain/ordersView.test.ts": 130,
         "src/Music/Domain/Release.php": 324,
         "src/Sales/Domain/Order.php": 403,
         "tests/Functional/Beats/Presentation/Web/BeatsPageTest.php": 380,
@@ -87,7 +88,7 @@
         "crap": [
             "resources/*",
             "public/*",
-            "assets/vue/domain/musicForm.js"
+            "assets/vue/domain/musicForm.ts"
         ],
         "e2e": [
             "resources/*"

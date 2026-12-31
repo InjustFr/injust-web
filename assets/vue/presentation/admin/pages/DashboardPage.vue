@@ -5,9 +5,9 @@ import { useI18n } from 'vue-i18n';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import PageSection from '../../ui/PageSection.vue';
-import { useDashboard } from '../../../application/useDashboard.js';
-import { intlLocale } from '../../../i18n/locale.js';
-import { launchChecklist, latestMessages, sectionRows } from '../../../domain/dashboard.js';
+import { useDashboard } from '../../../application/useDashboard.ts';
+import { intlLocale } from '../../../i18n/locale.ts';
+import { launchChecklist, latestMessages, sectionRows } from '../../../domain/dashboard.ts';
 
 const { t } = useI18n();
 const { settings, music, lessons, production, beats, messages, loaded } = useDashboard();

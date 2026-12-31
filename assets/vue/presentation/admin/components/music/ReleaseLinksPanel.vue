@@ -4,9 +4,9 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useReleaseLinks } from '../../../../application/useReleases.js';
-import { useToast } from '../../../../application/useToast.js';
-import { finderEnvKeys, isFound, linkRows, missingFinders, sourceBadge } from '../../../../domain/releaseLinks.js';
+import { useReleaseLinks } from '../../../../application/useReleases.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { finderEnvKeys, isFound, linkRows, missingFinders, sourceBadge } from '../../../../domain/releaseLinks.ts';
 
 const props = defineProps({ release: { type: Object, required: true }, finders: { type: Array, required: true } });
 const { t, locale } = useI18n();

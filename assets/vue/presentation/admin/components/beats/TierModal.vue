@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useLicences } from '../../../../application/useLicences.js';
-import { useToast } from '../../../../application/useToast.js';
-import { CAPS, DELIVERABLES, tierForm } from '../../../../domain/beatsForm.js';
+import { useLicences } from '../../../../application/useLicences.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { CAPS, DELIVERABLES, tierForm } from '../../../../domain/beatsForm.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ tier: { type: Object, default: null } });

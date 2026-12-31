@@ -1,17 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-defineProps({
-    title: { type: String, required: true },
-});
-const open = defineModel('open', { type: Boolean, required: true });
+defineProps<{
+    title: string;
+}>();
+const open = defineModel<boolean>('open', { required: true });
 
-function focusFirstField(event) {
-    const field = event.target.querySelector('.modal__body :is(input, textarea, button, [role="combobox"])');
+function focusFirstField(event: Event) {
+    const field = (event.target as HTMLElement).querySelector<HTMLElement>('.modal__body :is(input, textarea, button, [role="combobox"])');
     if (field) {
         event.preventDefault();
         field.focus();

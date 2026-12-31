@@ -1,13 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { Label } from 'reka-ui';
 import FieldError from './FieldError.vue';
 
-defineProps({
-    label: { type: String, required: true },
-    error: { type: String, default: null },
-    hint: { type: String, default: null },
-    as: { type: String, default: 'label' },
-});
+withDefaults(defineProps<{
+    label: string;
+    error?: string | null;
+    hint?: string | null;
+    as?: string;
+}>(), { error: null, hint: null, as: 'label' });
 
 const id = `form-field-${Math.random().toString(36).slice(2, 9)}`;
 </script>

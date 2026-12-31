@@ -1,9 +1,9 @@
 <script setup>
 import { ArrowLeft, Check } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
-import { useWithdrawalForm } from '../../../application/useWithdrawalForm.js';
-import { fill, LIMITS } from '../../../domain/withdrawalForm.js';
-import { calendarDay, money, parisDate, parisTime } from '../format.js';
+import { useWithdrawalForm } from '../../../application/useWithdrawalForm.ts';
+import { fill, LIMITS } from '../../../domain/withdrawalForm.ts';
+import { calendarDay, money, parisDate, parisTime } from '../format.ts';
 
 const props = defineProps({
     previewEndpoint: { type: String, required: true },

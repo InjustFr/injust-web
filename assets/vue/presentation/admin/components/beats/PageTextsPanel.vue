@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useBeats } from '../../../../application/useBeats.js';
-import { useToast } from '../../../../application/useToast.js';
-import { pageForm } from '../../../../domain/beatsForm.js';
+import { useBeats } from '../../../../application/useBeats.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { pageForm } from '../../../../domain/beatsForm.ts';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();

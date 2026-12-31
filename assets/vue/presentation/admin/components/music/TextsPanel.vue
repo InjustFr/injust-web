@@ -4,8 +4,8 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useTexts } from '../../../../application/useMusic.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useTexts } from '../../../../application/useMusic.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const props = defineProps({ text: { type: Object, required: true } });

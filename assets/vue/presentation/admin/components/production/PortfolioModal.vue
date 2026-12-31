@@ -5,10 +5,10 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
-import { useProduction } from '../../../../application/useProduction.js';
-import { KINDS, portfolioForm } from '../../../../domain/productionForm.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.ts';
+import { useProduction } from '../../../../application/useProduction.ts';
+import { KINDS, portfolioForm } from '../../../../domain/productionForm.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
 const props = defineProps({ item: { type: Object, default: null } });

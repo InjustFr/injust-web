@@ -8,12 +8,12 @@ import BaseSelect from '../../../ui/BaseSelect.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useImageFocus } from '../../../../application/useImageFraming.js';
-import { useReleaseForm } from '../../../../application/useReleases.js';
-import { imageUrl } from '../../../../domain/imageUrl.js';
+import { useImageFocus } from '../../../../application/useImageFraming.ts';
+import { useReleaseForm } from '../../../../application/useReleases.ts';
+import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 import ReleaseLinksPanel from './ReleaseLinksPanel.vue';
-import { PLATFORMS, RELEASE_TYPES } from '../../../../domain/musicForm.js';
+import { PLATFORMS, RELEASE_TYPES } from '../../../../domain/musicForm.ts';
 
 const props = defineProps({ release: { type: Object, default: null }, finders: { type: Array, default: () => [] } });
 const emit = defineEmits(['saved']);

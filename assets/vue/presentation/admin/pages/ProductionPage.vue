@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useProduction } from '../../../application/useProduction.js';
+import { useProduction } from '../../../application/useProduction.ts';
 import PageTextsPanel from '../components/production/PageTextsPanel.vue';
 import PortfolioPanel from '../components/production/PortfolioPanel.vue';
 import ServicesPanel from '../components/production/ServicesPanel.vue';

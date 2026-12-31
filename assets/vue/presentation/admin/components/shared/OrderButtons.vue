@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDown, ArrowUp } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import IconButton from '../../../ui/IconButton.vue';
 
-defineProps({ first: { type: Boolean, default: false }, last: { type: Boolean, default: false } });
-const emit = defineEmits(['move']);
+defineProps<{ first?: boolean; last?: boolean }>();
+const emit = defineEmits<{ move: [delta: number] }>();
 const { t } = useI18n();
 </script>
 
