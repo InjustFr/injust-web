@@ -35,7 +35,10 @@ export async function request(method: string, url: string, body?: unknown, heade
         throw new ApiError('', 0);
     }
 
-    const payload: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+    const payload: unknown = response.status === 204 ? null : await response.json().catch(() => {
+        if (response.ok) throw new ApiError('', response.status);
+        return null;
+    });
     if (!response.ok) throw apiFailure(response.status, payload);
 
     return { payload, headers: response.headers };

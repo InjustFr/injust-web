@@ -85,6 +85,15 @@ describe('sendFile', () => {
         await expect(promise).resolves.toEqual({ id: 'b1' });
     });
 
+    it('rejects a success it cannot read, but not a 204', async () => {
+        const cut = sendFile('/api/x', new Blob(), () => {});
+        FakeXhr.last.respond(200);
+        await expect(cut.promise).rejects.toMatchObject({ message: '', status: 200 });
+        const empty = sendFile('/api/x', new Blob(), () => {});
+        FakeXhr.last.respond(204);
+        await expect(empty.promise).resolves.toBeNull();
+    });
+
     it('rejects with an ApiError carrying the problem detail and status', async () => {
         const { promise } = sendFile('/api/x', new Blob(), () => {});
         FakeXhr.last.respond(422, { detail: 'Not an MP3 file.', violations: [{ propertyPath: 'file', title: 'bad' }] });
