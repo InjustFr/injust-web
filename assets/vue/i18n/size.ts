@@ -1,8 +1,10 @@
-import { intlLocale } from './locale.ts';
+import { currentLanguage, intlLocale } from './locale.ts';
 
 const UNITS = ['B', 'KB', 'MB', 'GB'];
+const FRENCH_UNITS = ['o', 'Ko', 'Mo', 'Go'];
 
 export function formatSize(bytes: number) {
-    const power = Math.min(Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)), UNITS.length - 1);
-    return `${new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(bytes / 1024 ** power)} ${UNITS[power]}`;
+    const units = currentLanguage() === 'fr' ? FRENCH_UNITS : UNITS;
+    const power = Math.min(Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)), units.length - 1);
+    return `${new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(bytes / 1024 ** power)} ${units[power]}`;
 }
