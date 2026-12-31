@@ -4,6 +4,7 @@ import { adminRequest } from './adminRequest.js';
 const cache = new Map();
 const targets = new Map();
 const fetching = new Map();
+const current = new Set();
 let generation = 0;
 let preloaded = null;
 
@@ -21,6 +22,7 @@ function takePreloaded(url) {
 
 function publish(url, data) {
     cache.set(url, data);
+    current.add(url);
     targets.get(url)?.forEach((target) => { target.value = data; });
 }
 
@@ -39,11 +41,11 @@ function fresh(url) {
     if (!fetching.has(url)) {
         const startedAt = generation;
         const request = adminRequest('GET', url)
+            .finally(() => fetching.delete(url))
             .then(({ payload }) => {
                 if (startedAt === generation) publish(url, payload);
-                return cache.get(url) ?? payload;
-            })
-            .finally(() => fetching.delete(url));
+                return current.has(url) ? cache.get(url) : fresh(url);
+            });
         fetching.set(url, request);
     }
     return fetching.get(url);
@@ -68,7 +70,9 @@ export const followed = () => [...targets.keys()];
 
 export function saved(refreshed) {
     generation += 1;
+    current.clear();
     Object.entries(refreshed).forEach(([url, data]) => publish(url, data));
+    followed().filter((url) => !current.has(url) && !fetching.has(url)).forEach((url) => fresh(url).catch(() => {}));
 }
 
 export async function refreshAll() {

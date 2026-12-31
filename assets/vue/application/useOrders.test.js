@@ -80,6 +80,8 @@ describe('a change of filter during a load', () => {
         await choose(state, year - 1);
         await answer('/x', json({ data: null, refreshed: { [listUrl(year)]: ['refreshed'], [totalsUrl(year)]: 'totals refreshed' } }, 200, { 'X-Refreshed': '1' }));
         await save;
+        await answer(listUrl(year - 1), json(['before']));
+        await answer(totalsUrl(year - 1), json('totals before'));
         await answer(listUrl(year - 1), json(['chosen']));
         await answer(totalsUrl(year - 1), json('totals chosen'));
         expect([state.orders.value, state.totals.value]).toEqual([['chosen'], 'totals chosen']);
