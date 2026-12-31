@@ -115,7 +115,7 @@ final class StartCheckoutTest extends TestCase
 
     public function testAPendingOrderIsCreatedThenSentToThePaymentPage(): void
     {
-        $started = $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', ' buyer@example.test ', self::SERVICE_CONSENTS, 3));
+        $started = $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', ' buyer@example.test ', self::SERVICE_CONSENTS, 3, priceCents: 4500));
 
         $order = $this->onlyOrder();
         self::assertSame([$order->id()->toBase32(), 'https://pay.test/cs_1'], [$started->orderId, $started->url]);
@@ -142,7 +142,7 @@ final class StartCheckoutTest extends TestCase
 
     public function testAFixedPriceServiceIsSoldInTheOrderLocale(): void
     {
-        $this->start(new StartCheckout(ProductType::Production, $this->fixed->id, 'fr', '', self::SERVICE_CONSENTS, 5));
+        $this->start(new StartCheckout(ProductType::Production, $this->fixed->id, 'fr', '', self::SERVICE_CONSENTS, 5, priceCents: 12000));
 
         $order = $this->onlyOrder();
         self::assertSame(['Mixage', null, 12000, 5, 'fr:terms:v5'], [$order->productLabel(), $order->productFormat(), $order->price()->cents, $order->cgvVersion(), $order->consents()[0]->text]);
@@ -153,7 +153,7 @@ final class StartCheckoutTest extends TestCase
     {
         $this->cgvBody = new LocalizedText('CGV de {name} ({siren}), {siteUrl}, {updatedAt}, {unknown}', 'Terms of {name}, {updatedAt}');
 
-        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3));
+        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500));
 
         $body = $this->onlyOrder()->terms()->body;
         self::assertSame(['CGV de Louis Injust (443061841), https://injust.test, 1 novembre 2026, {unknown}', 'Terms of Louis Injust, November 1, 2026'], [$body->fr, $body->en]);
@@ -163,7 +163,7 @@ final class StartCheckoutTest extends TestCase
     {
         $this->cgvBody = new LocalizedText('Vendeur {name}');
 
-        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3));
+        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500));
 
         $body = $this->onlyOrder()->terms()->body;
         self::assertSame(['Vendeur Louis Injust', ''], [$body->fr, $body->en]);
@@ -171,36 +171,36 @@ final class StartCheckoutTest extends TestCase
 
     public function testTermsEditedAfterThePageWasShownMustBeReadAgain(): void
     {
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 2), new TermsChanged());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 2, priceCents: 4500), new TermsChanged());
     }
 
     public function testNothingIsSoldWhileOnlineCheckoutIsOff(): void
     {
         $this->settings->disableOnlineCheckout();
 
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), new CheckoutClosed());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), new CheckoutClosed());
     }
 
     public function testNothingIsSoldFromASectionThatIsOff(): void
     {
         $this->settings->switchSections(false, true, true);
 
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), new SectionClosed());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), new SectionClosed());
     }
 
     public function testAQuoteServiceIsNeverSold(): void
     {
-        $this->refused(new StartCheckout(ProductType::Production, $this->quote->id, 'en', '', self::SERVICE_CONSENTS, 5), new ProductUnavailable());
+        $this->refused(new StartCheckout(ProductType::Production, $this->quote->id, 'en', '', self::SERVICE_CONSENTS, 5, priceCents: 12000), new ProductUnavailable());
     }
 
     public function testAnUnknownProductIsNotSold(): void
     {
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->fixed->id, 'en', '', self::SERVICE_CONSENTS, 3), new ProductUnavailable());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->fixed->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), new ProductUnavailable());
     }
 
     public function testABeatIsOrderedForItsTierWithTheLicenceTextFrozen(): void
     {
-        $this->start(new StartCheckout(ProductType::Beat, $this->beat->id, 'fr', '', self::BEAT_CONSENTS, 5, $this->tier->id, 2));
+        $this->start(new StartCheckout(ProductType::Beat, $this->beat->id, 'fr', '', self::BEAT_CONSENTS, 5, $this->tier->id, 2, priceCents: 5900));
 
         $order = $this->onlyOrder();
         self::assertSame([ProductType::Beat, $this->beat->id, 'Riot — Premium FR', null, 5900, 5], [$order->productType(), $order->productId(), $order->productLabel(), $order->productFormat(), $order->price()->cents, $order->cgvVersion()]);
@@ -214,39 +214,39 @@ final class StartCheckoutTest extends TestCase
 
     public function testALicenceEditedAfterThePageWasShownMustBeReadAgain(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id, 1), new LicenceChanged());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id, 1, priceCents: 5900), new LicenceChanged());
     }
 
     public function testABeatIsNotSoldWithoutTheLicenceVersionShown(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id), new LicenceChanged());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id, priceCents: 5900), new LicenceChanged());
     }
 
     public function testABeatIsNotSoldWithoutATier(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5), new ProductUnavailable());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, priceCents: 5900), new ProductUnavailable());
     }
 
     public function testABeatIsNotSoldWhileTheBeatsSectionIsOff(): void
     {
         $this->settings->switchSections(true, true, false);
 
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id, 2), new SectionClosed());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 5, $this->tier->id, 2, priceCents: 5900), new SectionClosed());
     }
 
     public function testABeatNeedsTheLicenceConsent(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', ['terms', 'digital-waiver'], 5, $this->tier->id, 2), new MissingConsent());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', ['terms', 'digital-waiver'], 5, $this->tier->id, 2, priceCents: 5900), new MissingConsent());
     }
 
     public function testEveryRequiredConsentMustBeTicked(): void
     {
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', ['terms', 'early-start', 'licence', 'nonsense'], 3), new MissingConsent());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', ['terms', 'early-start', 'licence', 'nonsense'], 3, priceCents: 4500), new MissingConsent());
     }
 
     public function testExtraConsentsAreIgnored(): void
     {
-        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', ['licence', ...self::SERVICE_CONSENTS, 'terms', 'nonsense'], 3));
+        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', ['licence', ...self::SERVICE_CONSENTS, 'terms', 'nonsense'], 3, priceCents: 4500));
 
         self::assertSame([ConsentKind::Terms, ConsentKind::EarlyStart, ConsentKind::ProRata], array_map(static fn (Consent $consent): ConsentKind => $consent->kind, $this->onlyOrder()->consents()));
     }
@@ -256,7 +256,7 @@ final class StartCheckoutTest extends TestCase
         $this->gateway->down = true;
 
         try {
-            $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3));
+            $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500));
             self::fail('The checkout started without a payment page.');
         } catch (PaymentUnavailable) {
         }
@@ -272,7 +272,7 @@ final class StartCheckoutTest extends TestCase
         $transaction = self::createStub(Transaction::class);
         $transaction->method('commit')->willReturnCallback(fn () => $this->journal->write('save '.($this->onlyOrder()->checkoutSessionId() ?? 'without session')));
 
-        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), $transaction);
+        $this->start(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), $transaction);
 
         self::assertSame(['save without session', 'payment page', 'save cs_1'], $this->journal->entries);
     }
@@ -282,29 +282,29 @@ final class StartCheckoutTest extends TestCase
         $this->settings->disableOnlineCheckout();
         $this->settings->switchSections(false, true, true);
 
-        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3), new CheckoutClosed());
+        $this->refused(new StartCheckout(ProductType::Lesson, $this->lesson->id, 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), new CheckoutClosed());
     }
 
     public function testAClosedSectionIsReportedBeforeAnUnavailableProduct(): void
     {
         $this->settings->switchSections(false, true, true);
 
-        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 3), new SectionClosed());
+        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 3, priceCents: 4500), new SectionClosed());
     }
 
     public function testAnUnavailableProductIsReportedBeforeChangedTerms(): void
     {
-        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 2), new ProductUnavailable());
+        $this->refused(new StartCheckout(ProductType::Lesson, 'nope', 'en', '', self::SERVICE_CONSENTS, 2, priceCents: 4500), new ProductUnavailable());
     }
 
     public function testChangedTermsAreReportedBeforeAChangedLicence(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 4, $this->tier->id, 1), new TermsChanged());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', self::BEAT_CONSENTS, 4, $this->tier->id, 1, priceCents: 5900), new TermsChanged());
     }
 
     public function testAChangedLicenceIsReportedBeforeAMissingConsent(): void
     {
-        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', [], 5, $this->tier->id, 1), new LicenceChanged());
+        $this->refused(new StartCheckout(ProductType::Beat, $this->beat->id, 'en', '', [], 5, $this->tier->id, 1, priceCents: 5900), new LicenceChanged());
     }
 
     private function refused(StartCheckout $command, \Throwable $expected): void

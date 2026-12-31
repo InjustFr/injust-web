@@ -18,6 +18,7 @@ final readonly class StartCheckout
         public int $cgvVersion,
         public ?string $tierId = null,
         public ?int $licenceVersion = null,
+        public ?int $priceCents = null,
     ) {
     }
 }

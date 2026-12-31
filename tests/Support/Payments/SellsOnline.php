@@ -111,6 +111,7 @@ trait SellsOnline
             'locale' => 'fr',
             'consents' => self::LESSON_CONSENTS,
             'cgvVersion' => 1,
+            'priceCents' => 4500,
             ...$overrides,
         ], $server);
     }

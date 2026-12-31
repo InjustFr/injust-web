@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkoutPayload, failure, ready, requiredConsents, validEmail } from './checkoutForm.js';
 
 const labels = { invalid: 'Check the form.', tooMany: 'Too many.', error: 'Failed.' };
-const product = { productType: 'lesson', productId: '01JBN5Z7Q3X0000000000000AA', locale: 'fr', cgvVersion: 4 };
+const product = { productType: 'lesson', productId: '01JBN5Z7Q3X0000000000000AA', locale: 'fr', priceCents: 4550, cgvVersion: 4 };
 const all = ['terms', 'early-start', 'pro-rata'];
 
 describe('requiredConsents', () => {
@@ -60,12 +60,13 @@ describe('checkoutPayload', () => {
             locale: 'fr',
             email: 'joe@punk.test',
             consents: all,
+            priceCents: 4550,
             cgvVersion: 4,
         });
     });
 
     it('sends the licence tier of a beat', () => {
-        const beat = { productType: 'beat', productId: '01JBN5Z7Q3X0000000000000BB', locale: 'en', cgvVersion: 2, tierId: '01JBN5Z7Q3X0000000000000CC', licenceVersion: 3 };
+        const beat = { productType: 'beat', productId: '01JBN5Z7Q3X0000000000000BB', locale: 'en', priceCents: 5900, cgvVersion: 2, tierId: '01JBN5Z7Q3X0000000000000CC', licenceVersion: 3 };
 
         expect(checkoutPayload({ email: 'joe@punk.test', consents: ['terms', 'digital-waiver', 'licence'] }, beat)).toEqual({
             productType: 'beat',
@@ -73,6 +74,7 @@ describe('checkoutPayload', () => {
             locale: 'en',
             email: 'joe@punk.test',
             consents: ['terms', 'digital-waiver', 'licence'],
+            priceCents: 5900,
             cgvVersion: 2,
             tierId: '01JBN5Z7Q3X0000000000000CC',
             licenceVersion: 3,

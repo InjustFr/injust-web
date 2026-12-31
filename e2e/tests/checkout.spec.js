@@ -23,7 +23,7 @@ async function configure(page, { checkout, lessons = true }) {
     expect(response.ok()).toBe(true);
 }
 
-async function startOrder(visitorPage) {
+async function fillOrder(visitorPage) {
     await visitorPage.goto('/lessons');
     await visitorPage.locator('.offer').first().getByRole('link', { name: 'Book & pay' }).click();
     await expect(visitorPage).toHaveURL(/\/checkout\/lesson\//);
@@ -37,7 +37,12 @@ async function startOrder(visitorPage) {
         await box.check();
     }
     await expect(submit).toBeEnabled();
-    await submit.click();
+
+    return submit;
+}
+
+async function startOrder(visitorPage) {
+    await (await fillOrder(visitorPage)).click();
     await expect(visitorPage).toHaveURL(/\/_fake-checkout\//);
 }
 
@@ -74,6 +79,39 @@ test('a visitor books a lesson and pays, the admin sees the paid order with its 
     expect(invoice.status()).toBe(200);
     expect(invoice.headers()['content-type']).toContain('application/pdf');
     expect((await invoice.body()).subarray(0, 4).toString()).toBe('%PDF');
+});
+
+test('a price raised while the checkout page is open is announced, then charged after a reload', async ({ page, visitorPage }) => {
+    await signIn(page);
+    await configure(page, { checkout: true });
+    const submit = await fillOrder(visitorPage);
+
+    const offerId = new URL(visitorPage.url()).pathname.split('/').pop();
+    const { offers } = await (await page.request.get('/api/admin/lessons')).json();
+    const offer = offers.find((candidate) => candidate.id === offerId);
+    const reprice = async (cents) => {
+        const response = await page.request.put(`/api/admin/lessons/offers/${offerId}`, { data: { ...offer, price: { ...offer.price, cents } } });
+        expect(response.ok()).toBe(true);
+    };
+
+    try {
+        await reprice(offer.price.cents + 1550);
+        await visitorPage.setViewportSize({ width: 375, height: 800 });
+        await submit.click();
+        const alert = visitorPage.getByRole('alert').filter({ hasText: 'The price changed' });
+        await expect(alert).toBeFocused();
+        await expect(submit).toBeEnabled();
+        await expect(visitorPage.locator('#checkout-email')).toHaveValue('buyer@example.com');
+        await expect(visitorPage.locator('#consent-terms')).toBeChecked();
+        expect(await visitorPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+        await visitorPage.reload();
+        const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format((offer.price.cents + 1550) / 100);
+        await expect(visitorPage.locator('.checkout-price')).toHaveText(euros.replace(/\.00$/, ''));
+        await startOrder(visitorPage);
+    } finally {
+        await reprice(offer.price.cents);
+    }
 });
 
 test('cancelling on the payment page places no order', async ({ page, visitorPage }) => {

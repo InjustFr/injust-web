@@ -65,7 +65,7 @@ final class RefreshAfterWriteTest extends WebTestCase
     public static function publicWrites(): iterable
     {
         yield 'contact' => ['/api/contact', ['name' => 'Ana', 'email' => 'ana@example.test', 'topic' => 'general', 'body' => 'Can you play at our party?', 'website' => ''], 201, []];
-        yield 'checkout' => ['/api/checkout', ['productType' => 'lesson', 'email' => 'buyer@example.test', 'locale' => 'fr', 'consents' => self::LESSON_CONSENTS, 'cgvVersion' => 1], 201, ['url']];
+        yield 'checkout' => ['/api/checkout', ['productType' => 'lesson', 'email' => 'buyer@example.test', 'locale' => 'fr', 'consents' => self::LESSON_CONSENTS, 'cgvVersion' => 1, 'priceCents' => 4500], 201, ['url']];
         yield 'withdrawal preview' => ['/api/withdrawal/preview', ['email' => 'stripe@example.test'], 200, ['reference', 'productType', 'productLabel', 'amountCents', 'paidAt', 'lastDay']];
         yield 'withdrawal' => ['/api/withdrawal', ['email' => 'stripe@example.test', 'locale' => 'en'], 201, ['reference', 'receivedAt', 'acknowledged']];
     }

@@ -106,7 +106,7 @@ final class CheckoutPageTest extends WebTestCase
         self::assertSame('page', $crawler->filter('header nav a.nav-section')->attr('aria-current'));
         $props = self::props($crawler);
         self::assertSame('/api/checkout', $props['endpoint']);
-        self::assertSame(['productType' => 'lesson', 'productId' => $offer, 'locale' => 'en', 'cgvVersion' => 2], $props['product']);
+        self::assertSame(['productType' => 'lesson', 'productId' => $offer, 'locale' => 'en', 'priceCents' => 25001, 'cgvVersion' => 2], $props['product']);
         self::assertSame([
             ['kind' => 'terms', 'text' => 'I have read and accept the terms of sale (version 2).'],
             ['kind' => 'early-start', 'text' => 'I expressly request that the service starts before the end of the 14-day withdrawal period.'],

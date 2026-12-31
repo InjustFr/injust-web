@@ -36,7 +36,7 @@ final class BeatCheckoutPagesTest extends WebTestCase
         self::assertSame(['140 BPM · A minor', 'Files: MP3, WAV', 'Streams: 10,000', 'Copies: Unlimited', 'Music videos: 1', 'Exclusive rights: No'], $crawler->filter('.checkout-details li')->each(static fn (Crawler $item): string => $item->text()));
         self::assertSame('€59', $crawler->filter('.checkout-price')->text());
         $props = Json::decode((string) $crawler->filter('[data-island="CheckoutForm"]')->attr('data-props'));
-        self::assertSame(['productType' => 'beat', 'productId' => $beat->id()->toBase32(), 'locale' => 'en', 'cgvVersion' => 1, 'tierId' => $tier->id()->toBase32(), 'licenceVersion' => 1], Json::at($props, 'product'));
+        self::assertSame(['productType' => 'beat', 'productId' => $beat->id()->toBase32(), 'locale' => 'en', 'priceCents' => 5900, 'cgvVersion' => 1, 'tierId' => $tier->id()->toBase32(), 'licenceVersion' => 1], Json::at($props, 'product'));
         self::assertSame(['terms', 'digital-waiver', 'licence'], array_map(static fn (mixed $consent): string => Json::string($consent, 'kind'), Json::array($props, 'consents')));
         self::assertStringContainsString('(version 1)', Json::string($props, 'consents', 2, 'text'));
     }

@@ -23,6 +23,7 @@ final readonly class CheckoutPayload
         public int $cgvVersion = 0,
         public string $tierId = '',
         public ?int $licenceVersion = null,
+        public ?int $priceCents = null,
     ) {
     }
 }

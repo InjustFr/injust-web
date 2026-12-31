@@ -54,6 +54,7 @@ use App\Production\Domain\Pricing;
 use App\Production\Domain\ProductionService;
 use App\Production\Domain\ProductionServiceDetails;
 use App\Production\Domain\ServiceKind;
+use App\Sales\Application\CheckoutProducts;
 use App\Sales\Application\ConfirmPayment\ConfirmPayment;
 use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
 use App\Sales\Application\OrderView;
@@ -157,6 +158,7 @@ final class AppFixtures extends Fixture
         private readonly RequestWithdrawalHandler $requestWithdrawal,
         private readonly RefundOrderHandler $refundOrder,
         private readonly SalesQueries $sales,
+        private readonly CheckoutProducts $products,
         private readonly HttpClientInterface $httpClient,
         private readonly SettingsQueries $settings,
         #[Autowire('%kernel.environment%')]
@@ -396,7 +398,7 @@ final class AppFixtures extends Fixture
 
     private function paidOrder(ProductType $type, string $productId, string $email, string $locale, ?string $tierId = null): OrderView
     {
-        $started = ($this->startCheckout)(new StartCheckout($type, $productId, $locale, $email, array_map(static fn (ConsentKind $kind) => $kind->value, $type->requiredConsents()), $this->settings->legalDocument(ProductTypeSettings::termsOf($type))->version, $tierId, null === $tierId ? null : $this->settings->legalDocument(LegalKind::Licence)->version));
+        $started = ($this->startCheckout)(new StartCheckout($type, $productId, $locale, $email, array_map(static fn (ConsentKind $kind) => $kind->value, $type->requiredConsents()), $this->settings->legalDocument(ProductTypeSettings::termsOf($type))->version, $tierId, null === $tierId ? null : $this->settings->legalDocument(LegalKind::Licence)->version, $this->products->find($type, $productId, $locale, $tierId)?->price->cents));
         $session = basename((string) parse_url($started->url, \PHP_URL_PATH));
         $this->httpClient->request('POST', 'https://api.stripe.com/v1/test_helpers/checkout/sessions/'.$session.'/pay')->getContent();
         ($this->confirmPayment)(new ConfirmPayment($session));

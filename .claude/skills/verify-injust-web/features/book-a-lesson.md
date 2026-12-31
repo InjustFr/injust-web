@@ -33,4 +33,4 @@ Preconditions: sections and Online checkout on, identity filled (`examples/book-
 - Proven by `examples/book-a-lesson.mjs` and the tour; `co-cancel` and production checkout were not driven.
 - The fake Stripe invents the buyer (Test Buyer, Paris address) and signs the event through the real webhook; real Stripe is never reached.
 - Checkout limit: 10 per 10 minutes per address.
-- `TermsChanged`: if the terms version changed while the page was open, ordering is refused with a message.
+- `PriceChanged`, `TermsChanged`: if the price or the terms version changed while the page was open, ordering is refused with a message (the price one gives the current price).
