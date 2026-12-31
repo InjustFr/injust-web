@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,11 @@ import rules_local
 PAGE = "assets/vue/presentation/admin/pages/OrdersPage.vue"
 TYPED = '<script setup lang="ts">\nconst a = 1;\n</script>\n'
 UNTYPED = "<script setup>\nconst a = 1;\n</script>\n"
+
+
+def setUpModule():
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        del os.environ[name]
 
 
 class UntypedFrontRuleTest(unittest.TestCase):

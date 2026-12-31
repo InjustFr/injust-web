@@ -38,7 +38,8 @@ def rule_untyped_front(root, files, config):
 
 def rule_own_tests(root, files, config):
     tests = "tests/test_rules_local.py"
-    run = subprocess.run([sys.executable, "-m", "unittest", tests], cwd=root, capture_output=True, text=True)
+    env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    run = subprocess.run([sys.executable, "-m", "unittest", tests], cwd=root, env=env, capture_output=True, text=True)
     if run.returncode:
         sys.stderr.write(run.stderr)
         yield tests, 1, "the tests of the house rules fail"
