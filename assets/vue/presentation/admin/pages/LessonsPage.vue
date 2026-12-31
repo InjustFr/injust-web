@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
 import { useLessons } from '../../../application/useLessons.ts';
@@ -13,8 +13,10 @@ await load();
 <template>
     <div class="lessons-page">
         <PageHeader :title="t('admin.lessons.title')" :subtitle="t('admin.lessons.subtitle')" />
-        <OffersPanel :offers="lessons.offers" />
-        <PageTextsPanel :page="lessons.page" />
+        <template v-if="lessons">
+            <OffersPanel :offers="lessons.offers" />
+            <PageTextsPanel :page="lessons.page" />
+        </template>
     </div>
 </template>
 

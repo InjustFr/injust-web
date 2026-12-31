@@ -6,6 +6,14 @@ import tseslint from 'typescript-eslint';
 const convertedVue = [
     'assets/vue/presentation/ui/**/*.vue',
     'assets/vue/presentation/admin/components/shared/**/*.vue',
+    'assets/vue/presentation/admin/components/lessons/**/*.vue',
+    'assets/vue/presentation/admin/components/production/**/*.vue',
+    'assets/vue/presentation/admin/components/orders/**/*.vue',
+    'assets/vue/presentation/admin/components/messages/**/*.vue',
+    'assets/vue/presentation/admin/pages/LessonsPage.vue',
+    'assets/vue/presentation/admin/pages/ProductionPage.vue',
+    'assets/vue/presentation/admin/pages/OrdersPage.vue',
+    'assets/vue/presentation/admin/pages/MessagesPage.vue',
 ];
 
 const converted = ['assets/**/*.ts', ...convertedVue];
