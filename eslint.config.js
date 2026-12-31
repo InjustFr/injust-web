@@ -5,7 +5,8 @@ import tseslint from 'typescript-eslint';
 
 const convertedVue = [
     'assets/vue/presentation/ui/**/*.vue',
-    'assets/vue/presentation/admin/components/shared/**/*.vue',
+    'assets/vue/presentation/admin/components/{beats,music,shared}/**/*.vue',
+    'assets/vue/presentation/admin/pages/{BeatsPage,MusicPage}.vue',
 ];
 
 const converted = ['assets/**/*.ts', ...convertedVue];

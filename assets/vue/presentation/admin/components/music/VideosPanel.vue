@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Clapperboard, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -8,9 +8,10 @@ import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useVideos } from '../../../../application/useMusic.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
+import type { Video } from '../../../../domain/musicForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 
-defineProps({ videos: { type: Array, required: true } });
+defineProps<{ videos: Video[] }>();
 const { t } = useI18n();
 const { form, errors, saving, add, move, remove } = useVideos();
 </script>
@@ -18,10 +19,10 @@ const { form, errors, saving, add, move, remove } = useVideos();
 <template>
     <PageSection :title="t('admin.music.tabs.videos')" :count="videos.length">
         <form class="row-form" @submit.prevent="add">
-            <FormField :label="t('admin.music.videos.url')" :error="errors.url ?? null">
+            <FormField :label="t('admin.music.videos.url')" :error="errors['url'] ?? null">
                 <input v-model="form.url" type="text" name="videoUrl" required />
             </FormField>
-            <FormField :label="t('admin.music.videos.title')" :error="errors.title ?? null">
+            <FormField :label="t('admin.music.videos.title')" :error="errors['title'] ?? null">
                 <input v-model="form.title" type="text" name="videoTitle" required maxlength="200" />
             </FormField>
             <BaseButton type="submit" :loading="saving">{{ t('admin.music.add') }}</BaseButton>

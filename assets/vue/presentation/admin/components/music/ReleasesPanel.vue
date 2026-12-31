@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Disc3, Pencil, Plus, Star, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -10,17 +10,18 @@ import PageSection from '../../../ui/PageSection.vue';
 import { useReleases } from '../../../../application/useReleases.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
 import { useImageFocus } from '../../../../application/useImageFraming.ts';
+import type { Finder, Release } from '../../../../domain/musicForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import ReleaseModal from './ReleaseModal.vue';
 
-defineProps({ releases: { type: Array, required: true }, finders: { type: Array, required: true } });
+defineProps<{ releases: Release[]; finders: Finder[] }>();
 const { t } = useI18n();
 const { move, feature, remove } = useReleases();
 const focus = useImageFocus();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }

@@ -111,7 +111,10 @@ export const tierPayload = (form: TierForm) => ({
     videoCap: optionalInt(form.videoCap),
 });
 
-export const capsOf = (tier: Pick<LicenceTier, Cap>) => CAPS.filter((cap) => tier[cap] !== null).map((cap) => [cap, tier[cap]]);
+export const capsOf = (tier: Pick<LicenceTier, Cap>) => CAPS.flatMap((cap): [Cap, number][] => {
+    const count = tier[cap];
+    return count === null ? [] : [[cap, count]];
+});
 
 export const pageForm = (page: BeatsText): BeatsText => ({ intro: pair(page.intro), faq: pair(page.faq) });
 

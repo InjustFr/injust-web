@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Copy, Eye, EyeOff, RefreshCw } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -7,8 +7,9 @@ import IconButton from '../../../ui/IconButton.vue';
 import { useReleaseLinks } from '../../../../application/useReleases.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { finderEnvKeys, isFound, linkRows, missingFinders, sourceBadge } from '../../../../domain/releaseLinks.ts';
+import type { Finder, LinkSource, Release } from '../../../../domain/musicForm.ts';
 
-const props = defineProps({ release: { type: Object, required: true }, finders: { type: Array, required: true } });
+const props = defineProps<{ release: Release; finders: Finder[] }>();
 const { t, locale } = useI18n();
 const toast = useToast();
 const { refresh, setHidden } = useReleaseLinks(() => props.release);
@@ -17,6 +18,11 @@ const missing = computed(() => missingFinders(props.finders));
 const checked = computed(() => props.release.linksCheckedAt ? new Date(props.release.linksCheckedAt).toLocaleString(locale.value) : null);
 
 const copy = () => toast.attempt(() => navigator.clipboard.writeText(props.release.listenUrl), t('admin.music.listen.copied'));
+
+function hint(source: LinkSource) {
+    const key = sourceBadge(source).hint;
+    return key ? t(key) : undefined;
+}
 </script>
 
 <template>
@@ -35,7 +41,7 @@ const copy = () => toast.attempt(() => navigator.clipboard.writeText(props.relea
                 <span class="listen__platform">{{ t(`admin.music.platforms.${row.platform}`) }}</span>
                 <a v-if="row.url" class="listen__link" :href="row.url" target="_blank" rel="noopener noreferrer">{{ row.url }}</a>
                 <span v-else class="listen__link listen__link--none">{{ row.hidden ? t('admin.music.listen.hidden') : t('admin.music.listen.none') }}</span>
-                <span v-if="row.source" class="listen__badge" :title="sourceBadge(row.source).hint ? t(sourceBadge(row.source).hint) : undefined">{{ t(sourceBadge(row.source).label) }}</span>
+                <span v-if="row.source" class="listen__badge" :title="hint(row.source)">{{ t(sourceBadge(row.source).label) }}</span>
                 <span class="listen__clicks tabular">{{ t('admin.music.listen.clicks', { count: row.clicks }) }}</span>
                 <IconButton v-if="isFound(row.source)" :icon="EyeOff" :label="t('admin.music.listen.hide')" @click="setHidden(row.platform, true)" />
                 <IconButton v-else-if="row.hidden" :icon="Eye" :label="t('admin.music.listen.restore')" @click="setHidden(row.platform, false)" />

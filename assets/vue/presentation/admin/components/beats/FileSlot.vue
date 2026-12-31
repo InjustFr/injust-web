@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Upload, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -11,31 +11,33 @@ import { formatSize } from '../../../../i18n/size.ts';
 import { FILE_ACCEPT, FILE_LIMITS, slotFile } from '../../../../domain/beatsForm.ts';
 import { audioUrl } from '../../../../domain/audioUrl.ts';
 import { isBusy } from '../../../../domain/uploadState.ts';
+import type { Beat, FileSlot } from '../../../../domain/beatsForm.ts';
 
-const props = defineProps({ beat: { type: Object, required: true }, kind: { type: String, required: true } });
+const props = defineProps<{ beat: Beat; kind: FileSlot }>();
 const { t } = useI18n();
 const toast = useToast();
-const input = ref(null);
+const input = ref<HTMLInputElement | null>(null);
 const over = ref(false);
 const file = computed(() => slotFile(props.beat, props.kind));
 const { state, send, cancel, reset, remove: deleteFile } = useBeatFile(props.beat.id, props.kind);
 const busy = computed(() => isBusy(state.value));
 
-const warn = (event) => event.preventDefault();
+const warn = (event: Event) => event.preventDefault();
 watch(busy, (isUploading) => window[isUploading ? 'addEventListener' : 'removeEventListener']('beforeunload', warn));
 onBeforeUnmount(() => {
     window.removeEventListener('beforeunload', warn);
     cancel();
 });
 
-function choose(event) {
-    send(event.target.files[0]);
-    event.target.value = '';
+function choose(event: Event) {
+    const chosen = event.target as HTMLInputElement;
+    send(chosen.files?.[0]);
+    chosen.value = '';
 }
 
-function drop(event) {
+function drop(event: DragEvent) {
     over.value = false;
-    send(event.dataTransfer.files[0]);
+    send(event.dataTransfer?.files[0]);
 }
 
 const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.removed'));
@@ -54,7 +56,7 @@ const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.remo
             <ConfirmButton v-if="!busy" :label="t('admin.beats.remove')" @confirm="remove" />
         </div>
         <p v-else class="slot__empty">{{ t('admin.beats.files.empty') }}</p>
-        <audio v-if="kind === 'preview' && file" class="slot__audio" controls preload="none" :src="audioUrl(file.id)" />
+        <audio v-if="kind === 'preview' && beat.preview" class="slot__audio" controls preload="none" :src="audioUrl(beat.preview.id)" />
 
         <div v-if="busy" class="slot__progress">
             <progress :value="state.percent" max="100" :aria-label="t(`admin.beats.slots.${kind}`)" />
@@ -62,7 +64,7 @@ const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.remo
             <IconButton :icon="X" :label="t('admin.beats.files.cancel')" @click="cancel" />
         </div>
         <div v-else class="slot__actions">
-            <BaseButton variant="secondary" @click="input.click()"><Upload size="1rem" aria-hidden="true" />{{ file ? t('admin.beats.files.replace') : t('admin.beats.files.choose') }}</BaseButton>
+            <BaseButton variant="secondary" @click="input?.click()"><Upload size="1rem" aria-hidden="true" />{{ file ? t('admin.beats.files.replace') : t('admin.beats.files.choose') }}</BaseButton>
             <span class="slot__drop">{{ t('admin.beats.files.drop') }}</span>
             <input ref="input" class="visually-hidden" type="file" :name="`file-${kind}`" :accept="FILE_ACCEPT[kind]" tabindex="-1" @change="choose" />
         </div>

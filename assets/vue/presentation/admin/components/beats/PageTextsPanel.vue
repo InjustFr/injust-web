@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -8,16 +8,17 @@ import { useBeats } from '../../../../application/useBeats.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { useDraft } from '../../../../application/useDraft.ts';
 import { pageForm } from '../../../../domain/beatsForm.ts';
+import type { BeatsText } from '../../../../domain/beatsForm.ts';
 
-const props = defineProps({ page: { type: Object, required: true } });
+const props = defineProps<{ page: BeatsText }>();
 const { t } = useI18n();
 const { savePage } = useBeats();
 const toast = useToast();
 const { form, save: saveDraft } = useDraft(() => props.page, pageForm);
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const FIELDS = ['intro', 'faq'];
-const LANGUAGES = ['fr', 'en'];
+const FIELDS = ['intro', 'faq'] as const;
+const LANGUAGES = ['fr', 'en'] as const;
 
 async function save() {
     errors.value = {};
@@ -26,7 +27,7 @@ async function save() {
         try {
             await savePage(form);
         } catch (error) {
-            errors.value = error.fieldErrors ?? {};
+            errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
     }, t('admin.beats.saved')));

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
@@ -8,11 +8,11 @@ import ReleasesPanel from '../components/music/ReleasesPanel.vue';
 import TextsPanel from '../components/music/TextsPanel.vue';
 import VideosPanel from '../components/music/VideosPanel.vue';
 
-const TABS = ['releases', 'videos', 'texts', 'links'];
+const TABS = ['releases', 'videos', 'texts', 'links'] as const;
 
 const { t } = useI18n();
 const { music, loaded } = useMusic();
-const tab = ref('releases');
+const tab = ref<(typeof TABS)[number]>('releases');
 await loaded;
 </script>
 
@@ -24,10 +24,12 @@ await loaded;
                 {{ t(`admin.music.tabs.${name}`) }}
             </button>
         </nav>
-        <ReleasesPanel v-if="tab === 'releases'" :releases="music.releases" :finders="music.finders" />
-        <VideosPanel v-else-if="tab === 'videos'" :videos="music.videos" />
-        <TextsPanel v-else-if="tab === 'texts'" :text="music.text" />
-        <LinksPanel v-else :links="music.socialLinks" />
+        <template v-if="music">
+            <ReleasesPanel v-if="tab === 'releases'" :releases="music.releases" :finders="music.finders" />
+            <VideosPanel v-else-if="tab === 'videos'" :videos="music.videos" />
+            <TextsPanel v-else-if="tab === 'texts'" :text="music.text" />
+            <LinksPanel v-else :links="music.socialLinks" />
+        </template>
     </div>
 </template>
 
