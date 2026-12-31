@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { outsideOrdersTable, SIZES } from './support/layout.js';
 import { signIn } from './support/session.js';
 
 const IDENTITY = {
@@ -54,7 +55,7 @@ test.afterAll(async ({ browser, baseURL }) => {
     await context.close();
 });
 
-test('a visitor books a lesson and pays, the admin sees the paid order with its invoice and consents', async ({ page, visitorPage }) => {
+test('a visitor books a lesson and pays, the admin sees the paid order with its invoice and consents', async ({ page, visitorPage, browser, baseURL }) => {
     await signIn(page);
     await configure(page, { checkout: true });
 
@@ -68,7 +69,19 @@ test('a visitor books a lesson and pays, the admin sees the paid order with its 
     await page.goto('/admin/orders');
     const row = page.locator('tbody', { hasText: reference });
     await expect(row).toContainText('Paid');
+    const table = page.locator('.orders-table');
+    const scrollWidth = () => table.evaluate((box) => box.scrollWidth);
+    const closedWidth = await scrollWidth();
     await row.getByRole('button', { name: 'Show details' }).click();
+    await expect(row).toContainText(/Format: (At your home|At the teacher's|Online)/);
+    expect(await scrollWidth()).toBe(closedWidth);
+    await page.setViewportSize(SIZES.phone);
+    const detail = row.locator('.order-detail');
+    await expect.poll(() => outsideOrdersTable(detail)).toEqual([]);
+    await table.evaluate((box) => { box.scrollLeft = box.scrollWidth; });
+    expect(await table.evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
+    await expect.poll(() => outsideOrdersTable(detail)).toEqual([]);
+    await page.setViewportSize(SIZES.desktop);
     await expect(row).toContainText(/Invoice \d{4}-\d{4}/);
     await expect(row).toContainText('buyer@example.com');
     await expect(row).toContainText('I expressly request that the service starts');
@@ -79,6 +92,15 @@ test('a visitor books a lesson and pays, the admin sees the paid order with its 
     expect(invoice.status()).toBe(200);
     expect(invoice.headers()['content-type']).toContain('application/pdf');
     expect((await invoice.body()).subarray(0, 4).toString()).toBe('%PDF');
+
+    const context = await browser.newContext({ baseURL, locale: 'fr-FR' });
+    const french = await context.newPage();
+    await signIn(french);
+    await french.goto('/admin/orders');
+    const frenchRow = french.locator('tbody', { hasText: reference });
+    await frenchRow.getByRole('button', { name: 'Voir le détail' }).click();
+    await expect(frenchRow).toContainText(/Format\s: (À domicile|Chez le professeur|En ligne)/);
+    await context.close();
 });
 
 test('a price raised while the checkout page is open is announced, then charged after a reload', async ({ page, visitorPage }) => {

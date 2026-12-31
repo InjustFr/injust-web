@@ -58,7 +58,7 @@ const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url)
                 <dt>{{ t('admin.orders.detail.cardCountry') }}</dt><dd>{{ customer.cardCountry ?? t('admin.orders.detail.none') }}</dd>
             </dl>
             <p v-else>{{ order.email }}</p>
-            <p v-if="order.productFormat">{{ t('admin.orders.detail.format', { format: order.productFormat }) }}</p>
+            <p v-if="order.productFormat">{{ t('admin.orders.detail.format', { format: t(`admin.lessons.formats.${order.productFormat}`) }) }}</p>
         </section>
         <section>
             <h3>{{ t('admin.orders.detail.consents') }}</h3>
@@ -108,11 +108,11 @@ const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url)
 </template>
 
 <style scoped>
-.order-detail { display: grid; gap: var(--space-4); padding: var(--space-3); white-space: normal; background: var(--color-hover); }
+.order-detail { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--space-4); padding: var(--space-3); white-space: normal; background: var(--color-hover); }
 .order-detail h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-muted); }
 .order-detail p, .order-detail ul { margin: 0 0 var(--space-2); }
 .order-detail ul { padding-left: var(--space-4); }
-.order-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+.order-detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
 .order-detail dt { color: var(--color-muted); }
 .order-detail dd { margin: 0; overflow-wrap: anywhere; }
 .order-detail__alert { padding: var(--space-3); border: 0.0625rem solid var(--color-accent); border-radius: var(--radius); }

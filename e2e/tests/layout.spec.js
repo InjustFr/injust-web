@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
+import { expectCleanLayout, expectCleanWidths, outsideOrdersTable, SIZES } from './support/layout.js';
 import { measureLayout } from './support/measure.js';
 import { closeLongSite, longName, openLongSite } from './support/long-names.js';
 import { signIn } from './support/session.js';
@@ -128,9 +128,24 @@ test('nothing is cut off from the order of a long beat to its withdrawal and ref
     await signIn(page);
     await page.goto('/admin/orders');
     const row = page.locator('tbody', { hasText: reference });
+    await page.route(/\/api\/admin\/orders\/[0-9A-Z]{26}$/, async (route) => {
+        const response = await route.fetch();
+        const at = '2026-01-01T10:00:00+00:00';
+        const reason = longName('reason', 200);
+        await route.fulfill({ response, json: {
+            ...await response.json(),
+            exclusiveConflictAt: at,
+            withdrawal: { receivedAt: at, name: longName('Buyer'), reason, acknowledgedAt: null },
+            creditNotes: [{ id: 'long', number: '2026-0001', amountCents: 100, issuedAt: at, reason }],
+            customer: { email: `${longName('buyer', 60)}@example.com`, line1: longName('Street', 120), line2: null, postalCode: '75000', city: longName('City'), state: null, country: 'FR', company: longName('Company'), vatId: null, cardCountry: 'FR' },
+        } });
+    });
     await row.getByRole('button', { name: 'Show details' }).click();
+    await expect(row.getByRole('alert')).toBeVisible();
     await expect(row.getByRole('button', { name: 'Refund', exact: true })).toBeVisible();
     await expectCleanWidths(page, 'the detail of a long order');
+    await page.setViewportSize(SIZES.phone);
+    await expect.poll(() => outsideOrdersTable(row.locator('.order-detail'))).toEqual([]);
     await row.getByRole('button', { name: 'Refund', exact: true }).click();
     await page.getByRole('dialog').getByLabel('Percentage').check();
     await expectCleanWidths(page, 'the refund dialog');
