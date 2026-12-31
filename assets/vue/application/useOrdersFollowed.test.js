@@ -37,11 +37,9 @@ async function opened() {
 }
 
 async function save() {
-    const before = calls.length;
     useApi().post('/x');
     await flush();
-    const asked = calls.slice(before);
-    return [...JSON.parse(asked[0].headers['X-Refresh'] ?? '[]'), ...asked.slice(1).map((call) => call.url)].sort();
+    return JSON.parse(calls.at(-1).headers['X-Refresh'] ?? '[]').sort();
 }
 
 beforeEach(async () => {
@@ -67,6 +65,8 @@ describe('the orders addresses a save asks for', () => {
         await chosen(state.status, 'paid', [paidUrl(year - 1)]);
         scope.stop();
         expect(await save()).toEqual([]);
+        await answer('/x', {});
+        expect(calls.at(-1).url).toBe('/x');
     });
 
     it('are only those of the list and the totals on screen', async () => {
