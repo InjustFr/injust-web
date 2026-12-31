@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -10,17 +10,18 @@ import { useToast } from '../../../../application/useToast.ts';
 import { counter, googlePreview, seoForm, seoPayload } from '../../../../domain/seoForm.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
 import { mergeUntouched } from '../../../../domain/forms.ts';
+import type { PageSeo } from '../../../../domain/seoForm.ts';
 
-const props = defineProps({ page: { type: Object, required: true } });
+const props = defineProps<{ page: PageSeo }>();
 const { t } = useI18n();
 const { save: savePage, imageBody, uploadImage, removeImage: deleteImage } = useSeo();
 const toast = useToast();
 const form = reactive(seoForm(props.page));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const LANGUAGES = ['fr', 'en'];
-const FIELDS = ['title', 'description'];
-const path = (language) => `${window.location.host}${language === 'fr' ? '/fr' : ''}/${props.page.key}`;
+const LANGUAGES = ['fr', 'en'] as const;
+const FIELDS = ['title', 'description'] as const;
+const path = (language: string) => `${window.location.host}${language === 'fr' ? '/fr' : ''}/${props.page.key}`;
 
 watch(() => props.page, (page, previous) => mergeUntouched(form, seoForm(previous), seoForm(page)));
 
@@ -34,16 +35,17 @@ async function save() {
             await nextTick();
             mergeUntouched(form, sent, seoForm(props.page));
         } catch (error) {
-            errors.value = error.fieldErrors ?? {};
+            errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
     }, t('admin.seo.saved'));
     saving.value = false;
 }
 
-function upload(event) {
-    const body = imageBody(event.target.files);
-    event.target.value = '';
+function upload({ target }: Event) {
+    if (!(target instanceof HTMLInputElement)) return;
+    const body = imageBody(target.files ?? []);
+    target.value = '';
     if (!body) return;
     toast.attempt(() => uploadImage(props.page.key, body), t('admin.seo.saved'));
 }

@@ -1,21 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { remaining } from '../../../domain/countdown.ts';
+import type { CountdownProps } from '../../../domain/countdown.ts';
 
-const props = defineProps({
-    target: { type: String, required: true },
-    labels: { type: Object, required: true },
-});
+const props = defineProps<CountdownProps>();
 
 const now = ref(Date.now());
 const left = computed(() => remaining(now.value, props.target));
-const units = computed(() => ['days', 'hours', 'minutes', 'seconds'].map((unit) => ({
+const units = computed(() => (['days', 'hours', 'minutes', 'seconds'] as const).map((unit) => ({
     unit,
     value: String(left.value[unit]).padStart(2, '0'),
     label: props.labels[unit],
 })));
 
-let timer;
+let timer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
     timer = setInterval(() => {
         now.value = Date.now();

@@ -197,7 +197,7 @@ A new file goes in `src/<Context>/<Layer>/` of the context that owns the behavio
 - `site.ts` → public styles and islands (`vue/presentation/site/islands/`).
 - `admin.ts` → `vue/presentation/admin/AdminShell.vue` + `router.ts` → `vue/presentation/admin/pages/*` (components in `vue/presentation/admin/components/<area>/`, the ones of several areas in `shared/`).
 - `auth.ts` → `vue/presentation/auth/LoginPage.vue`.
-- TypeScript: the entries, `domain/`, `infrastructure/`, `application/`, `i18n/`, `presentation/composables/`, the router, `presentation/ui/` and `admin/components/shared/`; the other components are still JavaScript. `make lint-js` runs ESLint and `vue-tsc`. The types of what the API sends live in the `domain/` file of their area (those of several areas, `Cents` included, in `domain/cents.ts`); amounts in cents are `Cents`.
+- TypeScript: the entries, `domain/`, `infrastructure/`, `application/`, `i18n/`, `presentation/composables/`, the router, `presentation/ui/`, the public islands, the sign-in page, `AdminShell`, the dashboard and not-found pages, the pages and components of links, SEO, settings and legal texts, and `admin/components/shared/`; the other components (music, beats, lessons, production, orders and messages) are still JavaScript. The props PHP gives to the islands and to the sign-in page are typed in `domain/`. `make lint-js` runs ESLint and `vue-tsc`. The types of what the API sends live in the `domain/` file of their area (those of several areas, `Cents` included, in `domain/cents.ts`); amounts in cents are `Cents`.
 - Layers of `vue/`, enforced by `make depcruise` (`.dependency-cruiser.cjs`):
 
 | Folder of `vue/` | Holds | May import |

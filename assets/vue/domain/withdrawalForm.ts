@@ -61,3 +61,14 @@ export function settle<T>(step: WithdrawalStep, { body, error }: { body?: T; err
 export function fill(template: string, values: Record<string, string | undefined>) {
     return template.replace(/\{(\w+)\}/g, (placeholder, key: string) => values[key] ?? placeholder);
 }
+
+export type WithdrawalFormProps = {
+    previewEndpoint: string;
+    endpoint: string;
+    locale: string;
+    labels: FailureLabels
+        & Record<'reference' | 'referenceHint' | 'email' | 'emailHint' | 'name' | 'reason' | 'reasonHint' | 'optional' | 'required' | 'next' | 'checking', string>
+        & Record<'confirmTitle' | 'order' | 'product' | 'amount' | 'paidOn' | 'lastDay' | 'what' | 'confirm' | 'confirming' | 'back', string>
+        & Record<'doneTitle' | 'doneReference' | 'received' | 'acknowledged' | 'pending', string>
+        & { consequences: string[]; errors: Record<keyof WithdrawalFields, Record<string, string>> };
+};

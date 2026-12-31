@@ -1,20 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import { ExternalLink, Lock } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
 import { useCheckoutForm } from '../../../application/useCheckoutForm.ts';
+import type { CheckoutFormProps } from '../../../domain/checkoutForm.ts';
 
-const props = defineProps({
-    endpoint: { type: String, required: true },
-    product: { type: Object, required: true },
-    consents: { type: Array, required: true },
-    terms: { type: Object, required: true },
-    licence: { type: Object, default: null },
-    labels: { type: Object, required: true },
-});
+const props = defineProps<CheckoutFormProps>();
 
 const { form, emailError, message, sending, complete, checkEmail, submit: order } = useCheckoutForm(props);
-const status = ref(null);
-const email = ref(null);
+const status = ref<HTMLElement | null>(null);
+const email = ref<HTMLInputElement | null>(null);
 
 async function submit() {
     const url = await order();
@@ -48,7 +42,7 @@ async function submit() {
             </div>
         </fieldset>
         <div class="checkout-actions">
-            <button type="submit" class="button checkout-submit" :disabled="!complete || sending" :aria-describedby="complete ? null : 'checkout-incomplete'">
+            <button type="submit" class="button checkout-submit" :disabled="!complete || sending" :aria-describedby="complete ? undefined : 'checkout-incomplete'">
                 <Lock :size="18" aria-hidden="true" />
                 {{ sending ? labels.submitting : labels.submit }}
             </button>

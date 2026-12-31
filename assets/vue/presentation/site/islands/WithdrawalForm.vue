@@ -1,36 +1,32 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowLeft, Check } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
 import { useWithdrawalForm } from '../../../application/useWithdrawalForm.ts';
 import { fill, LIMITS } from '../../../domain/withdrawalForm.ts';
+import type { WithdrawalFields, WithdrawalFormProps } from '../../../domain/withdrawalForm.ts';
 import { calendarDay, money, parisDate, parisTime } from '../format.ts';
 
-const props = defineProps({
-    previewEndpoint: { type: String, required: true },
-    endpoint: { type: String, required: true },
-    locale: { type: String, required: true },
-    labels: { type: Object, required: true },
-});
+const props = defineProps<WithdrawalFormProps>();
 
-const FIELDS = ['reference', 'email', 'name', 'reason'];
+const FIELDS: (keyof WithdrawalFields)[] = ['reference', 'email', 'name', 'reason'];
 
 const { form, step, preview, receipt, errors, message, sending, check: lookUp, confirm: withdraw, back: leave } = useWithdrawalForm(props);
-const root = ref(null);
+const root = ref<HTMLElement | null>(null);
 
-function fieldError(field) {
+function fieldError(field: keyof WithdrawalFields) {
     const error = errors.value[field];
     return error === undefined ? null : (props.labels.errors[field]?.[error] ?? error);
 }
 
-function describedBy(field, hint = false) {
-    return [hint ? `withdrawal-${field}-hint` : null, errors.value[field] === undefined ? null : `withdrawal-${field}-error`].filter(Boolean).join(' ') || null;
+function describedBy(field: keyof WithdrawalFields, hint = false) {
+    return [hint ? `withdrawal-${field}-hint` : null, errors.value[field] === undefined ? null : `withdrawal-${field}-error`].filter(Boolean).join(' ') || undefined;
 }
 
 async function focus() {
     await nextTick();
     const field = step.value === 'form' ? FIELDS.find((name) => errors.value[name] !== undefined) : undefined;
     const target = field ? `#withdrawal-${field}` : (message.value ? '.withdrawal-status' : '.withdrawal-step-title');
-    root.value?.querySelector(target)?.focus();
+    root.value?.querySelector<HTMLElement>(target)?.focus();
 }
 
 async function check() {
@@ -46,7 +42,7 @@ async function confirm() {
 async function back() {
     leave();
     await nextTick();
-    root.value?.querySelector('#withdrawal-reference')?.focus();
+    root.value?.querySelector<HTMLElement>('#withdrawal-reference')?.focus();
 }
 </script>
 
@@ -55,26 +51,26 @@ async function back() {
         <form v-if="step === 'form'" class="withdrawal-fields" novalidate @submit.prevent="check">
             <div class="withdrawal-field">
                 <label for="withdrawal-reference">{{ labels.reference }} <span class="withdrawal-optional">{{ labels.required }}</span></label>
-                <input id="withdrawal-reference" v-model="form.reference" name="reference" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required :maxlength="LIMITS.reference" :aria-invalid="errors.reference !== undefined" :aria-describedby="describedBy('reference', true)">
+                <input id="withdrawal-reference" v-model="form.reference" name="reference" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required :maxlength="LIMITS.reference" :aria-invalid="errors['reference'] !== undefined" :aria-describedby="describedBy('reference', true)">
                 <p id="withdrawal-reference-hint" class="withdrawal-hint">{{ labels.referenceHint }}</p>
-                <p v-if="errors.reference" id="withdrawal-reference-error" class="withdrawal-error">{{ fieldError('reference') }}</p>
+                <p v-if="errors['reference']" id="withdrawal-reference-error" class="withdrawal-error">{{ fieldError('reference') }}</p>
             </div>
             <div class="withdrawal-field">
                 <label for="withdrawal-email">{{ labels.email }} <span class="withdrawal-optional">{{ labels.required }}</span></label>
-                <input id="withdrawal-email" v-model="form.email" name="email" type="email" autocomplete="email" inputmode="email" required :maxlength="LIMITS.email" :aria-invalid="errors.email !== undefined" :aria-describedby="describedBy('email', true)">
+                <input id="withdrawal-email" v-model="form.email" name="email" type="email" autocomplete="email" inputmode="email" required :maxlength="LIMITS.email" :aria-invalid="errors['email'] !== undefined" :aria-describedby="describedBy('email', true)">
                 <p id="withdrawal-email-hint" class="withdrawal-hint">{{ labels.emailHint }}</p>
-                <p v-if="errors.email" id="withdrawal-email-error" class="withdrawal-error">{{ fieldError('email') }}</p>
+                <p v-if="errors['email']" id="withdrawal-email-error" class="withdrawal-error">{{ fieldError('email') }}</p>
             </div>
             <div class="withdrawal-field">
                 <label for="withdrawal-name">{{ labels.name }} <span class="withdrawal-optional">{{ labels.optional }}</span></label>
-                <input id="withdrawal-name" v-model="form.name" name="name" type="text" autocomplete="name" :aria-invalid="errors.name !== undefined" :aria-describedby="describedBy('name')">
-                <p v-if="errors.name" id="withdrawal-name-error" class="withdrawal-error">{{ fieldError('name') }}</p>
+                <input id="withdrawal-name" v-model="form.name" name="name" type="text" autocomplete="name" :aria-invalid="errors['name'] !== undefined" :aria-describedby="describedBy('name')">
+                <p v-if="errors['name']" id="withdrawal-name-error" class="withdrawal-error">{{ fieldError('name') }}</p>
             </div>
             <div class="withdrawal-field">
                 <label for="withdrawal-reason">{{ labels.reason }} <span class="withdrawal-optional">{{ labels.optional }}</span></label>
-                <textarea id="withdrawal-reason" v-model="form.reason" name="reason" rows="4" :aria-invalid="errors.reason !== undefined" :aria-describedby="describedBy('reason', true)"></textarea>
+                <textarea id="withdrawal-reason" v-model="form.reason" name="reason" rows="4" :aria-invalid="errors['reason'] !== undefined" :aria-describedby="describedBy('reason', true)"></textarea>
                 <p id="withdrawal-reason-hint" class="withdrawal-hint">{{ labels.reasonHint }}</p>
-                <p v-if="errors.reason" id="withdrawal-reason-error" class="withdrawal-error">{{ fieldError('reason') }}</p>
+                <p v-if="errors['reason']" id="withdrawal-reason-error" class="withdrawal-error">{{ fieldError('reason') }}</p>
             </div>
             <div class="withdrawal-actions">
                 <button type="submit" class="button withdrawal-submit" :disabled="sending">{{ sending ? labels.checking : labels.next }}</button>
@@ -82,7 +78,7 @@ async function back() {
             </div>
         </form>
 
-        <section v-else-if="step === 'confirm'" class="withdrawal-confirm" aria-labelledby="withdrawal-confirm-title">
+        <section v-else-if="step === 'confirm' && preview" class="withdrawal-confirm" aria-labelledby="withdrawal-confirm-title">
             <h2 id="withdrawal-confirm-title" class="withdrawal-step-title" tabindex="-1">{{ labels.confirmTitle }}</h2>
             <dl class="withdrawal-summary">
                 <div><dt>{{ labels.order }}</dt><dd class="withdrawal-reference">{{ preview.reference }}</dd></div>
@@ -102,7 +98,7 @@ async function back() {
             </div>
         </section>
 
-        <section v-else class="withdrawal-done" aria-labelledby="withdrawal-done-title">
+        <section v-else-if="receipt" class="withdrawal-done" aria-labelledby="withdrawal-done-title">
             <p class="withdrawal-done-mark" aria-hidden="true"><Check :size="28" /></p>
             <h2 id="withdrawal-done-title" class="withdrawal-step-title" tabindex="-1">{{ labels.doneTitle }}</h2>
             <p class="withdrawal-reference">{{ fill(labels.doneReference, { reference: receipt.reference }) }}</p>

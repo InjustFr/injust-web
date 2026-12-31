@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
@@ -8,21 +8,23 @@ import { useSettings } from '../../../../application/useSettings.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
+import type { Settings, SiteImage } from '../../../../domain/settingsForm.ts';
 
-const SLOTS = [
+const SLOTS: { name: SiteImage; field: 'logoImage' | 'heroImage'; framed: boolean }[] = [
     { name: 'logo', field: 'logoImage', framed: false },
     { name: 'hero', field: 'heroImage', framed: true },
 ];
 
-defineProps({ settings: { type: Object, required: true } });
+defineProps<{ settings: Settings }>();
 const { t } = useI18n();
 const { imageBody, uploadImage, removeImage } = useSettings();
 const toast = useToast();
 const framing = useImageFraming('hero', imageUrl);
 
-function upload({ name, field, framed }, event) {
-    const body = imageBody(event.target.files);
-    event.target.value = '';
+function upload({ name, field, framed }: (typeof SLOTS)[number], { target }: Event) {
+    if (!(target instanceof HTMLInputElement)) return;
+    const body = imageBody(target.files ?? []);
+    target.value = '';
     if (!body) return;
     toast.attempt(async () => {
         const settings = await uploadImage(name, body);
@@ -30,7 +32,11 @@ function upload({ name, field, framed }, event) {
     }, t('admin.settings.saved'));
 }
 
-function remove(slot) {
+function adjust(id: string | null) {
+    if (id) framing.adjust(id);
+}
+
+function remove(slot: SiteImage) {
     toast.attempt(() => removeImage(slot), t('admin.settings.saved'));
 }
 </script>
@@ -40,14 +46,14 @@ function remove(slot) {
         <div class="images">
             <div v-for="slot in SLOTS" :key="slot.name" class="images__slot">
                 <span class="images__label">{{ t(`admin.settings.images.${slot.name}`) }}</span>
-                <img v-if="settings[slot.field]" class="images__preview" :src="imageUrl(settings[slot.field])" :alt="t(`admin.settings.images.${slot.name}`)" />
+                <img v-if="settings[slot.field]" class="images__preview" :src="imageUrl(settings[slot.field]) ?? undefined" :alt="t(`admin.settings.images.${slot.name}`)" />
                 <p v-else class="images__empty">{{ t('admin.settings.images.none') }}</p>
                 <div class="images__actions">
                     <label class="images__upload">
                         {{ t('admin.settings.images.upload') }}
                         <input class="visually-hidden" type="file" accept="image/*" :name="`image-${slot.name}`" @change="upload(slot, $event)" />
                     </label>
-                    <BaseButton v-if="slot.framed && settings[slot.field]" variant="secondary" @click="framing.adjust(settings[slot.field])">{{ t('admin.framing.adjust') }}</BaseButton>
+                    <BaseButton v-if="slot.framed && settings[slot.field]" variant="secondary" @click="adjust(settings[slot.field])">{{ t('admin.framing.adjust') }}</BaseButton>
                     <ConfirmButton v-if="settings[slot.field]" :label="t('admin.settings.images.remove')" @confirm="remove(slot.name)" />
                 </div>
             </div>
