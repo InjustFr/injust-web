@@ -42,6 +42,7 @@ describe('response memory', () => {
         answer(1, json('old'));
         await flush();
         expect(target.value).toBe('new');
+        expect(calls.length).toBe(3);
         const next = ref(null);
         await api.load('/a', next);
         expect(next.value).toBe('new');
@@ -89,6 +90,34 @@ describe('response memory', () => {
         scope.stop();
         api.del('/b');
         expect(calls[1].headers['X-Refresh']).toBeUndefined();
+    });
+
+    it('works on when a page is left while its data is on its way', async () => {
+        const save = api.put('/b', {});
+        const scope = effectScope();
+        const done = scope.run(() => api.load('/a', ref(null)));
+        scope.stop();
+        answer(0, saved({}));
+        await save;
+        answer(1, json('old'));
+        await flush();
+        answer(2, json('new'));
+        await expect(done).resolves.toBe('new');
+        await expect(loaded('/c', 'next')).resolves.toHaveProperty('value', 'next');
+    });
+
+    it('keeps a known answer and the success of the save when the request asked again fails', async () => {
+        await loaded('/a', 'known');
+        const save = api.put('/b', {});
+        const target = ref(null);
+        await api.load('/a', target);
+        answer(1, saved({}, 'done'));
+        await expect(save).resolves.toBe('done');
+        answer(2, json('old'));
+        await flush();
+        answer(3, json({}, 500));
+        await flush();
+        expect([target.value, calls.length]).toEqual(['known', 4]);
     });
 });
 
