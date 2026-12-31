@@ -26,7 +26,7 @@ Preconditions: baseline (all sections off, identity empty except VAT mentions an
 
 ## Gotchas
 
-- Wait for the page to finish loading before filling the identity: an early fill is overwritten by the server data (the tour waits for `networkidle` and checks each value).
+- Text typed and not saved stays when another part of the page is saved or the data is refreshed; only untouched fields take the server's value.
 - The tour fills identity and contact email, uploads a hero image, opens framing and switches all four on and off; the logo upload, general SEO fields, Booking URL and indexing were not driven.
 - Uploading a hero image opens the framing dialog by itself; close it before clicking anything else.
 - Always switch sections off again or run `scripts/verify reset`.

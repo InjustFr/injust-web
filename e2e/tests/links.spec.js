@@ -4,6 +4,7 @@ import { signIn } from './support/session.js';
 const LABEL = 'E2E Target';
 const TARGET = 'https://e2e-target.example/landing';
 const SEO_TITLE = 'E2E Contact Title';
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 test('a visitor clicks a link on the home page, it is counted and lands on the target', async ({ page, visitorPage }) => {
     await signIn(page);
@@ -42,6 +43,16 @@ test('the admin sets the contact SEO title and the page shows it', async ({ page
 
     await visitorPage.goto('/contact');
     await expect(visitorPage).toHaveTitle(SEO_TITLE);
+});
+
+test('text not saved yet stays in an SEO card when its image is uploaded', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/seo');
+    const lessons = page.locator('.page-section', { has: page.getByRole('heading', { name: 'Lessons', exact: true }) });
+    await lessons.locator('input[name="title-en"]').fill('Not saved yet');
+    await lessons.locator('input[type="file"]').setInputFiles({ name: 'share.png', mimeType: 'image/png', buffer: Buffer.from(PIXEL, 'base64') });
+    await expect(lessons.locator('.seo__image-preview')).toBeVisible();
+    await expect(lessons.locator('input[name="title-en"]')).toHaveValue('Not saved yet');
 });
 
 test('the 404 page keeps the site layout', async ({ visitorPage }) => {
