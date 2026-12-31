@@ -40,6 +40,20 @@ describe('request', () => {
         expect(assign).not.toHaveBeenCalled();
     });
 
+    it.each([['an HTML page', '<html></html>'], ['half a document', '{"id":'], ['nothing', '']])('fails on a success holding %s', async (name, body) => {
+        for (const status of [200, 201]) {
+            answer(status, body);
+            const error = await failed();
+            expect(error).toBeInstanceOf(ApiError);
+            expect([error.message, error.status]).toEqual(['', status]);
+        }
+    });
+
+    it('fails when the connection drops while the body is read', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(new ReadableStream({ start: (stream) => stream.error(new TypeError('terminated')) }))));
+        expect(await failed()).toBeInstanceOf(ApiError);
+    });
+
     it('turns an unreachable server into an error of status 0', async () => {
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
         const error = await failed();

@@ -79,6 +79,16 @@ describe('useFileUpload', () => {
         expect(onDone).toHaveBeenCalledOnce();
     });
 
+    it('fails on a success it cannot read', async () => {
+        const onDone = vi.fn();
+        const { state, start } = upload(onDone);
+        const finished = start(new Blob());
+        FakeXhr.last.respond(200);
+        await expect(finished).resolves.toBe(false);
+        expect(state.value).toMatchObject({ status: 'failed', error: t('common.error') });
+        expect(onDone).not.toHaveBeenCalled();
+    });
+
     it('fails with the message and resolves false', async () => {
         const onDone = vi.fn();
         const { state, start } = upload(onDone);

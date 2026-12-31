@@ -134,3 +134,44 @@ describe('a save while a page loads', () => {
         expect(calls.length).toBe(2);
     });
 });
+
+describe('an answer that cannot be read', () => {
+    const cut = () => new Response('<html></html>');
+
+    it('fails a first load, and the next one asks again', async () => {
+        const target = ref<unknown>(null);
+        const first = api.load('/a', target);
+        answer(0, cut());
+        await expect(first).rejects.toMatchObject({ status: 200 });
+        await loaded('/a', 'data', target);
+        expect([target.value, calls.length]).toEqual(['data', 2]);
+    });
+
+    it('keeps the shown data on a reload, and is not remembered', async () => {
+        const target = await loaded('/a', 'before');
+        await api.load('/a', target);
+        answer(1, cut());
+        await flush();
+        const next = ref<unknown>(null);
+        await api.load('/a', next);
+        expect([target.value, next.value]).toEqual(['before', 'before']);
+    });
+
+    it('fails the save and keeps the shown data', async () => {
+        const target = await loaded('/a', 'before');
+        const save = api.put('/b', {});
+        answer(1, cut());
+        await expect(save).rejects.toMatchObject({ message: '', status: 200 });
+        expect([target.value, calls.length]).toEqual(['before', 2]);
+    });
+
+    it('keeps the shown data when the request a save adds gets one', async () => {
+        const target = await loaded('/a', 'before');
+        const save = api.put('/b', {});
+        answer(1, saved({}));
+        await save;
+        answer(2, cut());
+        await flush();
+        expect(target.value).toBe('before');
+    });
+});

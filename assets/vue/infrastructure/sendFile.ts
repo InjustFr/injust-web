@@ -12,13 +12,14 @@ export function sendFile(url: string, file: Blob, onProgress: (loaded: number, t
             if (event.lengthComputable) onProgress(event.loaded, event.total);
         };
         xhr.onload = () => {
-            let payload: unknown;
+            const ok = xhr.status >= 200 && xhr.status < 300;
+            let payload: unknown = null;
             try {
-                payload = JSON.parse(xhr.responseText);
+                if (xhr.status !== 204) payload = JSON.parse(xhr.responseText);
             } catch {
-                payload = null;
+                if (ok) return reject(new ApiError('', xhr.status));
             }
-            if (xhr.status >= 200 && xhr.status < 300) return resolve(payload);
+            if (ok) return resolve(payload);
             reject(signedOut(apiFailure(xhr.status, payload)));
         };
         xhr.onerror = () => reject(new ApiError('', 0));
