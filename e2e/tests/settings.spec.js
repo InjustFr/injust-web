@@ -65,6 +65,25 @@ test('text not saved yet stays in Settings when another part is saved, and a sav
     await expect(vatNumber).toHaveValue('FR32732829320');
 });
 
+test('a page text not saved yet stays when an offer is added, and saving shows the stored value', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/lessons');
+    const intro = page.locator('textarea[name="intro-en"]');
+    await intro.fill('  Draft introduction  ');
+    await page.getByRole('button', { name: 'New offer' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('input[name="title-en"]').fill('Draft lesson');
+    await dialog.locator('input[name="title-fr"]').fill('Cours brouillon');
+    await dialog.locator('input[name="price"]').fill('40');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('Draft lesson')).toBeVisible();
+    await expect(intro).toHaveValue('  Draft introduction  ');
+
+    await save(page, intro);
+    await expect(intro).toHaveValue('Draft introduction');
+});
+
 test('the language switch moves between EN and FR', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
