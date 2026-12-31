@@ -14,5 +14,5 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.files { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-3); padding: var(--space-3); }
+.files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--space-3); padding: var(--space-3); }
 </style>
