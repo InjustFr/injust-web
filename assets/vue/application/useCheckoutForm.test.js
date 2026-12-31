@@ -37,7 +37,7 @@ describe('useCheckoutForm', () => {
         expect([fetch.mock.calls[0][0], fetch.mock.calls[0][1].headers['Accept-Language']]).toEqual(['/api/checkout', 'fr']);
     });
 
-    it('shows a refused email, the rate limit and a success without a url', async () => {
+    it('shows a refused email, and the rate limit', async () => {
         const { submit, emailError, message, sending } = filled();
         answer(422, refused);
         expect(await submit()).toBe('');
@@ -45,9 +45,15 @@ describe('useCheckoutForm', () => {
         answer(429, {});
         await submit();
         expect(message.value).toBe('Too many.');
-        answer(201, {});
+    });
+
+    it.each([['an empty address', { url: '' }], ['no address', {}], ['an address that is not text', { url: 7 }], ['an unreadable body', '<html>']])('can order again after a success with %s', async (name, body) => {
+        const { submit, message, sending } = filled();
+        answer(201, body);
         expect(await submit()).toBe('');
-        expect(message.value).toBe('Failed.');
+        expect([message.value, sending.value]).toEqual(['Failed.', false]);
+        answer(201, { url: 'u' });
+        expect(await submit()).toBe('u');
     });
 
     it.each(downCases)('can order again after %s', async (name, down) => {
