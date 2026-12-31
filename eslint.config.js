@@ -3,19 +3,6 @@ import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const convertedVue = [
-    'assets/vue/presentation/ui/**/*.vue',
-    'assets/vue/presentation/admin/components/{beats,music}/**/*.vue',
-    'assets/vue/presentation/admin/pages/{BeatsPage,MusicPage}.vue',
-    'assets/vue/presentation/admin/components/{shared,links,seo,settings,legal,lessons,production,orders,messages}/**/*.vue',
-    'assets/vue/presentation/site/islands/**/*.vue',
-    'assets/vue/presentation/auth/**/*.vue',
-    'assets/vue/presentation/admin/AdminShell.vue',
-    'assets/vue/presentation/admin/pages/{Dashboard,NotFound,Links,Seo,Settings,Legal,Lessons,Production,Orders,Messages}Page.vue',
-];
-
-const converted = ['assets/**/*.ts', ...convertedVue];
-
 const layoutRules = Object.fromEntries([
     'html-indent', 'html-self-closing', 'max-attributes-per-line', 'singleline-html-element-content-newline',
     'multiline-html-element-content-newline', 'first-attribute-linebreak', 'html-closing-bracket-newline',
@@ -39,7 +26,7 @@ export default [
         languageOptions: { parserOptions: { parser: { ts: tseslint.parser } } },
     },
     {
-        files: converted,
+        files: ['assets/**/*.{ts,vue}'],
         plugins: { '@typescript-eslint': tseslint.plugin },
         rules: {
             'no-undef': 'off',

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Value extends string | number">
 import { computed } from 'vue';
 import { Check, ChevronDown } from '@lucide/vue';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
@@ -9,29 +9,33 @@ const { t } = useI18n();
 defineOptions({ inheritAttrs: false });
 
 const props = defineProps<{
-    options: { value: string | number | null; label: string; color?: string }[];
+    options: { value: Value; label: string; color?: string }[];
+    name: string;
     placeholder?: string;
 }>();
-const model = defineModel<string | number | null>({ default: '' });
+const model = defineModel<Value>({ required: true });
 
 const NONE = '__none__';
-const toItemValue = (value: string | number | null) => (value === '' || value === null ? NONE : String(value));
+const toItemValue = (value: Value) => (value === '' ? NONE : String(value));
 
 const items = computed(() => props.options.map((option) => ({ ...option, itemValue: toItemValue(option.value) })));
 
 const selected = computed({
     get: () => items.value.find((option) => option.value === model.value)?.itemValue ?? '',
     set: (itemValue: string) => {
-        model.value = items.value.find((option) => option.itemValue === itemValue)?.value ?? null;
+        const item = items.value.find((option) => option.itemValue === itemValue);
+        if (item) model.value = item.value;
     },
 });
 </script>
 
 <template>
     <SelectRoot v-model="selected">
-        <SelectTrigger class="control select" v-bind="$attrs">
-            <SelectValue class="select__value" :placeholder="placeholder ?? t('common.choose')" />
-            <ChevronDown class="select__chevron" size="1rem" aria-hidden="true" />
+        <SelectTrigger as-child>
+            <button type="button" class="control select" :name="name" v-bind="$attrs">
+                <SelectValue class="select__value" :placeholder="placeholder ?? t('common.choose')" />
+                <ChevronDown class="select__chevron" size="1rem" aria-hidden="true" />
+            </button>
         </SelectTrigger>
         <SelectPortal>
             <SelectContent class="popover select__content" position="popper" :side-offset="4">
