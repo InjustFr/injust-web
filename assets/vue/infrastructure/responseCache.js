@@ -68,13 +68,18 @@ export async function load(url, target) {
 
 export const followed = () => [...targets.keys()];
 
-export function saved(refreshed) {
+function outdate() {
     generation += 1;
     current.clear();
+}
+
+export function saved(refreshed) {
+    outdate();
     Object.entries(refreshed).forEach(([url, data]) => publish(url, data));
     followed().filter((url) => !current.has(url) && !fetching.has(url)).forEach((url) => fresh(url).catch(() => {}));
 }
 
 export async function refreshAll() {
+    outdate();
     await Promise.allSettled(followed().map((url) => fresh(url)));
 }
