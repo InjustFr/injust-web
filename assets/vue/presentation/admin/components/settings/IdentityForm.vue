@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
@@ -7,6 +7,7 @@ import PageSection from '../../../ui/PageSection.vue';
 import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
 import { identityErrors, identityForm, identityPayload } from '../../../../domain/settingsForm.js';
+import { mergeUntouched } from '../../../../domain/forms.js';
 
 const props = defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();
@@ -16,7 +17,7 @@ const form = reactive(identityForm(props.settings.legal));
 const errors = ref({});
 const saving = ref(false);
 
-watch(() => props.settings.legal, (legal) => Object.assign(form, identityForm(legal)));
+watch(() => props.settings.legal, (legal, previous) => mergeUntouched(form, identityForm(previous), identityForm(legal)));
 
 const FIELDS = [
     { name: 'name', type: 'text' },
@@ -40,7 +41,10 @@ async function save() {
     saving.value = true;
     const saved = await toast.attempt(async () => {
         try {
+            const sent = identityForm(form);
             await saveIdentity(identityPayload(form));
+            await nextTick();
+            mergeUntouched(form, sent, identityForm(props.settings.legal));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;

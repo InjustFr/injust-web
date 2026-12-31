@@ -18,6 +18,13 @@ export const trimmed = (value) => ({ fr: value.fr.trim(), en: value.en.trim() })
 
 export const optionalInt = (value) => (String(value ?? '').trim() === '' ? null : Number(value));
 
+export function mergeUntouched(form, previous, next) {
+    for (const [key, value] of Object.entries(next)) {
+        if (value !== null && typeof value === 'object') mergeUntouched(form[key], previous[key], value);
+        else if (form[key] === previous[key]) form[key] = value;
+    }
+}
+
 export function moveId(ids, id, delta) {
     const from = ids.indexOf(id);
     const to = from + delta;

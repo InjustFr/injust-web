@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
@@ -9,6 +9,7 @@ import { useSeo } from '../../../../application/useSeo.js';
 import { useToast } from '../../../../application/useToast.js';
 import { counter, googlePreview, seoForm, seoPayload } from '../../../../domain/seoForm.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
+import { mergeUntouched } from '../../../../domain/forms.js';
 
 const props = defineProps({ page: { type: Object, required: true } });
 const { t } = useI18n();
@@ -21,14 +22,17 @@ const LANGUAGES = ['fr', 'en'];
 const FIELDS = ['title', 'description'];
 const path = (language) => `${window.location.host}${language === 'fr' ? '/fr' : ''}/${props.page.key}`;
 
-watch(() => props.page, (page) => Object.assign(form, seoForm(page)));
+watch(() => props.page, (page, previous) => mergeUntouched(form, seoForm(previous), seoForm(page)));
 
 async function save() {
     errors.value = {};
     saving.value = true;
     await toast.attempt(async () => {
         try {
+            const sent = seoForm(form);
             await savePage(props.page.key, seoPayload(form));
+            await nextTick();
+            mergeUntouched(form, sent, seoForm(props.page));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;

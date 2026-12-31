@@ -40,6 +40,31 @@ test('the legal notice shows the identity typed in the admin', async ({ page }) 
     await expect(page.locator('.legal-body')).not.toContainText('{name}');
 });
 
+test('text not saved yet stays in Settings when another part is saved, and a saved form shows the stored values', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/settings');
+    const email = page.locator('input[name="contactEmail"]');
+    const token = page.locator('input[name="googleSiteVerification"]');
+    const vatNumber = page.locator('input[name="vatNumber"]');
+    await email.fill('draft@injust.test');
+    await token.fill('  e2e-token-123456 ');
+    await vatNumber.fill('fr32732829320');
+    const production = page.getByRole('switch', { name: 'Production services' });
+    await production.click();
+    await expect(production).toBeChecked();
+    await expect(email).toHaveValue('draft@injust.test');
+    await expect(vatNumber).toHaveValue('fr32732829320');
+    await production.click();
+    await expect(production).not.toBeChecked();
+
+    await save(page, email);
+    await expect(token).toHaveValue('e2e-token-123456');
+    await expect(vatNumber).toHaveValue('fr32732829320');
+
+    await save(page, vatNumber);
+    await expect(vatNumber).toHaveValue('FR32732829320');
+});
+
 test('the language switch moves between EN and FR', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');

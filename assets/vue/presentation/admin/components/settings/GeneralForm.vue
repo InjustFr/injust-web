@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
@@ -7,6 +7,7 @@ import PageSection from '../../../ui/PageSection.vue';
 import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
 import { generalForm, generalPayload } from '../../../../domain/settingsForm.js';
+import { mergeUntouched } from '../../../../domain/forms.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ settings: { type: Object, required: true } });
@@ -17,7 +18,7 @@ const form = reactive(generalForm(props.settings));
 const errors = ref({});
 const saving = ref(false);
 
-watch(() => props.settings, (settings) => Object.assign(form, generalForm(settings)));
+watch(() => props.settings, (settings, previous) => mergeUntouched(form, generalForm(previous), generalForm(settings)));
 
 const VAT = ['consumer', 'euBusiness', 'nonEuBusiness'];
 const LANGUAGES = ['fr', 'en'];
@@ -27,7 +28,10 @@ async function save() {
     saving.value = true;
     await toast.attempt(async () => {
         try {
+            const sent = generalForm(form);
             await saveGeneral(generalPayload(form));
+            await nextTick();
+            mergeUntouched(form, sent, generalForm(props.settings));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;

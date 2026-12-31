@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centsToEuros, eurosToCents, moveId, optionalInt, pair, trimmed } from './forms.js';
+import { centsToEuros, eurosToCents, mergeUntouched, moveId, optionalInt, pair, trimmed } from './forms.js';
 
 describe('euros', () => {
     it('parses whole, comma and dot amounts into cents', () => {
@@ -50,6 +50,22 @@ describe('optionalInt', () => {
         expect(optionalInt('0')).toBe(0);
         expect(optionalInt(7)).toBe(7);
         expect(optionalInt('12')).toBe(12);
+    });
+});
+
+describe('mergeUntouched', () => {
+    const saved = () => ({ email: 'a', indexing: false, title: { fr: 'un', en: 'one' } });
+
+    it('takes the new value of every field nobody changed and keeps the others', () => {
+        const form = { email: 'typed', indexing: false, title: { fr: 'un', en: 'typed' } };
+        mergeUntouched(form, saved(), { email: 'b', indexing: true, title: { fr: 'deux', en: 'two' } });
+        expect(form).toEqual({ email: 'typed', indexing: true, title: { fr: 'deux', en: 'typed' } });
+    });
+
+    it('keeps a switch changed and not saved', () => {
+        const form = { ...saved(), indexing: true };
+        mergeUntouched(form, saved(), saved());
+        expect(form.indexing).toBe(true);
     });
 });
 
