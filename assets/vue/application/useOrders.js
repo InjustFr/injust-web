@@ -1,17 +1,29 @@
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, effectScope, ref, shallowRef, watch } from 'vue';
 import { useToast } from './useToast.js';
 import { exportUrl, loadOrders, loadTotals } from '../infrastructure/api/orders.js';
 
 function lastChoice(initial, load) {
+    const owner = effectScope();
     const source = shallowRef(ref(initial));
+    let shown = null;
     let wanted = null;
     return {
         value: computed(() => source.value.value),
         async show(choice) {
+            if (wanted !== shown) wanted?.stop();
+            const scope = owner.run(() => effectScope());
             const target = ref(null);
-            wanted = target;
-            target.value ??= await load(choice, target);
-            if (wanted === target) source.value = target;
+            wanted = scope;
+            try {
+                target.value ??= await scope.run(() => load(choice, target));
+            } catch (error) {
+                scope.stop();
+                throw error;
+            }
+            if (wanted !== scope) return;
+            source.value = target;
+            shown?.stop();
+            shown = scope;
         },
     };
 }

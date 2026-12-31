@@ -205,6 +205,43 @@ test('nothing is cut off in the files of a long beat', async ({ page }) => {
     await expectCleanWidths(page, 'the files of a beat');
 });
 
+test('nothing runs out of the files of a long beat on a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await signIn(page);
+    await page.goto('/admin/beats');
+    const row = page.locator('.beat-row', { hasText: site.beat.title });
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    const outside = () => row.evaluate((card) => {
+        const edge = card.getBoundingClientRect();
+        return [...card.querySelectorAll('.files *')].filter((element) => {
+            const { width, left, right } = element.getBoundingClientRect();
+            const spills = element.clientWidth > 1 && element.scrollWidth > element.clientWidth + 1;
+            return width > 1 && (spills || left < edge.left - 0.5 || right > edge.right + 0.5);
+        }).map((element) => element.getAttribute('class') ?? element.tagName);
+    });
+    await expect(row).toBeVisible();
+    const closed = await pageWidth();
+    await row.getByRole('button', { name: 'Show files' }).click();
+    await expect(row.locator('audio')).toBeVisible();
+    expect(await outside()).toEqual([]);
+
+    const upload = () => row.locator('input[name="file-preview"]').setInputFiles({ name: `${longName('take')}.mp3`, mimeType: 'audio/mpeg', buffer: Buffer.alloc(1024) });
+    const route = '**/api/admin/beats/*/preview';
+    await page.route(route, () => {});
+    await upload();
+    await expect(row.locator('progress')).toBeVisible();
+    expect(await outside()).toEqual([]);
+    await row.getByRole('button', { name: 'Cancel' }).click();
+    await expect(row.locator('.slot__message')).toBeVisible();
+    expect(await outside()).toEqual([]);
+    await page.unroute(route);
+    await page.route(route, (request) => request.fulfill({ status: 422, contentType: 'application/problem+json', body: JSON.stringify({ detail: longName('refusal') }) }));
+    await upload();
+    await expect(row.locator('.slot__message--error')).toBeVisible();
+    expect(await outside()).toEqual([]);
+    expect(await pageWidth()).toBeLessThanOrEqual(closed);
+});
+
 test('the toast of a long file name stays inside its box and closes', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/beats');

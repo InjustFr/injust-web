@@ -90,7 +90,7 @@ const remove = () => toast.attempt(() => deleteFile(), t('admin.beats.files.remo
 .slot__progress { display: flex; align-items: center; gap: var(--space-3); }
 .slot__progress progress { flex: 1; min-width: 0; height: 0.5rem; accent-color: var(--color-accent); }
 .slot__status { min-width: 7rem; color: var(--color-muted); font-size: var(--font-size-sm); }
-.slot__message { margin: 0; color: var(--color-muted); font-size: var(--font-size-sm); }
+.slot__message { margin: 0; overflow-wrap: anywhere; color: var(--color-muted); font-size: var(--font-size-sm); }
 .slot__message--error { color: var(--color-danger); }
 .slot__dismiss { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
 </style>
