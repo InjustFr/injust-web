@@ -15,7 +15,7 @@ Architecture and conventions mirror `~/Sites/mossyleaf-studio/website` (read its
 ## Stack
 
 - Symfony, PHP (FrankenPHP worker, GD for images, pcov in dev, off unless `make crap` turns it on), Doctrine ORM, PostgreSQL, ULIDs, Symfony Mailer (Mailpit in dev, `null://` in tests).
-- Vue 3 + Vite through `pentatrion/vite-bundle`, three entries: `site` (public pages, server-rendered Twig plus Vue islands), `admin` (SPA with vue-router under `/admin`), `auth` (sign-in error page).
+- Vue 3 in TypeScript + Vite through `pentatrion/vite-bundle`, three entries: `site` (public pages, server-rendered Twig plus Vue islands), `admin` (SPA with vue-router under `/admin`), `auth` (sign-in error page).
 - Tests: PHPUnit (unit + functional, DAMA rollback), Vitest (`assets/**/*.test.ts`, `bin/**/*.test.mjs`, config in `vite.config.js`), Playwright.
 
 ## Running things (always in Docker)
@@ -197,7 +197,7 @@ A new file goes in `src/<Context>/<Layer>/` of the context that owns the behavio
 - `site.ts` → public styles and islands (`vue/presentation/site/islands/`).
 - `admin.ts` → `vue/presentation/admin/AdminShell.vue` + `router.ts` → `vue/presentation/admin/pages/*` (components in `vue/presentation/admin/components/<area>/`, the ones of several areas in `shared/`).
 - `auth.ts` → `vue/presentation/auth/LoginPage.vue`.
-- TypeScript: the entries, `domain/`, `infrastructure/`, `application/`, `i18n/`, `presentation/composables/`, the router, `presentation/ui/`, the public islands, the sign-in page, `AdminShell`, the dashboard and not-found pages, the pages and components of links, SEO, settings, legal texts, lessons, production, orders and messages, `admin/components/shared/`, `admin/components/{music,beats}/` and their pages `MusicPage` and `BeatsPage`. The props PHP gives to the islands and to the sign-in page are typed in `domain/`. `make lint-js` runs ESLint and `vue-tsc`. The types of what the API sends live in the `domain/` file of their area (those of several areas, `Cents` included, in `domain/cents.ts`); amounts in cents are `Cents`.
+- TypeScript: every script of `assets/` is a `.ts` file and every component has `<script setup lang="ts">` (house rule `untyped-front`, `bin/rules_local.py`). Templates are strict (`vueCompilerOptions` of `tsconfig.json`): an unknown component, prop or event fails `make lint-js`. The props PHP gives to the islands and to the sign-in page are typed in `domain/`. `make lint-js` runs ESLint and `vue-tsc`. The types of what the API sends live in the `domain/` file of their area (those of several areas, `Cents` included, in `domain/cents.ts`); amounts in cents are `Cents`.
 - Layers of `vue/`, enforced by `make depcruise` (`.dependency-cruiser.cjs`):
 
 | Folder of `vue/` | Holds | May import |

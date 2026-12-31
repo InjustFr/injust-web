@@ -14,7 +14,7 @@ import { STATUSES, yearOptions } from '../../../domain/ordersView.ts';
 const { t } = useI18n();
 const { year, status, shownYear, orders, totals, exportUrl, loaded } = useOrders();
 const years = yearOptions(year.value).map((value) => ({ value, label: String(value) }));
-const statuses = computed(() => [{ value: '', label: t('admin.orders.allStatuses') }, ...STATUSES.map((value) => ({ value, label: t(`admin.orders.statuses.${value}`) }))]);
+const statuses = computed(() => [{ value: '' as const, label: t('admin.orders.allStatuses') }, ...STATUSES.map((value) => ({ value, label: t(`admin.orders.statuses.${value}`) }))]);
 
 await loaded;
 </script>

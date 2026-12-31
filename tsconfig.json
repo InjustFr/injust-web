@@ -13,11 +13,15 @@
         "noFallthroughCasesInSwitch": true,
         "noPropertyAccessFromIndexSignature": true,
         "noEmit": true,
-        "allowJs": true,
         "allowImportingTsExtensions": true,
         "resolveJsonModule": true,
         "isolatedModules": true,
         "skipLibCheck": true
+    },
+    "vueCompilerOptions": {
+        "strictTemplates": true,
+        "fallthroughAttributes": true,
+        "dataAttributes": ["data-*", "aria-*"]
     },
     "include": ["assets/**/*.ts", "assets/**/*.vue"]
 }
