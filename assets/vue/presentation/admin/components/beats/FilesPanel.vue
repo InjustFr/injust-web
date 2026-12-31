@@ -1,9 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { FILE_SLOTS } from '../../../../domain/beatsForm.ts';
+import type { Beat } from '../../../../domain/beatsForm.ts';
 import FileSlot from './FileSlot.vue';
 
-defineProps({ beat: { type: Object, required: true } });
+defineProps<{ beat: Beat }>();
 const { t } = useI18n();
 </script>
 

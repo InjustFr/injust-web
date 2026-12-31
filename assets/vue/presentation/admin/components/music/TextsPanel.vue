@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
@@ -6,17 +6,19 @@ import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useTexts } from '../../../../application/useMusic.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
+import type { MusicText } from '../../../../domain/musicForm.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 
-const props = defineProps({ text: { type: Object, required: true } });
+const props = defineProps<{ text: MusicText }>();
 const { t } = useI18n();
 const { form, errors, saving, framing, upload, save, removePortrait } = useTexts(() => props.text);
-const FIELDS = ['tagline', 'manifesto', 'bio'];
-const LANGUAGES = ['fr', 'en'];
+const FIELDS = ['tagline', 'manifesto', 'bio'] as const;
+const LANGUAGES = ['fr', 'en'] as const;
 
-function pick(event) {
-    upload(event.target.files);
-    event.target.value = '';
+function pick(event: Event) {
+    const input = event.target as HTMLInputElement;
+    upload(input.files ?? []);
+    input.value = '';
 }
 </script>
 
@@ -28,7 +30,7 @@ function pick(event) {
                     <textarea v-model="form[field][language]" :name="`${field}-${language}`" :rows="field === 'tagline' ? 2 : 6" />
                 </FormField>
             </template>
-            <FormField :label="t('admin.music.texts.hooks')" :hint="t('admin.music.texts.hooksHint')" :error="errors.hooks ?? null">
+            <FormField :label="t('admin.music.texts.hooks')" :hint="t('admin.music.texts.hooksHint')" :error="errors['hooks'] ?? null">
                 <textarea v-model="form.hooks" name="hooks" rows="6" />
             </FormField>
             <BaseButton type="submit" :loading="saving">{{ t('admin.music.save') }}</BaseButton>

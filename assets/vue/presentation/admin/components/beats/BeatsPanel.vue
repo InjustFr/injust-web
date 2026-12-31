@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { AudioLines, ChevronDown, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,28 +13,29 @@ import { useToast } from '../../../../application/useToast.ts';
 import { imageUrl } from '../../../../domain/imageUrl.ts';
 import { useImageFocus } from '../../../../application/useImageFraming.ts';
 import { fileChips, keyLabel } from '../../../../domain/beatsForm.ts';
+import type { Beat } from '../../../../domain/beatsForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import BeatModal from './BeatModal.vue';
 import FilesPanel from './FilesPanel.vue';
 
-const props = defineProps({ beats: { type: Array, required: true } });
+const props = defineProps<{ beats: Beat[] }>();
 const { t } = useI18n();
 const beatActions = useBeats();
 const toast = useToast();
 const focus = useImageFocus();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
-const expanded = ref(new Set());
-const reorder = (id, delta) => toast.attempt(() => beatActions.move(props.beats, id, delta));
-const remove = (id) => toast.attempt(() => beatActions.remove(id), t('admin.beats.saved'));
-const show = (beat, visible) => toast.attempt(() => beatActions.show(beat, visible));
+const expanded = ref(new Set<string>());
+const reorder = (id: string, delta: number) => toast.attempt(() => beatActions.move(props.beats, id, delta));
+const remove = (id: string) => toast.attempt(() => beatActions.remove(id), t('admin.beats.saved'));
+const show = (beat: Beat, visible: boolean) => toast.attempt(() => beatActions.show(beat, visible));
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }
 
-function toggleFiles(id) {
+function toggleFiles(id: string) {
     const next = new Set(expanded.value);
     if (!next.delete(id)) next.add(id);
     expanded.value = next;

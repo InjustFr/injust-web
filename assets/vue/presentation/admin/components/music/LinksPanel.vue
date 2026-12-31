@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Link, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -9,9 +9,10 @@ import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useSocialLinks } from '../../../../application/useMusic.ts';
 import { NETWORKS } from '../../../../domain/musicForm.ts';
+import type { SocialLink } from '../../../../domain/musicForm.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 
-defineProps({ links: { type: Array, required: true } });
+defineProps<{ links: SocialLink[] }>();
 const { t } = useI18n();
 const { form, errors, saving, add, move, remove } = useSocialLinks();
 const options = NETWORKS.map((value) => ({ value, label: t(`admin.music.networks.${value}`) }));
@@ -23,10 +24,10 @@ const options = NETWORKS.map((value) => ({ value, label: t(`admin.music.networks
             <FormField :label="t('admin.music.links.network')" as="div">
                 <BaseSelect v-model="form.network" :options="options" name="network" />
             </FormField>
-            <FormField :label="t('admin.music.links.url')" :error="errors.url ?? null">
+            <FormField :label="t('admin.music.links.url')" :error="errors['url'] ?? null">
                 <input v-model="form.url" type="url" name="linkUrl" required />
             </FormField>
-            <FormField :label="t('admin.music.links.label')" :error="errors.label ?? null">
+            <FormField :label="t('admin.music.links.label')" :error="errors['label'] ?? null">
                 <input v-model="form.label" type="text" name="linkLabel" maxlength="60" />
             </FormField>
             <BaseButton type="submit" :loading="saving">{{ t('admin.music.add') }}</BaseButton>

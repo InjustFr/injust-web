@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Archive, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -11,21 +11,23 @@ import { useLicences } from '../../../../application/useLicences.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { intlLocale } from '../../../../i18n/locale.ts';
 import { capsOf } from '../../../../domain/beatsForm.ts';
+import type { LicenceTier } from '../../../../domain/beatsForm.ts';
+import type { Cents } from '../../../../domain/cents.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import TierModal from './TierModal.vue';
 
-const props = defineProps({ tiers: { type: Array, required: true } });
+const props = defineProps<{ tiers: LicenceTier[] }>();
 const { t } = useI18n();
 const licences = useLicences();
 const toast = useToast();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
-const reorder = (id, delta) => toast.attempt(() => licences.move(props.tiers, id, delta));
-const remove = (id) => toast.attempt(() => licences.remove(id), t('admin.beats.saved'));
-const euros = (cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
-const number = (count) => new Intl.NumberFormat(intlLocale()).format(count);
+const reorder = (id: string, delta: number) => toast.attempt(() => licences.move(props.tiers, id, delta));
+const remove = (id: string) => toast.attempt(() => licences.remove(id), t('admin.beats.saved'));
+const euros = (cents: Cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const number = (count: number) => new Intl.NumberFormat(intlLocale()).format(count);
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }

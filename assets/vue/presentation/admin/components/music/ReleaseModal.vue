@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Plus, Trash2 } from '@lucide/vue';
 import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -14,14 +14,15 @@ import { imageUrl } from '../../../../domain/imageUrl.ts';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
 import ReleaseLinksPanel from './ReleaseLinksPanel.vue';
 import { PLATFORMS, RELEASE_TYPES } from '../../../../domain/musicForm.ts';
+import type { Finder, Release } from '../../../../domain/musicForm.ts';
 
-const props = defineProps({ release: { type: Object, default: null }, finders: { type: Array, default: () => [] } });
-const emit = defineEmits(['saved']);
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ release: Release | null; finders: Finder[] }>();
+const emit = defineEmits<{ saved: [id: string | null] }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const focus = useImageFocus();
 const { form, errors, saving, paste, upcError, framing, reset, fillTracks, save, upload, removeCover } = useReleaseForm(() => props.release);
-const LANGUAGES = ['fr', 'en'];
+const LANGUAGES = ['fr', 'en'] as const;
 const types = RELEASE_TYPES.map((value) => ({ value, label: t(`admin.music.releases.types.${value}`) }));
 const platforms = PLATFORMS.map((value) => ({ value, label: t(`admin.music.platforms.${value}`) }));
 
@@ -33,25 +34,26 @@ async function submit() {
     if (await save((id) => emit('saved', id))) open.value = false;
 }
 
-function pick(event) {
-    upload(event.target.files);
-    event.target.value = '';
+function pick(event: Event) {
+    const input = event.target as HTMLInputElement;
+    upload(input.files ?? []);
+    input.value = '';
 }
 </script>
 
 <template>
     <BaseModal v-model:open="open" :title="release ? t('admin.music.releases.edit') : t('admin.music.releases.new')">
         <form class="release" @submit.prevent="submit">
-            <FormField :label="t('admin.music.releases.titleField')" :error="errors.title ?? null">
+            <FormField :label="t('admin.music.releases.titleField')" :error="errors['title'] ?? null">
                 <input v-model="form.title" type="text" name="title" required maxlength="200" />
             </FormField>
-            <FormField :label="t('admin.music.releases.slug')" :hint="t('admin.music.releases.slugHint')" :error="errors.slug ?? null">
+            <FormField :label="t('admin.music.releases.slug')" :hint="t('admin.music.releases.slugHint')" :error="errors['slug'] ?? null">
                 <input v-model="form.slug" type="text" name="slug" maxlength="200" />
             </FormField>
             <FormField :label="t('admin.music.releases.type')" as="div">
                 <BaseSelect v-model="form.type" :options="types" name="type" />
             </FormField>
-            <FormField :label="t('admin.music.releases.date')" :error="errors.releaseDate ?? null">
+            <FormField :label="t('admin.music.releases.date')" :error="errors['releaseDate'] ?? null">
                 <input v-model="form.releaseDate" type="date" name="releaseDate" required />
             </FormField>
             <FormField v-for="language in LANGUAGES" :key="language" :label="t('admin.music.releases.description', { language: language.toUpperCase() })">
@@ -73,7 +75,7 @@ function pick(event) {
                 <BaseButton variant="ghost" @click="form.tracks.push({ title: '', duration: '' })"><Plus size="1rem" aria-hidden="true" />{{ t('admin.music.releases.addTrack') }}</BaseButton>
             </fieldset>
 
-            <FormField :label="t('admin.music.releases.upc')" :hint="t('admin.music.releases.upcHint')" :error="upcError ?? errors.upc ?? null">
+            <FormField :label="t('admin.music.releases.upc')" :hint="t('admin.music.releases.upcHint')" :error="upcError ?? errors['upc'] ?? null">
                 <input v-model="form.upc" type="text" name="upc" inputmode="numeric" maxlength="20" />
             </FormField>
 
@@ -89,10 +91,10 @@ function pick(event) {
                 <BaseButton variant="ghost" @click="form.links.push({ platform: 'spotify', url: '' })"><Plus size="1rem" aria-hidden="true" />{{ t('admin.music.releases.addLink') }}</BaseButton>
             </fieldset>
 
-            <FormField :label="t('admin.music.releases.smartLink')" :error="errors.smartLinkUrl ?? null">
+            <FormField :label="t('admin.music.releases.smartLink')" :error="errors['smartLinkUrl'] ?? null">
                 <input v-model="form.smartLinkUrl" type="url" name="smartLinkUrl" />
             </FormField>
-            <FormField :label="t('admin.music.releases.spotify')" :error="errors.spotifyUrl ?? null">
+            <FormField :label="t('admin.music.releases.spotify')" :error="errors['spotifyUrl'] ?? null">
                 <input v-model="form.spotifyUrl" type="text" name="spotifyUrl" />
             </FormField>
 

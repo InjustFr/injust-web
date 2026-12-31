@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,17 +7,18 @@ import FormField from '../../../ui/FormField.vue';
 import { useLicences } from '../../../../application/useLicences.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { CAPS, DELIVERABLES, tierForm } from '../../../../domain/beatsForm.ts';
+import type { LicenceTier } from '../../../../domain/beatsForm.ts';
 import ToggleRow from '../shared/ToggleRow.vue';
 
-const props = defineProps({ tier: { type: Object, default: null } });
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ tier: LicenceTier | null }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const { save: saveTier } = useLicences();
 const toast = useToast();
 const form = reactive(tierForm(null));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const LANGUAGES = ['fr', 'en'];
+const LANGUAGES = ['fr', 'en'] as const;
 
 watch(open, (isOpen) => {
     if (!isOpen) return;
@@ -32,7 +33,7 @@ async function save() {
         try {
             await saveTier(props.tier, form);
         } catch (error) {
-            errors.value = error.fieldErrors ?? {};
+            errors.value = (error as { fieldErrors?: Record<string, string> }).fieldErrors ?? {};
             throw error;
         }
     }, t('admin.beats.saved'));
@@ -44,10 +45,10 @@ async function save() {
 <template>
     <BaseModal v-model:open="open" :title="tier ? t('admin.beats.tiers.edit') : t('admin.beats.tiers.new')">
         <form class="tier" @submit.prevent="save">
-            <FormField v-for="language in LANGUAGES" :key="`name-${language}`" :label="t('admin.beats.tiers.name', { language: language.toUpperCase() })" :error="errors[`name.${language}`] ?? errors.name ?? null">
+            <FormField v-for="language in LANGUAGES" :key="`name-${language}`" :label="t('admin.beats.tiers.name', { language: language.toUpperCase() })" :error="errors[`name.${language}`] ?? errors['name'] ?? null">
                 <input v-model="form.name[language]" type="text" :name="`name-${language}`" maxlength="120" />
             </FormField>
-            <FormField :label="t('admin.beats.tiers.price')" :hint="t('admin.beats.tiers.priceHint')" :error="errors['price.cents'] ?? errors.price ?? null">
+            <FormField :label="t('admin.beats.tiers.price')" :hint="t('admin.beats.tiers.priceHint')" :error="errors['price.cents'] ?? errors['price'] ?? null">
                 <input v-model="form.price" type="text" inputmode="decimal" name="price" required />
             </FormField>
             <fieldset class="tier__deliverables">
@@ -56,9 +57,9 @@ async function save() {
                     <input v-model="form.deliverables" type="checkbox" name="deliverables" :value="deliverable" />
                     {{ t(`admin.beats.deliverables.${deliverable}`) }}
                 </label>
-                <p v-if="errors.deliverables" class="tier__error" role="alert">{{ errors.deliverables }}</p>
+                <p v-if="errors['deliverables']" class="tier__error" role="alert">{{ errors['deliverables'] }}</p>
             </fieldset>
-            <ToggleRow v-model="form.exclusive" :label="t('admin.beats.tiers.exclusive')" :description="t('admin.beats.tiers.exclusiveHint')" :error="errors.exclusive ?? null" />
+            <ToggleRow v-model="form.exclusive" :label="t('admin.beats.tiers.exclusive')" :description="t('admin.beats.tiers.exclusiveHint')" :error="errors['exclusive'] ?? null" />
             <div class="tier__caps">
                 <FormField v-for="cap in CAPS" :key="cap" :label="t(`admin.beats.tiers.${cap}`)" :hint="t('admin.beats.tiers.capsHint')" :error="errors[cap] ?? null">
                     <input v-model="form[cap]" type="number" :name="cap" min="1" />
