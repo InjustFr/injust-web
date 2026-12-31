@@ -4,6 +4,7 @@ import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../ui/ToastHost.vue';
+import PageBoundary from './components/shared/PageBoundary.vue';
 import { useAdminShell } from '../../application/useAdminShell.ts';
 import { useKeptFocus } from '../composables/useKeptFocus.ts';
 import { intlLocale } from '../../i18n/locale.ts';
@@ -56,7 +57,7 @@ const unread = computed(() => open.value.filter((message) => !message.handled).l
             </header>
             <main id="main" class="admin__main" tabindex="-1" :class="{ 'admin__main--wide': $route.meta['wide'] }">
                 <RouterView v-slot="{ Component }">
-                    <Suspense><component :is="Component" /></Suspense>
+                    <PageBoundary v-if="Component" :page="Component" />
                 </RouterView>
             </main>
         </div>

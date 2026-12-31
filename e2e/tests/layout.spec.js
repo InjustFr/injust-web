@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { expectCleanLayout, expectCleanWidths, outsideOrdersTable, SIZES } from './support/layout.js';
+import { expectCleanLayout, expectCleanWidths, openDrawn, outsideOrdersTable, SIZES } from './support/layout.js';
 import { measureLayout } from './support/measure.js';
 import { closeLongSite, longName, openLongSite } from './support/long-names.js';
 import { signIn } from './support/session.js';
@@ -29,6 +29,13 @@ for (const path of ADMIN) {
         await expectCleanLayout(page, path);
     });
 }
+
+test('nothing is cut off on an admin page that failed to load', async ({ page }) => {
+    await signIn(page);
+    await page.route('**/api/admin/**', (route) => route.fulfill({ status: 500, body: '' }));
+    await openDrawn(page, '/admin/beats', page.getByRole('button', { name: 'Try again' }));
+    await expectCleanWidths(page, 'a failed admin page');
+});
 
 test('nothing is cut off on the listen page of a long release', async ({ page }) => {
     await expectCleanLayout(page, `/listen/${site.release.slug}`);
