@@ -5,7 +5,7 @@ With Online checkout on, offers show "Book & pay" (lessons, production) or "Buy"
 ## Sub-features
 
 - `co-summary` kicker, title "Checkout", "Your order" summary (product, details, "Total", "All taxes included."), licence switcher for a beat, "What happens next" steps.
-- `co-form` "Email" and "Before you order" consent boxes (lessons: terms, early-start, pro-rata; production similar; beats: terms, digital-waiver, licence), links to the terms and licence, "Order with obligation to pay" (disabled until all are ticked).
+- `co-form` "Email" (on leaving an invalid address, or when the server refuses it, the error takes the hint's place) and "Before you order" consent boxes (lessons: terms, early-start, pro-rata; production similar; beats: terms, digital-waiver, licence), links to the terms and licence, "Order with obligation to pay" (disabled until all are ticked).
 - `co-pay` fake Stripe page `/_fake-checkout/<session>`: "Pay" and "Cancel".
 - `co-success` `/checkout/success?order=...`: "Thank you", "Order reference" `INJ-XXXXXX`, state message ("Payment confirmed..."), "Your downloads" (beats), "Refresh this page".
 - `co-cancel` `/checkout/cancel?order=...`: "Payment cancelled", "Nothing was charged", "Back to the offer", "See all ...".

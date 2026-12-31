@@ -114,6 +114,39 @@ test('a price raised while the checkout page is open is announced, then charged 
     }
 });
 
+test('the email error moves nothing and costs no tap on a consent box', async ({ page, visitorPage }) => {
+    await signIn(page);
+    await configure(page, { checkout: true });
+    const email = visitorPage.locator('#checkout-email');
+    const error = visitorPage.locator('#checkout-email-error');
+    const terms = visitorPage.locator('#consent-terms');
+    const below = () => visitorPage.evaluate(() => [...document.querySelectorAll('.checkout-consent, .checkout-terms, .checkout-submit')]
+        .map((element) => Math.round(element.getBoundingClientRect().top + window.scrollY)));
+
+    for (const [lessons, width] of [['/lessons', 375], ['/fr/lessons', 375], ['/lessons', 1280], ['/fr/lessons', 1280]]) {
+        await visitorPage.setViewportSize({ width, height: 800 });
+        await visitorPage.goto(lessons);
+        await visitorPage.locator('.offer a[href*="/checkout/"]').first().click();
+        await expect(visitorPage).toHaveURL(/\/checkout\/lesson\//);
+        await expect(email).toBeVisible();
+        const places = await below();
+
+        await email.fill('joe');
+        await terms.click();
+        await expect(terms).toBeChecked();
+        await expect(error).toBeVisible();
+        expect(await below()).toEqual(places);
+
+        await email.fill('joe@punk.test');
+        const earlyStart = visitorPage.locator('#consent-early-start');
+        await earlyStart.click();
+        await expect(earlyStart).toBeChecked();
+        await expect(error).toBeHidden();
+        expect(await below()).toEqual(places);
+        expect(await visitorPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+});
+
 test('cancelling on the payment page places no order', async ({ page, visitorPage }) => {
     await signIn(page);
     await configure(page, { checkout: true });

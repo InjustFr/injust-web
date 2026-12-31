@@ -36,7 +36,7 @@ async function submit() {
             <label for="checkout-email">{{ labels.email }} <span class="checkout-required">{{ labels.required }}</span></label>
             <input id="checkout-email" ref="email" v-model="form.email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="180" :aria-invalid="emailError !== ''" :aria-describedby="emailError ? 'checkout-email-error checkout-email-hint' : 'checkout-email-hint'" @blur="checkEmail">
             <p id="checkout-email-hint" class="checkout-hint">{{ labels.emailHint }}</p>
-            <p v-if="emailError" id="checkout-email-error" class="checkout-error">{{ emailError }}</p>
+            <p id="checkout-email-error" class="checkout-error">{{ emailError || labels.emailInvalid }}</p>
         </div>
         <fieldset class="checkout-consents">
             <legend>{{ labels.consents }}</legend>

@@ -155,6 +155,11 @@
 
 .checkout-required { color: var(--fog); text-transform: none; }
 
+.checkout-field p { grid-area: 3 / 1; }
+
+.checkout-field [aria-invalid='false'] ~ .checkout-error,
+.checkout-field [aria-invalid='true'] ~ .checkout-hint { visibility: hidden; }
+
 .checkout-field input {
     width: 100%;
     padding: 0.8rem 0.9rem;
