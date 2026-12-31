@@ -1,16 +1,15 @@
 <script setup>
 import { AudioLines, ExternalLink, FileText, GraduationCap, Inbox, LayoutDashboard, Link, Search, LogOut, Music, Settings, ShoppingBag, SlidersHorizontal } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../ui/ToastHost.vue';
-import { useApi } from '../../infrastructure/useApi.js';
+import { useAdminShell } from '../../application/useAdminShell.js';
 import { useKeptFocus } from '../composables/useKeptFocus.js';
-import { useSession } from '../../infrastructure/useSession.js';
 import { intlLocale } from '../../i18n/locale.js';
 
 const { t } = useI18n();
-const session = useSession();
+const { session, open } = useAdminShell();
 useKeptFocus();
 
 const SECTIONS = [
@@ -27,8 +26,6 @@ const SECTIONS = [
     { name: 'legal', icon: FileText },
 ];
 
-const open = ref([]);
-useApi().load('/api/admin/messages', open).catch(() => {});
 const unread = computed(() => open.value.filter((message) => !message.handled).length);
 </script>
 

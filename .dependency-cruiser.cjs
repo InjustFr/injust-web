@@ -15,10 +15,6 @@ const tests = '\\.test\\.js$';
 const packages = '(^|/)node_modules/';
 const testRunner = '(^|/)node_modules/(vitest|@vitest)/';
 
-const componentsUsingInfrastructure = [
-    'AdminShell\\.vue$|pages/DashboardPage\\.vue$',
-].map((area) => `^assets/vue/presentation/admin/(${area})`);
-
 const layer = (name, folder, allowed) => [
     {
         name: `${name}-imports`,
@@ -43,7 +39,7 @@ module.exports = {
         {
             name: 'presentation-not-infrastructure',
             severity: 'error',
-            from: { path: presentation, pathNot: componentsUsingInfrastructure },
+            from: { path: presentation },
             to: { path: infrastructure },
         },
         {

@@ -69,9 +69,3 @@ export const slotFile = (beat, slot) => slot === 'preview' ? beat.preview : beat
 export const fileChips = (beat) => FILE_SLOTS.map((slot) => ({ slot, present: slotFile(beat, slot) !== null }));
 
 export const exceedsLimit = (slot, file) => file.size > FILE_LIMITS[slot];
-
-export function formatSize(bytes, locale = 'en') {
-    const units = ['B', 'KB', 'MB', 'GB'];
-    const power = Math.min(Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)), units.length - 1);
-    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 ** power)} ${units[power]}`;
-}
