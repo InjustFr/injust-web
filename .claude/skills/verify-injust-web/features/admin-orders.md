@@ -8,7 +8,7 @@
 - `ord-filters` "Year" and "Status" filters.
 - `ord-totals` "Revenue {year}" table by country and product type, then the EU threshold bars ("Digital sales to EU consumers outside France", "Online lessons to EU consumers outside France").
 - `ord-table` columns Reference, Paid on, Product, Customer, Country, Amount, Status chip (Paid, Withdrawn, Refunded...).
-- `ord-detail` chevron "Show details": exclusive conflict alert, Licence, Download links, Customer (email, address, company, VAT ID, card country), Consents, Invoice, Withdrawal, Credit notes.
+- `ord-detail` chevron "Show details": exclusive conflict alert, Licence, Download links, Customer (email, address, company, VAT ID, card country, lesson format in words), Consents, Invoice, Withdrawal, Credit notes.
 - `ord-resend` "Resend confirmation" (paid orders) and "Resend acknowledgement" (after a withdrawal).
 - `ord-docs` "Open invoice", "Licence PDF", "Credit note ...".
 - `ord-refund` "Refund" opens "Refund this order": "Pro-rata helper", "Amount (EUR)", "Reason".

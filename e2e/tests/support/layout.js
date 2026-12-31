@@ -5,6 +5,21 @@ import { measureLayout, WIDTHS } from './measure.js';
 const KNOWN = new URL('./layout-known.json', import.meta.url);
 const known = existsSync(KNOWN) ? JSON.parse(readFileSync(KNOWN, 'utf8')) : {};
 
+export const outsideOrdersTable = (detail) => detail.evaluate((root) => {
+    const visible = root.closest('.orders-table').getBoundingClientRect();
+    const leaves = (rect) => rect.width > 1 && (rect.left < visible.left - 1 || rect.right > Math.min(visible.right, document.documentElement.clientWidth) + 1);
+    return [root, ...root.querySelectorAll('*')].filter((element) => element.checkVisibility()).flatMap((element) => {
+        const rects = [element.getBoundingClientRect()];
+        for (const node of element.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            rects.push(...range.getClientRects());
+        }
+        return rects.some(leaves) ? [`${element.tagName.toLowerCase()}.${element.className} « ${element.textContent.trim().slice(0, 40)} »`] : [];
+    });
+});
+
 export const SIZES = { phone: WIDTHS[0], desktop: WIDTHS.at(-1) };
 
 const FIXES = {
