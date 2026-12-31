@@ -1,0 +1,1 @@
+export const ADMIN_PAGES = ['/admin/', '/admin/music', '/admin/lessons', '/admin/production', '/admin/beats', '/admin/links', '/admin/seo', '/admin/messages', '/admin/orders', '/admin/settings', '/admin/legal'];

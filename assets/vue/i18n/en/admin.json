@@ -663,5 +663,9 @@
             "square": "Square",
             "portrait": "Portrait 4:5"
         }
+    },
+    "loadError": {
+        "title": "This page could not be loaded.",
+        "retry": "Try again"
     }
 }

@@ -663,5 +663,9 @@
             "square": "Carré",
             "portrait": "Portrait 4:5"
         }
+    },
+    "loadError": {
+        "title": "Impossible de charger cette page.",
+        "retry": "Réessayer"
     }
 }
