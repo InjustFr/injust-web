@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { GraduationCap, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,18 +8,18 @@ import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import PageSection from '../../../ui/PageSection.vue';
 import { useLessons } from '../../../../application/useLessons.ts';
-import { intlLocale } from '../../../../i18n/locale.ts';
+import { formatMoney } from '../../../../i18n/money.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import OfferModal from './OfferModal.vue';
+import type { LessonOffer } from '../../../../domain/lessonsForm.ts';
 
-defineProps({ offers: { type: Array, required: true } });
+defineProps<{ offers: LessonOffer[] }>();
 const { t } = useI18n();
 const { moveOffer, removeOffer } = useLessons();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
-const price = (cents) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }
@@ -35,7 +35,7 @@ function edit(id) {
             <li v-for="(offer, index) in offers" :key="offer.id" class="rows__item">
                 <span class="rows__label">
                     {{ offer.title.en || offer.title.fr }}
-                    <span class="rows__sub">{{ t(`admin.lessons.kinds.${offer.kind}`) }}<template v-if="offer.kind === 'pack'"> {{ t('admin.lessons.offers.packSessions', { count: offer.sessions }) }}</template> · {{ t(`admin.lessons.formats.${offer.format}`) }} · {{ t('admin.lessons.offers.duration', { minutes: offer.minutes }) }} · {{ price(offer.price.cents) }}</span>
+                    <span class="rows__sub">{{ t(`admin.lessons.kinds.${offer.kind}`) }}<template v-if="offer.kind === 'pack'"> {{ t('admin.lessons.offers.packSessions', { count: offer.sessions }) }}</template> · {{ t(`admin.lessons.formats.${offer.format}`) }} · {{ t('admin.lessons.offers.duration', { minutes: offer.minutes }) }} · {{ formatMoney(offer.price.cents) }}</span>
                 </span>
                 <OrderButtons :first="index === 0" :last="index === offers.length - 1" @move="(delta) => moveOffer(offer.id, delta)" />
                 <IconButton :icon="Pencil" :label="t('admin.lessons.edit')" @click="edit(offer.id)" />

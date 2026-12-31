@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,15 +7,16 @@ import BaseSelect from '../../../ui/BaseSelect.vue';
 import FormField from '../../../ui/FormField.vue';
 import { useLessons } from '../../../../application/useLessons.ts';
 import { FORMATS, KINDS, offerForm, sessionsFor } from '../../../../domain/lessonsForm.ts';
+import type { LessonOffer } from '../../../../domain/lessonsForm.ts';
 
-const props = defineProps({ offer: { type: Object, default: null } });
-const open = defineModel('open', { type: Boolean, required: true });
+const props = defineProps<{ offer: LessonOffer | null }>();
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
 const { saveOffer } = useLessons();
 const form = reactive(offerForm(null));
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const LANGUAGES = ['fr', 'en'];
+const LANGUAGES = ['fr', 'en'] as const;
 const kinds = KINDS.map((value) => ({ value, label: t(`admin.lessons.kinds.${value}`) }));
 const formats = FORMATS.map((value) => ({ value, label: t(`admin.lessons.formats.${value}`) }));
 
@@ -40,25 +41,25 @@ async function save() {
 <template>
     <BaseModal v-model:open="open" :title="offer ? t('admin.lessons.offers.edit') : t('admin.lessons.offers.new')">
         <form class="offer" @submit.prevent="save">
-            <FormField v-for="language in LANGUAGES" :key="`title-${language}`" :label="t('admin.lessons.offers.titleField', { language: language.toUpperCase() })" :error="errors[`title.${language}`] ?? errors.title ?? null">
+            <FormField v-for="language in LANGUAGES" :key="`title-${language}`" :label="t('admin.lessons.offers.titleField', { language: language.toUpperCase() })" :error="errors[`title.${language}`] ?? errors['title'] ?? null">
                 <input v-model="form.title[language]" type="text" :name="`title-${language}`" maxlength="200" />
             </FormField>
             <FormField v-for="language in LANGUAGES" :key="`description-${language}`" :label="t('admin.lessons.offers.description', { language: language.toUpperCase() })" :error="errors[`description.${language}`] ?? null">
                 <textarea v-model="form.description[language]" :name="`description-${language}`" rows="2" />
             </FormField>
-            <FormField :label="t('admin.lessons.offers.kind')" as="div" :error="errors.kind ?? null">
+            <FormField :label="t('admin.lessons.offers.kind')" as="div" :error="errors['kind'] ?? null">
                 <BaseSelect v-model="form.kind" :options="kinds" name="kind" />
             </FormField>
-            <FormField :label="t('admin.lessons.offers.sessions')" :hint="t('admin.lessons.offers.sessionsHint')" :error="errors.sessions ?? null">
+            <FormField :label="t('admin.lessons.offers.sessions')" :hint="t('admin.lessons.offers.sessionsHint')" :error="errors['sessions'] ?? null">
                 <input v-model="form.sessions" type="number" name="sessions" min="1" max="100" :disabled="form.kind === 'single'" />
             </FormField>
-            <FormField :label="t('admin.lessons.offers.format')" as="div" :error="errors.format ?? null">
+            <FormField :label="t('admin.lessons.offers.format')" as="div" :error="errors['format'] ?? null">
                 <BaseSelect v-model="form.format" :options="formats" name="format" />
             </FormField>
-            <FormField :label="t('admin.lessons.offers.minutes')" :hint="t('admin.lessons.offers.minutesHint')" :error="errors.minutes ?? null">
+            <FormField :label="t('admin.lessons.offers.minutes')" :hint="t('admin.lessons.offers.minutesHint')" :error="errors['minutes'] ?? null">
                 <input v-model="form.minutes" type="number" name="minutes" min="15" max="240" step="15" required />
             </FormField>
-            <FormField :label="t('admin.lessons.offers.price')" :hint="t('admin.lessons.offers.priceHint')" :error="errors['price.cents'] ?? errors.price ?? null">
+            <FormField :label="t('admin.lessons.offers.price')" :hint="t('admin.lessons.offers.priceHint')" :error="errors['price.cents'] ?? errors['price'] ?? null">
                 <input v-model="form.price" type="text" inputmode="decimal" name="price" required />
             </FormField>
             <BaseButton type="submit" :loading="saving">{{ t('admin.lessons.save') }}</BaseButton>

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Pencil, Plus, Trash2, Disc3 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,15 +12,16 @@ import { imageUrl } from '../../../../domain/imageUrl.ts';
 import { useImageFocus } from '../../../../application/useImageFraming.ts';
 import OrderButtons from '../shared/OrderButtons.vue';
 import PortfolioModal from './PortfolioModal.vue';
+import type { PortfolioItem } from '../../../../domain/productionForm.ts';
 
-defineProps({ items: { type: Array, required: true } });
+defineProps<{ items: PortfolioItem[] }>();
 const { t } = useI18n();
 const { moveItem, removeItem } = useProduction();
 const focus = useImageFocus();
-const editing = ref(null);
+const editing = ref<string | null>(null);
 const open = ref(false);
 
-function edit(id) {
+function edit(id: string | null) {
     editing.value = id;
     open.value = true;
 }

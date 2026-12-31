@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,15 +7,16 @@ import PageSection from '../../../ui/PageSection.vue';
 import { useProduction } from '../../../../application/useProduction.ts';
 import { useDraft } from '../../../../application/useDraft.ts';
 import { pageForm } from '../../../../domain/productionForm.ts';
+import type { ProductionText } from '../../../../domain/productionForm.ts';
 
-const props = defineProps({ page: { type: Object, required: true } });
+const props = defineProps<{ page: ProductionText }>();
 const { t } = useI18n();
 const { savePage } = useProduction();
 const { form, save: saveDraft } = useDraft(() => props.page, pageForm);
-const errors = ref({});
+const errors = ref<Record<string, string>>({});
 const saving = ref(false);
-const FIELDS = ['intro', 'process', 'faq'];
-const LANGUAGES = ['fr', 'en'];
+const FIELDS = ['intro', 'process', 'faq'] as const;
+const LANGUAGES = ['fr', 'en'] as const;
 
 async function save() {
     errors.value = {};

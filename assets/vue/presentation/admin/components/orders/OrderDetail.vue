@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Copy, FileText } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,27 +8,28 @@ import { useOrder } from '../../../../application/useOrder.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { intlLocale } from '../../../../i18n/locale.ts';
 import { formatMoney } from '../../../../i18n/money.ts';
-import { canRefund, hasConflict } from '../../../../domain/ordersView.ts';
+import { canRefund } from '../../../../domain/ordersView.ts';
 import RefundModal from './RefundModal.vue';
+import type { Order } from '../../../../domain/ordersView.ts';
 
-const source = defineProps({ order: { type: Object, required: true } });
+const source = defineProps<{ order: Order }>();
 const { t } = useI18n();
 const toast = useToast();
 const { detail, licenceUrl, invoiceUrl, creditNoteUrl, resendConfirmation, resendAcknowledgement } = useOrder(source.order);
-const order = computed(() => ({ refundedCents: 0, withdrawal: null, creditNotes: [], licence: null, downloads: [], exclusiveConflictAt: null, ...source.order, ...detail.value }));
+const order = computed(() => ({ downloads: [], ...source.order, ...detail.value }));
 const refunding = ref(false);
-const day = (value) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(value));
 const customer = computed(() => order.value.customer);
 const address = computed(() => customer.value && [customer.value.line1, customer.value.line2, `${customer.value.postalCode} ${customer.value.city}`.trim(), customer.value.state, customer.value.country].filter(Boolean).join(', '));
-const when = (value) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+const when = (value: string) => new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const acknowledgeAgain = () => toast.attempt(() => resendAcknowledgement(order.value.id), t('admin.orders.detail.acknowledgementResent'));
 const resend = () => toast.attempt(() => resendConfirmation(order.value.id), t('admin.orders.detail.resent'));
-const copyLink = (url) => toast.attempt(() => navigator.clipboard.writeText(url), t('admin.orders.detail.linkCopied'));
+const copyLink = (url: string) => toast.attempt(() => navigator.clipboard.writeText(url), t('admin.orders.detail.linkCopied'));
 </script>
 
 <template>
     <div class="order-detail">
-        <section v-if="hasConflict(order)" class="order-detail__alert" role="alert">
+        <section v-if="order.exclusiveConflictAt" class="order-detail__alert" role="alert">
             <h3>{{ t('admin.orders.detail.conflictTitle') }}</h3>
             <p>{{ t('admin.orders.detail.conflictText', { date: when(order.exclusiveConflictAt) }) }}</p>
         </section>
