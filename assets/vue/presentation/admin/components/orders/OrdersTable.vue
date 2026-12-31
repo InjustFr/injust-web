@@ -4,7 +4,8 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconButton from '../../../ui/IconButton.vue';
 import { intlLocale } from '../../../../i18n/locale.js';
-import { displayStatus, formatMoney, hasConflict } from '../../../../domain/ordersView.js';
+import { formatMoney } from '../../../../i18n/money.js';
+import { displayStatus, hasConflict } from '../../../../domain/ordersView.js';
 import OrderDetail from './OrderDetail.vue';
 
 defineProps({ orders: { type: Array, required: true } });
@@ -39,7 +40,7 @@ const toggle = (id) => { openId.value = openId.value === id ? null : id; };
                     <td class="orders-table__product">{{ t(`admin.orders.types.${order.productType}`) }} · {{ order.productLabel }}</td>
                     <td class="orders-table__customer">{{ order.customer?.name ?? order.email }}</td>
                     <td>{{ order.customer?.country ?? '' }}</td>
-                    <td class="orders-table__amount tabular">{{ formatMoney(order.amountCents, intlLocale()) }}</td>
+                    <td class="orders-table__amount tabular">{{ formatMoney(order.amountCents) }}</td>
                     <td><span class="orders-table__chip" :class="`orders-table__chip--${displayStatus(order)}`">{{ t(`admin.orders.statuses.${displayStatus(order)}`) }}</span> <span v-if="hasConflict(order)" class="orders-table__chip orders-table__chip--conflict">{{ t('admin.orders.detail.conflictBadge') }}</span></td>
                 </tr>
                 <tr v-if="openId === order.id">

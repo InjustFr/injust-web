@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useMusic } from '../../../application/useMusic.js';
 import LinksPanel from '../components/music/LinksPanel.vue';
 import ReleasesPanel from '../components/music/ReleasesPanel.vue';
 import TextsPanel from '../components/music/TextsPanel.vue';
@@ -11,9 +11,9 @@ import VideosPanel from '../components/music/VideosPanel.vue';
 const TABS = ['releases', 'videos', 'texts', 'links'];
 
 const { t } = useI18n();
-const music = ref(null);
+const { music, loaded } = useMusic();
 const tab = ref('releases');
-await useApi().load('/api/admin/music', music);
+await loaded;
 </script>
 
 <template>

@@ -1,7 +1,9 @@
 <script setup>
 import { ArrowLeft, Check } from '@lucide/vue';
-import { nextTick, reactive, ref } from 'vue';
-import { calendarDay, fill, LIMITS, money, parisDate, parisTime, previewPayload, settle, validate, withdrawalPayload } from '../../../domain/withdrawalForm.js';
+import { nextTick, ref } from 'vue';
+import { useWithdrawalForm } from '../../../application/useWithdrawalForm.js';
+import { fill, LIMITS } from '../../../domain/withdrawalForm.js';
+import { calendarDay, money, parisDate, parisTime } from '../format.js';
 
 const props = defineProps({
     previewEndpoint: { type: String, required: true },
@@ -12,13 +14,7 @@ const props = defineProps({
 
 const FIELDS = ['reference', 'email', 'name', 'reason'];
 
-const form = reactive({ reference: '', email: '', name: '', reason: '' });
-const step = ref('form');
-const preview = ref(null);
-const receipt = ref(null);
-const errors = ref({});
-const message = ref('');
-const sending = ref(false);
+const { form, step, preview, receipt, errors, message, sending, check: lookUp, confirm: withdraw, back: leave } = useWithdrawalForm(props);
 const root = ref(null);
 
 function fieldError(field) {
@@ -37,53 +33,18 @@ async function focus() {
     root.value?.querySelector(target)?.focus();
 }
 
-async function post(url, payload) {
-    try {
-        const response = await fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'Accept-Language': props.locale },
-            body: JSON.stringify(payload),
-        });
-        return [response.status, await response.json().catch(() => null)];
-    } catch {
-        return [0, null];
-    }
-}
-
-async function send(url, payload) {
-    sending.value = true;
-    message.value = '';
-    const current = step.value;
-    const [status, body] = await post(url, payload);
-    const result = settle(current, status, body, props.labels);
-    sending.value = false;
-    errors.value = result.fields;
-    message.value = result.message;
-    step.value = result.step;
-    if (result.step === 'confirm' && current === 'form') preview.value = result.data;
-    if (result.step === 'done') receipt.value = result.data;
+async function check() {
+    await lookUp();
     await focus();
 }
 
-async function check() {
-    errors.value = validate(form);
-    message.value = '';
-    if (Object.keys(errors.value).length > 0) {
-        message.value = props.labels.invalid;
-        await focus();
-        return;
-    }
-    await send(props.previewEndpoint, previewPayload(form));
-}
-
 async function confirm() {
-    await send(props.endpoint, withdrawalPayload(form, props.locale));
+    await withdraw();
+    await focus();
 }
 
 async function back() {
-    step.value = 'form';
-    message.value = '';
+    leave();
     await nextTick();
     root.value?.querySelector('#withdrawal-reference')?.focus();
 }

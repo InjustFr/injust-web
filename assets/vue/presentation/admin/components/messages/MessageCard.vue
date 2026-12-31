@@ -3,16 +3,16 @@ import { RotateCcw, Check, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useMessageActions } from '../../../../application/useMessages.js';
 import { useToast } from '../../../../application/useToast.js';
 import { replyHref } from '../../../../domain/messagesList.js';
 
 const props = defineProps({ message: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { setHandled, deleteMessage } = useMessageActions();
 const toast = useToast();
-const toggle = () => toast.attempt(() => api.put(`/api/admin/messages/${props.message.id}/handled`, { handled: !props.message.handled }));
-const remove = () => toast.attempt(() => api.del(`/api/admin/messages/${props.message.id}`), t('admin.messages.deleted'));
+const toggle = () => toast.attempt(() => setHandled(props.message.id, !props.message.handled));
+const remove = () => toast.attempt(() => deleteMessage(props.message.id), t('admin.messages.deleted'));
 </script>
 
 <template>

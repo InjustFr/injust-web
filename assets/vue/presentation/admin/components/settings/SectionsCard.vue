@@ -2,8 +2,8 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
 import { errorText } from '../../../../application/errorText.js';
+import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
 import { checkoutBlocked } from '../../../../domain/settingsForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
@@ -12,18 +12,18 @@ const SECTIONS = ['lessons', 'production', 'beats'];
 
 const props = defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { switchSection: saveSection, switchCheckout: saveCheckout } = useSettings();
 const toast = useToast();
 const checkoutError = ref(null);
 
 function switchSection(name, enabled) {
-    return toast.attempt(() => api.put('/api/admin/settings/sections', { ...props.settings.sections, [name]: enabled }), t('admin.settings.saved'));
+    return toast.attempt(() => saveSection(props.settings.sections, name, enabled), t('admin.settings.saved'));
 }
 
 async function switchCheckout(enabled) {
     checkoutError.value = null;
     try {
-        await api.put('/api/admin/settings/checkout', { enabled });
+        await saveCheckout(enabled);
     } catch (error) {
         checkoutError.value = errorText(error);
     }

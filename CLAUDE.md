@@ -44,7 +44,30 @@ In a git worktree beside the dev stack, start a stack for `make check` that take
 
 ## Backend (Onion) — `src/`
 
-Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`, with the contexts Beats, Contact, Identity, Lessons, Links, Music, Production, Sales, Seo and Settings, plus `Site` (Presentation only: the frame of the public pages) and `Shared` (the kernel and the technical code no context owns). `make rules` (`layout`, `bin/rules_local.py`) refuses a PHP file elsewhere, `src/Kernel.php` excepted. `deptrac.yaml` has a layer per context for Domain and Application: no new link between contexts is added, the listed ones are removed as the code stops needing them. Inside a context, Domain depends on nothing but `Shared`, Application on Domain, Infrastructure and Presentation on both.
+Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`. The contexts:
+
+- Beats, Contact, Identity, Lessons, Links, Music, Production, Sales, Seo and Settings;
+- `Site` (Presentation only: the frame of the public pages);
+- `Shared` (the kernel and the technical code no context owns).
+
+| Layer | Holds | May use |
+| --- | --- | --- |
+| Domain | Entities, value objects, enums, domain exceptions, repository interfaces | Its own Domain and `Shared/Domain` |
+| Application | Use cases, queries, views and ports | Its own Domain and Application, `Shared` Domain and Application, and the links below |
+| Infrastructure | Adapters of the ports: Doctrine, mail, storage, HTTP clients, security | Its own layer, Domain and Application of any context |
+| Presentation | Controllers, payloads, console commands, Twig extensions | Its own layer, Domain and Application of any context |
+
+Between two contexts, Domain and Application have these links only (`deptrac.yaml`, no `skip_violations`):
+
+- no Domain uses another context;
+- `Sales.Application` uses the Application of Beats, Lessons, Production and Settings, and the enums `LegalKind` and `Section` of `Settings.Domain` (the layer `Settings.Enums`);
+- `Contact.Application` uses the Application of Beats, Lessons, Production and Settings.
+
+A link is removed when the code stops needing it, never added.
+
+A new file goes in `src/<Context>/<Layer>/` of the context that owns the behaviour, and its test in `tests/{Unit,Functional}/<Context>/<Layer>/`. Code that no context owns goes in `Shared`, the frame of the public pages in `Site/Presentation`. `make rules` (`layout`, `bin/rules_local.py`) refuses a PHP file elsewhere, `src/Kernel.php` excepted.
+
+`make rules` also limits sizes: 300 lines for PHP, 120 for a `*Handler.php` of Application, 250 for `.vue`, 150 for `.js` and `.ts`, 7 parameters, 5 public methods for a class or interface of Application. What was already over is listed in `rules.json` (`fileLimits`, `paramLimits`, `publicMethodLimits`): an entry only goes down, none is added, and it follows its file in the pull request that moves it.
 
 - `Shared/Domain`: `DomainException` (message key + parameters, translated from `translations/exceptions+intl-icu.*.yaml`), `NotFound`, `UnsupportedImage`, and the values several contexts use (`Slug`, `SocialNetwork`, `Deliverable`, `FileFormat`, `VatMentions`).
 - `<Context>/Application`: use cases `<UseCase>/{Command, Handler}`, views and ports. Shared ports (`Shared/Application`): `Atomic`, `Transaction`, `ImageStorage`, `ImageResizer` (+ `ResizedImage`).
@@ -176,8 +199,8 @@ Context-first: `src/<Context>/{Domain,Application,Infrastructure,Presentation}/`
 - `auth.js` → `vue/presentation/auth/LoginPage.vue`.
 - Layers of `vue/`, enforced by `make depcruise` (`.dependency-cruiser.cjs`):
   - `domain/` (rule files, flat, with their tests) imports `domain/` only.
-  - `infrastructure/` (`http.js` transport; for the admin only, the response memory, `useApi`, `sendFile`, `useSession` and `api/`) imports `domain/`, its own folder and packages.
-  - `application/` (`useToast`, `useFileUpload`, `useImageFraming`, the text of an error) imports `infrastructure/`, `domain/`, `i18n/` and packages.
+  - `infrastructure/` (`http.js` transport and `api/`; for the admin only, the response memory, `useApi`, `sendFile`, `useSession` and the `api/` files built on them; the requests of the public site go through `http.js`, `api/siteForms.js`, never `useApi`) imports `domain/`, its own folder and packages.
+  - `application/` (`useToast`, `useFileUpload`, `useImageFraming`, `useMusic` and `useReleases` for the music admin, `useOrders`, `useOrder`, `useRefund`, `useMessages`, `useLessons`, `useProduction`, the text of an error, the public site's forms `useCheckoutForm`, `useContactForm`, `useWithdrawalForm` and beat table `useBeatPlayer`, `useBeatFilters`) imports `infrastructure/`, `domain/`, `i18n/` and packages.
   - `presentation/` imports `application/`, `domain/` and `i18n/`, never `infrastructure/` (the components listed as exceptions per area in `.dependency-cruiser.cjs` still do, until their area is moved). `site/` and `admin/` never import each other, and `site/` never reaches the response memory or `vue-i18n`.
   - `i18n/` imports `domain/`, its own folder and packages.
 - Shared UI in `vue/presentation/ui/` (thin Reka UI wrappers, Lucide icons); `vue/presentation/composables/` holds DOM helpers; admin tokens and base styles in `styles/`.

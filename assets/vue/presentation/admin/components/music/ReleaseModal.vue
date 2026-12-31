@@ -1,6 +1,6 @@
 <script setup>
 import { Plus, Trash2 } from '@lucide/vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import BaseModal from '../../../ui/BaseModal.vue';
@@ -8,74 +8,40 @@ import BaseSelect from '../../../ui/BaseSelect.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useImageFocus, useImageFraming } from '../../../../application/useImageFraming.js';
-import { useToast } from '../../../../application/useToast.js';
-import { imageUpload } from '../../../../infrastructure/api/images.js';
+import { useImageFocus } from '../../../../application/useImageFraming.js';
+import { useReleaseForm } from '../../../../application/useReleases.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import ImageFramingModal from '../shared/ImageFramingModal.vue';
-import { isValidUpc, normalizeUpc } from '../../../../domain/releaseLinks.js';
 import ReleaseLinksPanel from './ReleaseLinksPanel.vue';
-import { PLATFORMS, RELEASE_TYPES, parseTracks, releaseForm, releasePayload } from '../../../../domain/musicForm.js';
+import { PLATFORMS, RELEASE_TYPES } from '../../../../domain/musicForm.js';
 
 const props = defineProps({ release: { type: Object, default: null }, finders: { type: Array, default: () => [] } });
 const emit = defineEmits(['saved']);
 const open = defineModel('open', { type: Boolean, required: true });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
-const framing = useImageFraming('cover', imageUrl);
 const focus = useImageFocus();
-const form = reactive(releaseForm(null));
-const errors = ref({});
-const saving = ref(false);
-const paste = ref('');
-const upcError = computed(() => form.upc.trim() !== '' && !isValidUpc(normalizeUpc(form.upc)) ? t('admin.music.releases.upcInvalid') : null);
+const { form, errors, saving, paste, upcError, framing, reset, fillTracks, save, upload, removeCover } = useReleaseForm(() => props.release);
 const LANGUAGES = ['fr', 'en'];
 const types = RELEASE_TYPES.map((value) => ({ value, label: t(`admin.music.releases.types.${value}`) }));
 const platforms = PLATFORMS.map((value) => ({ value, label: t(`admin.music.platforms.${value}`) }));
 
 watch(open, (isOpen) => {
-    if (!isOpen) return;
-    errors.value = {};
-    paste.value = '';
-    Object.assign(form, releaseForm(props.release));
+    if (isOpen) reset();
 });
 
-function fillTracks() {
-    form.tracks = parseTracks(paste.value);
-    paste.value = '';
+async function submit() {
+    if (await save((id) => emit('saved', id))) open.value = false;
 }
 
-async function save() {
-    errors.value = {};
-    saving.value = true;
-    const url = props.release ? `/api/admin/music/releases/${props.release.id}` : '/api/admin/music/releases';
-    const done = await toast.attempt(async () => {
-        try {
-            const saved = await (props.release ? api.put(url, releasePayload(form)) : api.post(url, releasePayload(form)));
-            emit('saved', saved?.id ?? null);
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.music.saved'));
-    saving.value = false;
-    if (done) open.value = false;
-}
-
-function upload(event) {
-    const body = imageUpload(event.target.files);
+function pick(event) {
+    upload(event.target.files);
     event.target.value = '';
-    if (body) toast.attempt(async () => framing.uploaded((await api.post(`/api/admin/music/releases/${props.release.id}/cover`, body)).cover), t('admin.music.saved'));
 }
-
-const removeCover = () => toast.attempt(() => api.del(`/api/admin/music/releases/${props.release.id}/cover`), t('admin.music.saved'));
 </script>
 
 <template>
     <BaseModal v-model:open="open" :title="release ? t('admin.music.releases.edit') : t('admin.music.releases.new')">
-        <form class="release" @submit.prevent="save">
+        <form class="release" @submit.prevent="submit">
             <FormField :label="t('admin.music.releases.titleField')" :error="errors.title ?? null">
                 <input v-model="form.title" type="text" name="title" required maxlength="200" />
             </FormField>
@@ -134,7 +100,7 @@ const removeCover = () => toast.attempt(() => api.del(`/api/admin/music/releases
                 <img v-if="release.cover" class="release__preview" :src="imageUrl(release.cover)" :style="{ objectPosition: focus.position(release.cover) }" :alt="t('admin.music.releases.cover')" />
                 <label class="release__upload">
                     {{ t('admin.music.releases.cover') }}
-                    <input class="visually-hidden" type="file" accept="image/*" name="cover" @change="upload" />
+                    <input class="visually-hidden" type="file" accept="image/*" name="cover" @change="pick" />
                 </label>
                 <BaseButton v-if="release.cover" variant="secondary" @click="framing.adjust(release.cover)">{{ t('admin.framing.adjust') }}</BaseButton>
                 <ConfirmButton v-if="release.cover" :label="t('admin.music.remove')" @confirm="removeCover" />

@@ -4,14 +4,14 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
 import { generalForm, generalPayload } from '../../../../domain/settingsForm.js';
 import ToggleRow from '../shared/ToggleRow.vue';
 
 const props = defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { saveGeneral } = useSettings();
 const toast = useToast();
 const form = reactive(generalForm(props.settings));
 const errors = ref({});
@@ -27,7 +27,7 @@ async function save() {
     saving.value = true;
     await toast.attempt(async () => {
         try {
-            await api.put('/api/admin/settings/general', generalPayload(form));
+            await saveGeneral(generalPayload(form));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;

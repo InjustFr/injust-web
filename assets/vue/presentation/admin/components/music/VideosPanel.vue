@@ -1,43 +1,18 @@
 <script setup>
 import { Clapperboard, Trash2 } from '@lucide/vue';
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
-import { useToast } from '../../../../application/useToast.js';
-import { moveId } from '../../../../domain/forms.js';
+import { useVideos } from '../../../../application/useMusic.js';
 import { imageUrl } from '../../../../domain/imageUrl.js';
 import OrderButtons from '../shared/OrderButtons.vue';
 
-const props = defineProps({ videos: { type: Array, required: true } });
+defineProps({ videos: { type: Array, required: true } });
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
-const form = ref({ url: '', title: '' });
-const errors = ref({});
-const saving = ref(false);
-const reorder = (id, delta) => toast.attempt(() => api.put('/api/admin/music/videos/order', { ids: moveId(props.videos.map((item) => item.id), id, delta) }));
-
-async function add() {
-    errors.value = {};
-    saving.value = true;
-    const done = await toast.attempt(async () => {
-        try {
-            await api.post('/api/admin/music/videos', { url: form.value.url.trim(), title: form.value.title.trim() });
-        } catch (error) {
-            errors.value = error.fieldErrors ?? {};
-            throw error;
-        }
-    }, t('admin.music.saved'));
-    if (done) form.value = { url: '', title: '' };
-    saving.value = false;
-}
-
-const remove = (id) => toast.attempt(() => api.del(`/api/admin/music/videos/${id}`), t('admin.music.saved'));
+const { form, errors, saving, add, move, remove } = useVideos();
 </script>
 
 <template>
@@ -57,7 +32,7 @@ const remove = (id) => toast.attempt(() => api.del(`/api/admin/music/videos/${id
                 <img v-if="video.thumbnail" class="rows__thumb" :src="imageUrl(video.thumbnail)" alt="" />
                 <span v-else class="rows__thumb rows__thumb--empty" />
                 <span class="rows__label">{{ video.title }}</span>
-                <OrderButtons :first="index === 0" :last="index === videos.length - 1" @move="(delta) => reorder(video.id, delta)" />
+                <OrderButtons :first="index === 0" :last="index === videos.length - 1" @move="(delta) => move(video.id, delta)" />
                 <ConfirmButton :icon="Trash2" :label="t('admin.music.delete')" @confirm="remove(video.id)" />
             </li>
         </ul>

@@ -4,13 +4,13 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import FormField from '../../../ui/FormField.vue';
 import PageSection from '../../../ui/PageSection.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useSettings } from '../../../../application/useSettings.js';
 import { useToast } from '../../../../application/useToast.js';
 import { identityErrors, identityForm, identityPayload } from '../../../../domain/settingsForm.js';
 
 const props = defineProps({ settings: { type: Object, required: true } });
 const { t } = useI18n();
-const api = useApi();
+const { saveIdentity } = useSettings();
 const toast = useToast();
 const form = reactive(identityForm(props.settings.legal));
 const errors = ref({});
@@ -40,7 +40,7 @@ async function save() {
     saving.value = true;
     const saved = await toast.attempt(async () => {
         try {
-            await api.put('/api/admin/settings/legal-identity', identityPayload(form));
+            await saveIdentity(identityPayload(form));
         } catch (error) {
             errors.value = error.fieldErrors ?? {};
             throw error;

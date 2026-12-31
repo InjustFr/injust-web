@@ -86,25 +86,25 @@ describe('checkoutPayload', () => {
 
 describe('failure', () => {
     it('points at the email when the server refuses it', () => {
-        const problem = { violations: [{ propertyPath: 'email', title: 'Bad email.' }] };
+        const fieldErrors = { email: 'Bad email.' };
 
-        expect(failure(422, problem, labels)).toEqual({ fields: { email: 'Bad email.' }, message: 'Check the form.' });
+        expect(failure({ status: 422, fieldErrors }, labels)).toEqual({ fields: { email: 'Bad email.' }, message: 'Check the form.' });
     });
 
     it('shows the business rule the server gave, such as a closed checkout or a missing consent', () => {
-        expect(failure(422, { detail: 'Online checkout is closed.' }, labels)).toEqual({ fields: {}, message: 'Online checkout is closed.' });
-        expect(failure(422, { violations: [] }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
-        expect(failure(422, null, labels)).toEqual({ fields: {}, message: 'Check the form.' });
+        expect(failure({ status: 422, message: 'Online checkout is closed.' }, labels)).toEqual({ fields: {}, message: 'Online checkout is closed.' });
+        expect(failure({ status: 422, fieldErrors: {} }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
+        expect(failure({ status: 422 }, labels)).toEqual({ fields: {}, message: 'Check the form.' });
     });
 
     it('asks the buyer to wait when the rate limit is hit', () => {
-        expect(failure(429, { detail: 'Wait ten minutes.' }, labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
-        expect(failure(429, null, labels)).toEqual({ fields: {}, message: 'Too many.' });
+        expect(failure({ status: 429, message: 'Wait ten minutes.' }, labels)).toEqual({ fields: {}, message: 'Wait ten minutes.' });
+        expect(failure({ status: 429 }, labels)).toEqual({ fields: {}, message: 'Too many.' });
     });
 
     it('falls back to a generic error when the payment provider or the network fails', () => {
-        expect(failure(503, { detail: 'Payment unavailable.' }, labels)).toEqual({ fields: {}, message: 'Payment unavailable.' });
-        expect(failure(500, null, labels)).toEqual({ fields: {}, message: 'Failed.' });
-        expect(failure(0, undefined, labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 503, message: 'Payment unavailable.' }, labels)).toEqual({ fields: {}, message: 'Payment unavailable.' });
+        expect(failure({ status: 500 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
+        expect(failure({ status: 0 }, labels)).toEqual({ fields: {}, message: 'Failed.' });
     });
 });

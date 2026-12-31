@@ -4,32 +4,17 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useApi } from '../../../../infrastructure/useApi.js';
+import { useReleaseLinks } from '../../../../application/useReleases.js';
 import { useToast } from '../../../../application/useToast.js';
-import { finderEnvKeys, hiddenAfter, isFound, linkRows, missingFinders, reportKind, sourceBadge } from '../../../../domain/releaseLinks.js';
+import { finderEnvKeys, isFound, linkRows, missingFinders, sourceBadge } from '../../../../domain/releaseLinks.js';
 
 const props = defineProps({ release: { type: Object, required: true }, finders: { type: Array, required: true } });
 const { t, locale } = useI18n();
-const api = useApi();
 const toast = useToast();
+const { refresh, setHidden } = useReleaseLinks(() => props.release);
 const rows = computed(() => linkRows(props.release));
 const missing = computed(() => missingFinders(props.finders));
 const checked = computed(() => props.release.linksCheckedAt ? new Date(props.release.linksCheckedAt).toLocaleString(locale.value) : null);
-const base = `/api/admin/music/releases/${props.release.id}`;
-
-async function fetchLinks() {
-    const answer = await api.post(`${base}/links/refresh`);
-    Object.entries(answer.report).forEach(([platform, status]) => {
-        toast[reportKind(status)](`${t(`admin.music.platforms.${platform}`)}: ${t(`admin.music.listen.report.${status}`)}`);
-    });
-}
-
-const refresh = () => toast.attempt(fetchLinks);
-
-const setHidden = (platform, hide) => toast.attempt(async () => {
-    await api.put(`${base}/hidden-platforms`, { platforms: hiddenAfter(props.release.hiddenPlatforms, platform, hide) });
-    if (!hide) await fetchLinks();
-});
 
 const copy = () => toast.attempt(() => navigator.clipboard.writeText(props.release.listenUrl), t('admin.music.listen.copied'));
 </script>

@@ -1,34 +1,22 @@
 <script setup>
 import { Download, ShoppingBag } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseSelect from '../../ui/BaseSelect.vue';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
-import { useToast } from '../../../application/useToast.js';
+import { useOrders } from '../../../application/useOrders.js';
 import OrdersTable from '../components/orders/OrdersTable.vue';
 import TotalsPanel from '../components/orders/TotalsPanel.vue';
-import { STATUSES, exportUrl, ordersUrl, yearOptions } from '../../../domain/ordersView.js';
+import { STATUSES, yearOptions } from '../../../domain/ordersView.js';
 
 const { t } = useI18n();
-const api = useApi();
-const toast = useToast();
-const currentYear = new Date().getFullYear();
-const year = ref(currentYear);
-const status = ref('');
-const orders = ref([]);
-const totals = ref(null);
-const years = yearOptions(currentYear).map((value) => ({ value, label: String(value) }));
+const { year, status, orders, totals, exportUrl, loaded } = useOrders();
+const years = yearOptions(year.value).map((value) => ({ value, label: String(value) }));
 const statuses = computed(() => [{ value: '', label: t('admin.orders.allStatuses') }, ...STATUSES.map((value) => ({ value, label: t(`admin.orders.statuses.${value}`) }))]);
 
-const totalsUrl = () => `/api/admin/orders/totals?year=${year.value}`;
-await Promise.all([api.load(ordersUrl({ status: status.value, year: year.value }), orders), api.load(totalsUrl(), totals)]);
-
-watch([year, status], () => {
-    toast.attempt(() => Promise.all([api.load(ordersUrl({ status: status.value, year: year.value }), orders), api.load(totalsUrl(), totals)]));
-});
+await loaded;
 </script>
 
 <template>

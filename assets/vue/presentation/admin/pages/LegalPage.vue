@@ -4,17 +4,17 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { useApi } from '../../../infrastructure/useApi.js';
+import { useLegal } from '../../../application/useLegal.js';
 import { useToast } from '../../../application/useToast.js';
 import { currentLanguage, intlLocale } from '../../../i18n/locale.js';
 import LegalTabs from '../components/legal/LegalTabs.vue';
 import { formatDay, LEGAL_KINDS, legalDraft, legalDraftChanged, legalPublicPath } from '../../../domain/settingsForm.js';
 
 const { t } = useI18n();
-const api = useApi();
+const { load, save: saveDocument } = useLegal();
 const toast = useToast();
 const documents = ref([]);
-await api.load('/api/admin/legal', documents);
+await load(documents);
 
 const kind = ref(LEGAL_KINDS[0]);
 const current = computed(() => documents.value.find((document) => document.kind === kind.value));
@@ -26,7 +26,7 @@ watch(current, (document) => Object.assign(draft, legalDraft(document)));
 
 async function save() {
     saving.value = true;
-    await toast.attempt(() => api.put(`/api/admin/legal/${kind.value}`, { body: { fr: draft.fr, en: draft.en } }), t('admin.legal.saved'));
+    await toast.attempt(() => saveDocument(kind.value, { fr: draft.fr, en: draft.en }), t('admin.legal.saved'));
     saving.value = false;
 }
 </script>
